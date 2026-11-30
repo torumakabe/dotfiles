@@ -407,6 +407,22 @@ function Invoke-MiseUpgrade {
             }
         }
 
+        Write-Host "==> mise install: 再生成した lockfile とローカル環境を同期..."
+        Invoke-MiseChecked `
+            -Phase "mise install" `
+            -FailureMessage "mise install に失敗しました。" `
+            -Arguments @("install")
+        mise reshim
+        if ($LASTEXITCODE -ne 0) {
+            throw "mise reshim に失敗しました"
+        }
+{{ include ".chezmoitemplates/mise-executable.ps1" }}
+        if (-not $miseExe -or -not (Test-Path -LiteralPath $miseExe)) {
+            throw "mise.exe が見つかりません"
+        }
+{{ include ".chezmoitemplates/mise-sync-windows-user-path.ps1" }}
+        Sync-MiseWindowsUserPath -MiseExecutable $miseExe
+
         $sourceHome = "$(& chezmoi source-path)".Trim()
         if ($LASTEXITCODE -ne 0 -or -not $sourceHome) {
             throw "chezmoi ソースディレクトリを取得できません"

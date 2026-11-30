@@ -584,6 +584,34 @@ mise-upgrade() {
     fi
   fi
 
+  echo "==> mise install: 再生成した lockfile とローカル環境を同期..."
+  : > "$mise_log"
+  NO_COLOR=1 GITHUB_TOKEN="$token" mise install 2>&1 | tee "$mise_log"
+  if (( pipestatus[1] != 0 )); then
+    _mise_restore_artifacts \
+      "$lockfile" "$locks_dir" "$target_backup" \
+      "$had_lockfile" "$had_locks_dir" || :
+    echo "❌ mise install に失敗しました" >&2
+    echo "実行ログ: $mise_log" >&2
+    return 1
+  fi
+  if ! _mise_check_warnings "$mise_log" "mise install"; then
+    _mise_restore_artifacts \
+      "$lockfile" "$locks_dir" "$target_backup" \
+      "$had_lockfile" "$had_locks_dir" || :
+    echo "chezmoi re-add、commit、push は実行していません" >&2
+    echo "実行ログ: $mise_log" >&2
+    return 1
+  fi
+  mise reshim || {
+    _mise_restore_artifacts \
+      "$lockfile" "$locks_dir" "$target_backup" \
+      "$had_lockfile" "$had_locks_dir" || :
+    echo "❌ mise reshim に失敗しました" >&2
+    echo "実行ログ: $mise_log" >&2
+    return 1
+  }
+
   local source_home source_root branch
   source_home=$(chezmoi source-path) || {
     _mise_restore_artifacts \

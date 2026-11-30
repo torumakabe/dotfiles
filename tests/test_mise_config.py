@@ -16,6 +16,9 @@ CONFIG_PATH = REPO_ROOT / "home/dot_config/mise/config.toml.tmpl"
 LOCK_PATH = REPO_ROOT / "home/dot_config/mise/private_mise.lock"
 MISE_SOURCE_PATH = REPO_ROOT / "home/dot_config/mise"
 SYNC_PS1_PATH = REPO_ROOT / "home/run_onchange_after_15-mise-sync-tools.ps1.tmpl"
+SYNC_WINDOWS_PATH_TEMPLATE = (
+    REPO_ROOT / "home/.chezmoitemplates/mise-sync-windows-user-path.ps1"
+)
 BOOTSTRAP_SH_PATH = REPO_ROOT / "home/run_once_before_20-install-mise.sh.tmpl"
 ZSHRC_PATH = REPO_ROOT / "home/dot_zshrc.tmpl"
 POWERSHELL_PROFILE_PATH = REPO_ROOT / "home/PowerShell_profile.ps1.tmpl"
@@ -315,19 +318,33 @@ class MiseConfigTests(unittest.TestCase):
         Windows mise shim 回避」に従う。条件が整ったら、このテストと
         User PATH 同期、state file 管理をまとめて削除する。
         """
-        powershell_script = SYNC_PS1_PATH.read_text(encoding="utf-8")
+        sync_helper = SYNC_WINDOWS_PATH_TEMPLATE.read_text(encoding="utf-8")
+        sync_script = SYNC_PS1_PATH.read_text(encoding="utf-8")
+        profile_script = POWERSHELL_PROFILE_PATH.read_text(encoding="utf-8")
 
-        self.assertIn("& $miseExe bin-paths", powershell_script)
-        self.assertIn("[Microsoft.Win32.Registry]::CurrentUser", powershell_script)
-        self.assertIn("$key.SetValue('Path'", powershell_script)
-        self.assertIn("mise-windows-user-paths.txt", powershell_script)
-        self.assertIn("mise\\shims", powershell_script)
-        self.assertIn("$normalizedBinPaths", powershell_script)
-        self.assertIn("DoNotExpandEnvironmentNames", powershell_script)
-        self.assertIn("RegistryValueKind", powershell_script)
-        self.assertIn("Publish-EnvironmentChange", powershell_script)
-        self.assertIn("Test-MiseManagedPath", powershell_script)
-        self.assertIn("30000 characters", powershell_script)
+        self.assertIn("function Sync-MiseWindowsUserPath", sync_helper)
+        self.assertIn("& $MiseExecutable bin-paths", sync_helper)
+        self.assertIn("[Microsoft.Win32.Registry]::CurrentUser", sync_helper)
+        self.assertIn("$key.SetValue('Path'", sync_helper)
+        self.assertIn("mise-windows-user-paths.txt", sync_helper)
+        self.assertIn("mise\\shims", sync_helper)
+        self.assertIn("$normalizedBinPaths", sync_helper)
+        self.assertIn("DoNotExpandEnvironmentNames", sync_helper)
+        self.assertIn("RegistryValueKind", sync_helper)
+        self.assertIn("Publish-EnvironmentChange", sync_helper)
+        self.assertIn("Test-MiseManagedPath", sync_helper)
+        self.assertIn("30000 characters", sync_helper)
+
+        include_directive = (
+            '{{ include ".chezmoitemplates/mise-sync-windows-user-path.ps1" }}'
+        )
+        self.assertIn(include_directive, sync_script)
+        self.assertIn("Sync-MiseWindowsUserPath -MiseExecutable $miseExe", sync_script)
+        self.assertIn(include_directive, profile_script)
+        self.assertIn(
+            "Sync-MiseWindowsUserPath -MiseExecutable $miseExe",
+            profile_script,
+        )
         self.assertFalse(
             (
                 REPO_ROOT
@@ -465,6 +482,37 @@ class MiseConfigTests(unittest.TestCase):
 
         self.assertIs(rendered_settings["windows"].get("activate_shims"), False)
         self.assertNotIn("activate_shims", rendered_settings["darwin"])
+
+    def test_mise_upgrade_syncs_local_tools_after_lock(self) -> None:
+        zshrc = ZSHRC_PATH.read_text(encoding="utf-8")
+        profile = POWERSHELL_PROFILE_PATH.read_text(encoding="utf-8")
+
+        zsh_upgrade = zshrc[zshrc.index("mise-upgrade() {") :]
+        zsh_lock_idx = zsh_upgrade.index("mise lock --global --platform ")
+        zsh_install_idx = zsh_upgrade.index("mise install 2>&1 | tee")
+        zsh_reshim_idx = zsh_upgrade.index("mise reshim || {")
+        zsh_readd_idx = zsh_upgrade.index('chezmoi re-add "$lockfile"')
+        self.assertLess(zsh_lock_idx, zsh_install_idx)
+        self.assertLess(zsh_install_idx, zsh_reshim_idx)
+        self.assertLess(zsh_reshim_idx, zsh_readd_idx)
+        self.assertIn(
+            '_mise_check_warnings "$mise_log" "mise install"',
+            zsh_upgrade,
+        )
+
+        ps_upgrade = profile[profile.index("function Invoke-MiseUpgrade {") :]
+        ps_lock_idx = ps_upgrade.index('-Phase "mise lock"')
+        ps_install_idx = ps_upgrade.index('-Phase "mise install"')
+        ps_reshim_idx = ps_upgrade.index("mise reshim")
+        ps_sync_path_idx = ps_upgrade.index(
+            "Sync-MiseWindowsUserPath -MiseExecutable $miseExe"
+        )
+        ps_readd_idx = ps_upgrade.index("chezmoi re-add $lockfile")
+        self.assertLess(ps_lock_idx, ps_install_idx)
+        self.assertLess(ps_install_idx, ps_reshim_idx)
+        self.assertLess(ps_reshim_idx, ps_sync_path_idx)
+        self.assertLess(ps_sync_path_idx, ps_readd_idx)
+        self.assertIn('-Arguments @("install")', ps_upgrade)
 
     def test_cargo_make_linux_arm64_constraint_stays_aligned(self) -> None:
         config = CONFIG_PATH.read_text(encoding="utf-8")
