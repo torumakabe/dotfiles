@@ -331,7 +331,7 @@ function Invoke-MiseUpgrade {
         }
         $lockfileVersions = [regex]::Matches(
             $lockText,
-            '(?m)^[ \t]*lockfile_version[ \t]*=[ \t]*[34][ \t]*\r?$'
+            '(?m)^[ \t]*lockfile_version[ \t]*=[ \t]*[345][ \t]*\r?$'
         )
         $versionDeclarations = [regex]::Matches(
             $lockText,
