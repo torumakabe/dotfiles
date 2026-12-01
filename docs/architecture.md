@@ -121,7 +121,7 @@ GitHub Copilot CLI の `~/.copilot/lsp-config.json` は `initializationOptions.t
 
 mise は npm ツールの推移依存関係を `~/.config/mise/locks/` の `aube-lock.yaml` と `package.json` に保存し、`mise.lock` の `aube.path` と `aube.digest` から参照する。chezmoi source では再帰的な exact directory として管理し、`private_mise.lock` が参照しないパッケージや旧版のディレクトリを適用時に削除する。source 名は通常 `exact_locks` であり、権限属性が付く環境では `exact_private_locks` になる。
 
-現行の `mise-upgrade` が検証して配布する lockfile の形式番号は 3 である。別の形式番号が生成された場合、両シェルの更新処理は source 更新と commit の前に停止する。
+現行の `mise-upgrade` が受け付けて配布する lockfile の形式番号は 3 から 5 である。これらの形式では sidecar を `aube = { path = ..., digest = ... }` で参照する。参照方法が変わると、未参照 sidecar の整理で必要な sidecar まで削除するおそれがあるため、別の形式番号が生成された場合、両シェルの更新処理は sidecar の整理、source 更新、commit の前に停止する。
 
 `mise-upgrade` は lockfile と sidecar を一括して退避・再生成・検証し、両方の chezmoi source 更新が完了してから commit する。lockfile と sidecar は `.gitattributes` で Git の改行変換を無効にし、生成時の byte 列を保持する。詳細な判断は [ADR-029](adr/029-mise-lockfile-v2-sidecars.md)、操作手順は [`operations.md`](operations.md#mise-upgrade) を参照する。
 
