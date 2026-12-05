@@ -1,3 +1,11 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "azure-resource-manager": {
+      "type": "http",
+      "url": "https://mcp.management.azure.com",
+      "tools": [
+        "*"
+      ]
+    }
+  }
 }

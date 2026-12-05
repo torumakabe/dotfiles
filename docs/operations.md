@@ -84,18 +84,6 @@ Windows では `home/dot_config/mise/config.toml.tmpl` が `activate_shims = fal
 
 対象端末への適用が行き渡ったら、`.chezmoiremove`、設定同期の移行処理と関連テストを撤去し、各 `settings.json` の隣にある移行済みマーカーを削除する。
 
-### Azure skills telemetry hook
-
-本リポジトリは POSIX の `.profile` と Windows の PowerShell profile で
-`AZURE_MCP_COLLECT_TELEMETRY=false` を設定し、Azure skills の利用状況 telemetry を停止する。
-この設定は新しいシェルから GitHub Copilot CLI を起動したときに有効になる。
-
-### macOS Azure MCP の.NET bundle展開先
-
-macOS の `.profile` は `DOTNET_BUNDLE_EXTRACT_BASE_DIR` が未設定の場合、所有者が現在の利用者で mode が `0700` のユーザー専用 `TMPDIR` に既定値を設定する。.NET runtime は必要な展開用サブディレクトリを作成する。共有一時ディレクトリや検証できない `TMPDIR` は使用しない。既存の環境変数値は空文字を含めて保持する。
-
-この設定は `.profile` を読み込むシェルから起動するすべての .NET single-file app に影響する。`.profile` を読み込まない GUI 起動元へ環境変数が継承されることは保証しない。上流修正を確認した後の撤去条件は[ワークアラウンド一覧](../.github/copilot-instructions.md#ワークアラウンド定期チェック対象)に記録する。
-
 ### Windows mise PATH のワークアラウンド撤去
 
 撤去条件は[ワークアラウンド一覧](../.github/copilot-instructions.md#ワークアラウンド定期チェック対象)を参照する。条件を満たしたら `run_onchange_after_15-mise-sync-tools.ps1.tmpl` の PATH 同期を撤去し、state file に記録した entry と state file を削除する移行処理を追加する。記録外の User PATH entry は保持する。全対象端末へ適用後に移行処理を撤去し、対象環境で [GitHub Copilot CLI local sandbox 実機検証](copilot-sandbox-verification.md) を行う。

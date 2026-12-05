@@ -104,7 +104,7 @@ uv --offline --directory / --project / cache dir
 
 既定 cache への書き込みが失敗したら、GitHub Copilot CLI の版、`/sandbox policy`、sandbox 内の `uv cache dir` と実行結果を確認する。`/sandbox policy` の表示だけでは書き込み成功を確認できない。Windows の mise shim 起動失敗は cache 許可とは別の問題として調べる。絶対 uv path、PATH 変更、mise の data/state 許可で回避しない。
 
-Windows の対話 PowerShell または sandboxed Azure MCP が `uv is not a valid shim` / `npx is not a valid shim` を報告する場合は、mise shim が shell の継承 PATH に残っている可能性がある。`Get-Command uv,npx,node -All` で選択元を確認し、`home/dot_config/mise/config.toml.tmpl` から生成された mise 設定に `activate_shims = false` があることを確認する。設定を `chezmoi apply` で配布してから、新しい PowerShell と GitHub Copilot CLI を起動する。mise の activation はこの設定で既存 shim も PATH から除き、導入済みツールの実体ディレクトリを維持する。User PATH の実体同期が欠けている場合に限り、`~\.local\state\chezmoi-dotfiles\mise-windows-user-paths.txt` と User PATH を確認する。mise の config、state、downloads を sandbox へ追加して shim 解決を回避しない。
+Windows の対話 PowerShell または sandbox 内のローカル MCP server が `uv is not a valid shim` / `npx is not a valid shim` を報告する場合は、mise shim が shell の継承 PATH に残っている可能性がある。`Get-Command uv,npx,node -All` で選択元を確認し、`home/dot_config/mise/config.toml.tmpl` から生成された mise 設定に `activate_shims = false` があることを確認する。設定を `chezmoi apply` で配布してから、新しい PowerShell と GitHub Copilot CLI を起動する。mise の activation はこの設定で既存 shim も PATH から除き、導入済みツールの実体ディレクトリを維持する。User PATH の実体同期が欠けている場合に限り、`~\.local\state\chezmoi-dotfiles\mise-windows-user-paths.txt` と User PATH を確認する。mise の config、state、downloads を sandbox へ追加して shim 解決を回避しない。
 
 `uv was not found` の警告が出た場合は、uv を導入してから `chezmoi apply` を再実行する。`uv python dir failed` で適用が停止した場合は、通常シェルで `uv --version` と `uv python dir` を確認する。Windows では `Get-Command uv.exe -All` と `mise which uv` も確認する。`UV_PYTHON_INSTALL_DIR` を指定する場合は絶対パスにし、同じ環境で `chezmoi apply` を再実行する。
 
@@ -412,7 +412,5 @@ Get-Content "$HOME\.copilot\session-state\<session-id>\events.jsonl" |
 ```
 
 `hook errored` だけから Hook 本体の障害と判断しない。標準エラー、Hook の起動コマンド、起動時に解決された runtime を確認する。
-
-Azure skills の telemetry hook が動作している場合は、起動元のシェルで `AZURE_MCP_COLLECT_TELEMETRY` が `false` であることを確認し、新しいシェルから GitHub Copilot CLI を再起動する。無効化設定の適用方法は [Azure skills telemetry hook](operations.md#azure-skills-telemetry-hook) を参照する。
 
 上のフィルターで何も表示されない場合は、CLI の更新でイベント形式が変わった可能性がある。`Where-Object { $_.type -eq 'hook.end' }` まで条件を緩め、直近イベントの `data` 全体を確認する。

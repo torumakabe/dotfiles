@@ -13,8 +13,6 @@ $env:Path = (@($miseBinDir) + @($env:Path -split ';' | Where-Object { $_ -ne $mi
 
 # === Environment variables ===
 $env:EDITOR = 'edit'
-# このリポジトリでは Azure skills の利用状況 telemetry を使わない。
-$env:AZURE_MCP_COLLECT_TELEMETRY = 'false'
 
 # === Functions ===
 

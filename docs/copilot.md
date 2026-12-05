@@ -56,6 +56,14 @@ macOS では `home/run_once_before_15-install-copilot-cli.sh.tmpl` が `~/.local
 
 Codespaces / Dev Container のベースイメージには `/usr/local/bin/copilot` が同梱されていることがあり、`copilot update` の対象外のまま古くなる。このため導入判定は `command -v copilot` ではなく `~/.local/bin/copilot` の実体で行う（[`docs/troubleshooting.md`](troubleshooting.md#codespaces--dev-container-で-copilot-のバージョンが古い)）。
 
+## MCP サーバー
+
+`~/.copilot/mcp-config.json` に Azure Resource Manager (ARM) MCP サーバー（`https://mcp.management.azure.com`）を登録する。Microsoft が運用するリモートサーバーであり、端末上でサーバープロセスを起動しない。GitHub Copilot CLI は Microsoft Entra ID でサインインし、ツール呼び出しはサインインした利用者の Azure 権限で実行される（[公式文書](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-resource-manager-mcp-overview)）。
+
+ARM MCP サーバーは、Resource Graph によるリソース検索、ARM テンプレートの what-if とデプロイ、リソースの作成と更新、スキーマの確認、コストと価格の確認を扱う。作成、更新、デプロイを行うツールも含むため、承認時に対象のサブスクリプションやリソースグループと入力を確認する。データプレーンの操作やログのクエリには `az` CLI を使う。
+
+ローカルの Azure MCP サーバーと Azure 向けスキルをまとめて導入する `azure` プラグイン（`microsoft/azure-skills`）は管理対象にしない。
+
 ## LSP サーバー
 
 GitHub Copilot CLI の LSP サーバーは `~/.copilot/lsp-config.json` (chezmoi 管理) で設定する。Python 向け `ty` (Astral) は mise バックエンドがないため `uv tool install ty`（`run_once` で自動化）、TypeScript 等の npm パッケージは mise の `npm:` バックエンドで管理する。
