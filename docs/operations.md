@@ -84,18 +84,6 @@ Windows では `home/dot_config/mise/config.toml.tmpl` が `activate_shims = fal
 
 対象端末への適用が行き渡ったら、`.chezmoiremove`、設定同期の移行処理と関連テストを撤去し、各 `settings.json` の隣にある移行済みマーカーを削除する。
 
-### Azure skills telemetry hook
-
-本リポジトリは POSIX の `.profile` と Windows の PowerShell profile で
-`AZURE_MCP_COLLECT_TELEMETRY=false` を設定し、Azure skills の利用状況 telemetry を停止する。
-この設定は新しいシェルから GitHub Copilot CLI を起動したときに有効になる。
-
-### macOS Azure MCP の.NET bundle展開先
-
-macOS の `.profile` は `DOTNET_BUNDLE_EXTRACT_BASE_DIR` が未設定の場合、所有者が現在の利用者で mode が `0700` のユーザー専用 `TMPDIR` に既定値を設定する。.NET runtime は必要な展開用サブディレクトリを作成する。共有一時ディレクトリや検証できない `TMPDIR` は使用しない。既存の環境変数値は空文字を含めて保持する。
-
-この設定は `.profile` を読み込むシェルから起動するすべての .NET single-file app に影響する。`.profile` を読み込まない GUI 起動元へ環境変数が継承されることは保証しない。上流修正を確認した後の撤去条件は[ワークアラウンド一覧](../.github/copilot-instructions.md#ワークアラウンド定期チェック対象)に記録する。
-
 ### Windows mise PATH のワークアラウンド撤去
 
 撤去条件は[ワークアラウンド一覧](../.github/copilot-instructions.md#ワークアラウンド定期チェック対象)を参照する。条件を満たしたら `run_onchange_after_15-mise-sync-tools.ps1.tmpl` の PATH 同期を撤去し、state file に記録した entry と state file を削除する移行処理を追加する。記録外の User PATH entry は保持する。全対象端末へ適用後に移行処理を撤去し、対象環境で [GitHub Copilot CLI local sandbox 実機検証](copilot-sandbox-verification.md) を行う。
@@ -315,7 +303,7 @@ GITHUB_TOKEN=$(gh auth token) mise install
 
 macOS の GitHub Copilot CLI 移行は例外とする。公式バイナリを配置できない状態で処理を成功させると `run_once` が完了扱いになり、Homebrew formula からの移行を再試行できない。このためダウンロード失敗も異常終了させ、次回の `chezmoi apply` で再実行する。
 
-`run_once` とコマンド存在確認は、pin の変更を導入済み端末へ適用する更新機構ではない。pin の変更は新規環境の導入内容を決める。導入済み端末では、mise は全環境で `mise-self-update` を実行する。GitHub Copilot CLI は `copilot update`、Azure Developer CLI は `azd update`、rustup 自体は `rustup self update` を明示的に実行する。Microsoft apt リポジトリの鍵や suite を更新した場合は、後述の手順で `run_once` の状態を消して `chezmoi apply` を実行する。
+`run_once` とコマンド存在確認は、pin の変更を導入済み端末へ適用する更新機構ではない。pin の変更は新規環境の導入内容を決める。導入済み端末では、mise は全環境で `mise-self-update` を実行する。GitHub Copilot CLI、Azure Developer CLI、rustup を手動更新する場合は、それぞれ `copilot update`、`azd update`、`rustup self update` を実行する。GitHub Copilot CLI の自動更新は [`copilot.md`](copilot.md#プラグインとスキル) を参照する。Microsoft apt リポジトリの鍵や suite を更新した場合は、後述の手順で `run_once` の状態を消して `chezmoi apply` を実行する。
 
 成果物の版を更新した場合は、対応する OS と CPU アーキテクチャの新規環境で導入し、チェックサム検証と導入後のバージョンを確認する。Oh My Zsh の commit を更新した場合は、取得した commit と zsh の起動も確認する。
 

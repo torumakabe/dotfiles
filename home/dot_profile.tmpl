@@ -33,34 +33,8 @@ if [ -z "${__DOTFILES_PROFILE_LOADED:-}" ]; then
   if [ -x /opt/homebrew/bin/brew ]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
   fi
-  if [ "${DOTNET_BUNDLE_EXTRACT_BASE_DIR+x}" != x ]; then
-    dotnet_tmpdir=""
-    case "${TMPDIR:-}" in
-      /*)
-        dotnet_tmpdir="$(CDPATH= cd -P "${TMPDIR}" 2>/dev/null && pwd -P)" || dotnet_tmpdir=""
-        ;;
-    esac
-    case "${dotnet_tmpdir}" in
-      /private/var/folders/*/T)
-        dotnet_tmpdir_metadata="$(stat -f '%u %Lp' "${dotnet_tmpdir}" 2>/dev/null || true)"
-        dotnet_tmpdir_owner="${dotnet_tmpdir_metadata%% *}"
-        dotnet_tmpdir_mode="${dotnet_tmpdir_metadata#* }"
-        if [ "${dotnet_tmpdir_owner}" = "$(id -u)" ] &&
-          [ "${dotnet_tmpdir_owner}" != 0 ] &&
-          [ "${dotnet_tmpdir_mode}" = 700 ]; then
-          export DOTNET_BUNDLE_EXTRACT_BASE_DIR="${dotnet_tmpdir}"
-        fi
-        ;;
-    esac
-    if [ "${DOTNET_BUNDLE_EXTRACT_BASE_DIR+x}" != x ]; then
-      printf '%s\n' 'Warning: macOS TMPDIR is not a private user temporary directory; .NET bundle extraction will use its default path.' >&2
-    fi
-    unset dotnet_tmpdir dotnet_tmpdir_metadata dotnet_tmpdir_owner dotnet_tmpdir_mode
-  fi
 {{ end }}
   export GOPATH="${HOME}/go"
-  # このリポジトリでは Azure skills の利用状況 telemetry を使わない。
-  export AZURE_MCP_COLLECT_TELEMETRY=false
 
   # Prepend a user-local tool directory to PATH only if it exists and is not
   # already present. Missing directories are intentionally skipped silently:
