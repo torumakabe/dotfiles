@@ -315,7 +315,7 @@ GITHUB_TOKEN=$(gh auth token) mise install
 
 macOS の GitHub Copilot CLI 移行は例外とする。公式バイナリを配置できない状態で処理を成功させると `run_once` が完了扱いになり、Homebrew formula からの移行を再試行できない。このためダウンロード失敗も異常終了させ、次回の `chezmoi apply` で再実行する。
 
-`run_once` とコマンド存在確認は、pin の変更を導入済み端末へ適用する更新機構ではない。pin の変更は新規環境の導入内容を決める。導入済み端末では、mise は全環境で `mise-self-update` を実行する。GitHub Copilot CLI は `copilot update`、Azure Developer CLI は `azd update`、rustup 自体は `rustup self update` を明示的に実行する。Microsoft apt リポジトリの鍵や suite を更新した場合は、後述の手順で `run_once` の状態を消して `chezmoi apply` を実行する。
+`run_once` とコマンド存在確認は、pin の変更を導入済み端末へ適用する更新機構ではない。pin の変更は新規環境の導入内容を決める。導入済み端末では、mise は全環境で `mise-self-update` を実行する。GitHub Copilot CLI、Azure Developer CLI、rustup を手動更新する場合は、それぞれ `copilot update`、`azd update`、`rustup self update` を実行する。GitHub Copilot CLI の自動更新は [`copilot.md`](copilot.md#プラグインとスキル) を参照する。Microsoft apt リポジトリの鍵や suite を更新した場合は、後述の手順で `run_once` の状態を消して `chezmoi apply` を実行する。
 
 成果物の版を更新した場合は、対応する OS と CPU アーキテクチャの新規環境で導入し、チェックサム検証と導入後のバージョンを確認する。Oh My Zsh の commit を更新した場合は、取得した commit と zsh の起動も確認する。
 

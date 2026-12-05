@@ -30,7 +30,7 @@ sandbox の設定は GitHub Copilot app と GitHub Copilot CLI で別々に管�
 `~/.copilot/` 配下のうち、次の設定も chezmoi で管理する。
 
 - `mcp-config.json`：手動 MCP サーバー設定。GitHub Copilot harness 共通（`/mcp add` 後は `chezmoi re-add`）
-- `settings.json` の実験機能、プラグイン、sandbox 設定、`defaultPermissionMode`、`assistedApprovalInstructions`：GitHub Copilot CLI 固有。POSIX と Windows の `run_after_35-configure-copilot-sandbox` で既存設定へマージ
+- `settings.json` の実験機能、自動更新、プラグイン、sandbox 設定、`defaultPermissionMode`、`assistedApprovalInstructions`：GitHub Copilot CLI 固有。POSIX と Windows の `run_after_35-configure-copilot-sandbox` で既存設定へマージ
 
 `installed-plugins/` と `plugin-data/` は GitHub Copilot CLI が管理し、chezmoi の対象外とする。
 
@@ -50,7 +50,7 @@ GitHub Copilot の新規会話の既定モデルは、[`copilot-managed-settings
 | macOS | 固定した公式リリースアーカイブを SHA-256 検証 |
 | Windows | `winget` (`reference/windows/configuration.dsc.yaml`) |
 
-更新は全 OS で `copilot update`。
+スタンドアロン版は `autoUpdate: true` により本体の更新を自動取得し、自動更新が無効化されていなければ次回起動時に適用する。手動更新は全 OS で `copilot update` を使う。
 
 macOS では `home/run_once_before_15-install-copilot-cli.sh.tmpl` が `~/.local/bin/copilot` を配置し、既存の Homebrew formula 版を削除する。公式バイナリの配置と実行確認が完了するまでは formula を削除しない（[ADR-033](adr/033-manage-azd-and-copilot-cli-via-official-os-channels.md)）。
 
@@ -62,7 +62,9 @@ GitHub Copilot CLI の LSP サーバーは `~/.copilot/lsp-config.json` (chezmoi
 
 ## プラグインとスキル
 
-プラグインのマーケットプレース登録と有効化は [`home/.chezmoitemplates/copilot-user-settings.json`](../home/.chezmoitemplates/copilot-user-settings.json) を管理元とし、既存の `settings.json` へマージする。`github/awesome-copilot` の `azure-cost-health-check`、`ai-credits-breakdown` と、`torumakabe/copilot-agent-plugins` の `personal-skills`、`skill-creator` を有効にする。登録外の既存プラグインも保持するため、排他的な許可リストではない。GitHub Copilot CLI がプラグイン本体の導入とセッション開始時の更新を担当し、スキル本文の管理元は提供元にある。
+プラグインのマーケットプレース登録と有効化は [`home/.chezmoitemplates/copilot-user-settings.json`](../home/.chezmoitemplates/copilot-user-settings.json) を管理元とし、既存の `settings.json` へマージする。`github/awesome-copilot` の `azure-cost-health-check`、`ai-credits-breakdown` と、`torumakabe/copilot-agent-plugins` の `personal-skills`、`skill-creator` を有効にする。登録外の既存プラグインも保持するため、排他的な許可リストではない。GitHub Copilot CLI がプラグイン本体の導入と更新を担当し、スキル本文の管理元は提供元にある。
+
+共通の `autoUpdate: true` と `torumakabe-agent-plugins` の `autoUpdate: true` により、GitHub Copilot CLI は両マーケットプレースのプラグインを自動更新する。`chezmoi apply` は既存の共通 `autoUpdate` 値を `true` で上書きする。`awesome-copilot` から導入した他のプラグインも更新対象となる。更新は信頼済みの作業ディレクトリで対話型または `-p` セッションを開始したときに行われ、SDK と server のセッションでは行われない。CI では既定でスキップされ、`COPILOT_AUTO_UPDATE=false` や管理設定によって無効になる場合もある（[公式リファレンス](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)）。
 
 外部 skill はプラグインまたは `gh skill` で管理し、このリポジトリへ複製しない。
 
