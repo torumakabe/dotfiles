@@ -610,7 +610,7 @@ url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-win-x64.zip"
 
 [[tools."npm:@microsoft/vally-cli"]]
 version = "0.21.0"
-aube = { path = "locks/npm-microsoft-vally-cli/0.21.0", digest = "sha256:ce8026065f8a525cc837cb72184b4bee889be5e2d6fb3c66a3a813966fc13b5c" }
+aube = { path = "locks/npm-microsoft-vally-cli/0.21.0", digest = "sha256:4d9967737dc6b90136d1519b9277db68ac50c58aaa5d7332be4c7992d6b96164" }
 backend = "npm:@microsoft/vally-cli"
 specifiers = ["latest"]
 
