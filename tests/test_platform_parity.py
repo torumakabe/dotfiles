@@ -35,24 +35,13 @@ PLATFORMS = frozenset(
     }
 )
 ZSH_PLATFORMS = PLATFORMS - {"windows-powershell"}
-GH_STACK_COMPONENT_PATHS = {
-    "skill:gh-stack": {
-        **{
-            platform: REPO_ROOT / "home/run_after_31-install-gh-stack.sh.tmpl"
-            for platform in ZSH_PLATFORMS
-        },
-        "windows-powershell": REPO_ROOT
-        / "home/run_after_31-install-gh-stack.ps1.tmpl",
+GH_STACK_EXTENSION_PATHS = {
+    **{
+        platform: REPO_ROOT / "home/run_after_31-install-gh-stack.sh.tmpl"
+        for platform in ZSH_PLATFORMS
     },
-    "tool:gh-stack-extension": {
-        **{
-            platform: REPO_ROOT
-            / "home/run_after_31-install-gh-stack.sh.tmpl"
-            for platform in ZSH_PLATFORMS
-        },
-        "windows-powershell": REPO_ROOT
-        / "home/run_after_31-install-gh-stack.ps1.tmpl",
-    },
+    "windows-powershell": REPO_ROOT
+    / "home/run_after_31-install-gh-stack.ps1.tmpl",
 }
 
 
@@ -98,7 +87,6 @@ PLATFORM_CONTRACT = {
     "feature:copilot-local-sandbox": _implemented_everywhere(),
     "feature:copilot-managed-model": _implemented_everywhere(),
     "feature:copilot-uv-managed-python": _implemented_everywhere(),
-    "skill:gh-stack": _implemented_everywhere(),
     "completion:azure-cli": _implemented_everywhere(),
     "completion:kubectl": _implemented_everywhere(),
     "completion:helm": _implemented_everywhere(),
@@ -363,28 +351,19 @@ class PlatformParityTests(unittest.TestCase):
         )
         self.assertLess(shell_check, test_run)
 
-    def test_gh_stack_contract_components_exist_for_each_platform(self) -> None:
-        for feature, paths in GH_STACK_COMPONENT_PATHS.items():
-            self.assertEqual(set(paths), PLATFORMS)
-            for platform, path in paths.items():
-                with self.subTest(feature=feature, platform=platform):
-                    self.assertEqual(
-                        PLATFORM_CONTRACT[feature][platform],
-                        "implemented",
-                    )
-                    self.assertTrue(path.is_file(), path)
-
-                    source = path.read_text(encoding="utf-8")
-                    if feature == "skill:gh-stack":
-                        self.assertIn(
-                            "--agent github-copilot --scope user",
-                            source,
-                        )
-                    else:
-                        self.assertIn(
-                            "gh extension install github/gh-stack",
-                            source,
-                        )
+    def test_gh_stack_extension_is_installed_on_each_platform(self) -> None:
+        self.assertEqual(set(GH_STACK_EXTENSION_PATHS), PLATFORMS)
+        for platform, path in GH_STACK_EXTENSION_PATHS.items():
+            with self.subTest(platform=platform):
+                self.assertEqual(
+                    PLATFORM_CONTRACT["tool:gh-stack-extension"][platform],
+                    "implemented",
+                )
+                self.assertTrue(path.is_file(), path)
+                self.assertIn(
+                    "gh extension install github/gh-stack",
+                    path.read_text(encoding="utf-8"),
+                )
 
     @unittest.skipUnless(shutil.which("chezmoi"), "chezmoi is required")
     def test_copilot_managed_model_renders_only_the_matching_platform(self) -> None:

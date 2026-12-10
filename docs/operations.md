@@ -12,7 +12,7 @@
 | Windows | `winget` (DSC) + `mise` | GUI/CLI アプリ、Azure CLI、開発ツール |
 | 全環境共通 | `rustup` | Rust toolchain |
 | 全環境共通 | `uv` | Python スクリプト実行、`ty` と `specify-cli` の導入と更新 |
-| 全環境共通 | `gh extension` + `gh skill` | `gh-stack` extension と GitHub Copilot skill |
+| 全環境共通 | `gh extension` | `gh-stack` CLI 拡張 |
 
 ## 定期チェック対象の制約
 
@@ -20,16 +20,15 @@
 
 ## gh-stack の更新
 
-セットアップスクリプトは、`gh-stack` の GitHub CLI extension と公式 GitHub Copilot skill が未導入の場合だけ、その時点の最新安定版を取得する。skill の一覧取得と更新用メタデータの記録に対応するため、初期セットアップには GitHub CLI 2.94 以降が必要である。`chezmoi apply` は導入済みの版を更新しないため、端末の構築時期によって版が異なり得る。
+セットアップスクリプトは、`gh-stack` の GitHub CLI 拡張が未導入の場合だけ、その時点の最新安定版を取得する。`chezmoi apply` は導入済みの版を更新しないため、端末の構築時期によって版が異なり得る。
 
-更新前には、skill と extension の候補を確認する。
+更新前に、更新候補を確認する。
 
 ```bash
-gh skill update gh-stack --dry-run
 gh extension upgrade gh-stack --dry-run
 ```
 
-更新する場合は、公式 skill の内容と extension のリリースノートを確認してから、`gh skill update gh-stack` と `gh extension upgrade gh-stack` を明示的に実行する。更新後は `gh skill list --agent github-copilot --scope user`、`gh extension list`、`gh stack --version` で導入版を確認する。日常の apply へ更新処理を含めない理由は [ADR-024](adr/024-gh-stack-distribution-and-updates.md) を参照する。
+更新する場合は、拡張のリリースノートを確認してから `gh extension upgrade gh-stack` を実行する。更新後は `gh extension list` と `gh stack --version` で導入済みの版を確認する。管理方針は [ADR-024](adr/024-gh-stack-distribution-and-updates.md) を参照する。
 
 ## GitHub Copilot local sandbox の既定値
 
