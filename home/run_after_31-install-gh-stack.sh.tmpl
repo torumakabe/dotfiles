@@ -23,24 +23,4 @@ else
   fi
 fi
 
-if ! installed_skill="$(
-  gh skill list \
-    --agent github-copilot \
-    --scope user \
-    --json skillName \
-    --jq '.[] | select(.skillName == "gh-stack") | .skillName' \
-    2>/dev/null
-)"; then
-  echo "Warning: could not inspect GitHub Copilot skills. GitHub CLI 2.94 or later is required. The next 'chezmoi apply' will retry." >&2
-  exit 0
-fi
-
-if [ "${installed_skill}" = "gh-stack" ]; then
-  exit 0
-fi
-
-if ! gh skill install github/gh-stack gh-stack --agent github-copilot --scope user; then
-  echo "Warning: failed to install the github/gh-stack skill. The next 'chezmoi apply' will retry." >&2
-fi
-
 exit 0

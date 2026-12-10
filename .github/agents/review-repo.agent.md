@@ -36,7 +36,7 @@ description: リポジトリの指示、文書、ADR、chezmoi・mise の設定�
 
 - 固定版のリリース、asset、checksum、URL の到達先を確認し、最新安定版までの差分、Security Advisories、根拠となる上流 issue から、セキュリティ、互換性、利用機能、更新方針への影響を調べる
 - Oh My Zsh と zsh-completions の pin は [`operations.md`](../../docs/operations.md#bootstrap--shell-pin-の更新) に従って公式情報と照合する。新版の存在だけなら更新候補として報告し、自動更新しない
-- `gh-stack` の skill と CLI extension は [gh-stack の更新](../../docs/operations.md#gh-stack-の更新)の候補確認手順を使い、導入版と更新候補を分けて確認する。CLI extension 全般へ対象を広げない
+- `gh-stack` の CLI 拡張は [gh-stack の更新](../../docs/operations.md#gh-stack-の更新)に従い、導入済みの版と更新候補を分けて確認する。他の CLI 拡張は対象にしない
 - 回避策の適用範囲と撤去条件を現行環境に照合し、条件が満たされていれば実装、テスト、文書を含めて撤去を提案する
 
 ## git 追跡と chezmoi

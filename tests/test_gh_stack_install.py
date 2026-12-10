@@ -1,4 +1,4 @@
-"""Verify official gh-stack extension and skill installation."""
+"""Verify that chezmoi installs only the official gh-stack extension."""
 
 import pathlib
 import re
@@ -12,10 +12,6 @@ POWERSHELL_INSTALLER = REPO_ROOT / "home/run_after_31-install-gh-stack.ps1.tmpl"
 CHEZMOIIGNORE = REPO_ROOT / "home/.chezmoiignore"
 README = REPO_ROOT / "README.md"
 UPSTREAM_REPOSITORY = "github/gh-stack"
-SKILL_INSTALL_COMMAND = (
-    "gh skill install github/gh-stack gh-stack "
-    "--agent github-copilot --scope user"
-)
 
 
 class GhStackInstallTests(unittest.TestCase):
@@ -25,7 +21,7 @@ class GhStackInstallTests(unittest.TestCase):
         cls.powershell = POWERSHELL_INSTALLER.read_text(encoding="utf-8")
         cls.ignore = CHEZMOIIGNORE.read_text(encoding="utf-8")
 
-    def test_both_installers_target_the_official_repository(self) -> None:
+    def test_both_installers_manage_only_the_official_extension(self) -> None:
         extension_install_command = (
             f"gh extension install {UPSTREAM_REPOSITORY}"
         )
@@ -37,18 +33,10 @@ class GhStackInstallTests(unittest.TestCase):
                 normalized = " ".join(source.replace("\\\n", " ").split())
                 self.assertIn("gh extension list", source)
                 self.assertIn(extension_install_command, source)
-                self.assertIn(
-                    "gh skill list --agent github-copilot --scope user",
-                    normalized,
-                )
-                self.assertIn(SKILL_INSTALL_COMMAND, normalized)
+                self.assertNotIn("gh skill", normalized)
                 self.assertLess(
                     source.index("gh extension list"),
                     source.index(extension_install_command),
-                )
-                self.assertLess(
-                    source.index("gh skill list"),
-                    source.index(SKILL_INSTALL_COMMAND),
                 )
 
     def test_installers_are_run_after_scripts_for_their_platform(self) -> None:

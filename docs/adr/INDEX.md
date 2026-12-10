@@ -36,7 +36,7 @@
 | [021](021-mise-lockfile-platforms.md) | lockfile の対象プラットフォームは lockfile_platforms で固定する | Accepted |
 | [022](022-pnpm-via-mise-not-corepack.md) | pnpm は corepack ではなく mise で直接管理する | Accepted |
 | [023](023-chezmoi-ps1-interpreter-noprofile.md) | chezmoi の ps1 実行系を固定しプロファイルを読ませない | Accepted |
-| [024](024-gh-stack-distribution-and-updates.md) | gh-stack skill と extension は公式 CLI で導入する | Accepted |
+| [024](024-gh-stack-distribution-and-updates.md) | gh-stack 拡張は GitHub CLI で導入する | Accepted |
 | [025](025-copilot-cli-sandbox-user-level-default.md) | GitHub Copilot CLI local sandbox は user-level settings で既定有効にする | Superseded by ADR-026 |
 | [026](026-copilot-cli-sandbox-environment-defaults-and-explicit-setting-preservation.md) | 環境別 GitHub Copilot CLI sandbox 既定値と明示設定保持 | Superseded by ADR-035 |
 | [027](027-mise-install-from-official-artifacts-per-os.md) | mise は OS ごとの公式成果物から導入する | Superseded by ADR-028 |

@@ -83,7 +83,7 @@ gh skill install <owner>/<repo> <skill-name> --agent github-copilot --scope user
 
 `personal-skills@torumakabe-agent-plugins` は `agentfinder`、`japanese-technical-writing`、`lsp-setup` を提供する。利用時はスキル名を指定する。`agentfinder` が返した候補は、ユーザーが明示的に選ぶまで自動インストールしない。
 
-`gh-stack` の公式 skill と GitHub CLI extension は、未導入の場合にセットアップスクリプトが `github/gh-stack` から導入する。管理方針は [ADR-024](adr/024-gh-stack-distribution-and-updates.md)、更新手順は [operations.md](operations.md#gh-stack-の更新) を参照する。
+Copilot app でスタック PR を管理する場合は `pr-stack` を使う。chezmoi は Personal の `gh-stack` スキルを導入せず、導入済みのスキルも削除しない。`gh stack` コマンドを提供する CLI 拡張の管理方針は [ADR-024](adr/024-gh-stack-distribution-and-updates.md)、更新手順は [operations.md](operations.md#gh-stack-の更新) を参照する。
 
 ## GitHub Copilot フック
 
