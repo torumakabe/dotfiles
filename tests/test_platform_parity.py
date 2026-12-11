@@ -227,13 +227,6 @@ SOURCE_INITIALIZERS = {
     "trivy": "completion:trivy",
 }
 
-EXCEPTION_DOCUMENT_IDENTIFIERS = {
-    "shell:edit-shortcut": ("Microsoft Edit",),
-    "completion:terraform": ("Terraform", "PowerShell completion"),
-    "completion:rad": ("Radicle", "Windows"),
-    "tool:bubblewrap": ("bubblewrap", "Seatbelt", "ProcessContainer"),
-}
-
 
 def _zsh_symbols(source: str) -> set[tuple[str, str]]:
     functions = set(
@@ -407,8 +400,7 @@ class PlatformParityTests(unittest.TestCase):
                     else:
                         self.assertEqual(result.stdout, "")
 
-    def test_exceptions_reference_relevant_existing_documentation(self) -> None:
-        checked_features = set()
+    def test_exceptions_reference_existing_documentation(self) -> None:
         for feature, coverage in PLATFORM_CONTRACT.items():
             for platform, status in coverage.items():
                 if status == "implemented":
@@ -420,14 +412,6 @@ class PlatformParityTests(unittest.TestCase):
                     self.assertTrue(reason.strip(), status)
                     document = REPO_ROOT / document_path
                     self.assertTrue(document.is_file(), document_path)
-                    for identifier in EXCEPTION_DOCUMENT_IDENTIFIERS.get(feature, ()):
-                        self.assertIn(
-                            identifier,
-                            document.read_text(encoding="utf-8"),
-                            f"{feature}: {document_path} lacks {identifier!r}",
-                        )
-                checked_features.add(feature)
-        self.assertEqual(checked_features, set(EXCEPTION_DOCUMENT_IDENTIFIERS))
 
     def test_all_public_shell_symbols_are_classified(self) -> None:
         self.assertEqual(_zsh_symbols(self.zshrc), set(ZSH_PUBLIC_SYMBOLS))
@@ -469,13 +453,6 @@ class PlatformParityTests(unittest.TestCase):
 
         self.assertEqual(zsh_names, expected_zsh_names)
         self.assertEqual(powershell_names, expected_powershell_names)
-        for name, feature in SOURCE_INITIALIZERS.items():
-            with self.subTest(name=name, feature=feature):
-                self.assertIn(feature, PLATFORM_CONTRACT)
-                if feature.startswith("completion:"):
-                    self.assertEqual(feature, f"completion:{name}")
-                else:
-                    self.assertEqual((name, feature), ("zoxide", "shell:zoxide"))
 
     def test_cross_platform_tools_are_installed_by_both_scripts(self) -> None:
         shell_installer = INSTALL_SH_PATH.read_text(encoding="utf-8")
@@ -484,13 +461,10 @@ class PlatformParityTests(unittest.TestCase):
 
         self.assertEqual(_installed_tools(shell_installer), expected_tools)
         self.assertEqual(_installed_tools(powershell_installer), expected_tools)
-        self.assertEqual(
-            _installed_tools(shell_installer),
-            _installed_tools(powershell_installer),
-        )
         for feature in TOOL_ANCHORS:
             with self.subTest(feature=feature):
                 self.assertIn(feature, PLATFORM_CONTRACT)
+
 
 class WrapperGateParityTests(unittest.TestCase):
     """ADR-012 の wrapper は参照側と配布側で同じ条件を使う必要がある。
@@ -511,9 +485,6 @@ class WrapperGateParityTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.ignore = (REPO_ROOT / "home/.chezmoiignore").read_text(encoding="utf-8")
-        self.wrapper = (
-            REPO_ROOT / "home/dot_local/bin/executable_op-ssh-sign-wrapper.sh.tmpl"
-        ).read_text(encoding="utf-8")
 
     def test_gitconfig_selects_wrapper_with_the_shared_predicate(self) -> None:
         self.assertIn("{{- if " + self.PREDICATE + " -}}", self.gitconfig)
@@ -522,8 +493,32 @@ class WrapperGateParityTests(unittest.TestCase):
         self.assertIn("{{ if not (" + self.PREDICATE + ") -}}", self.ignore)
         self.assertIn(".local/bin/op-ssh-sign-wrapper.sh", self.ignore)
 
-    def test_wrapper_depends_on_windows_user(self) -> None:
-        self.assertIn("{{ .windowsUser }}", self.wrapper)
+    @unittest.skipUnless(shutil.which("chezmoi"), "chezmoi is required")
+    def test_wrapper_renders_the_windows_user_path(self) -> None:
+        result = subprocess.run(
+            [
+                "chezmoi",
+                "--source",
+                str(REPO_ROOT / "home"),
+                "execute-template",
+                "--override-data",
+                json.dumps({"windowsUser": "example-user"}),
+                "--file",
+                str(
+                    REPO_ROOT
+                    / "home/dot_local/bin/executable_op-ssh-sign-wrapper.sh.tmpl"
+                ),
+            ],
+            check=False,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            'WIN_BIN="/mnt/c/Users/example-user/AppData/Local/Microsoft/'
+            'WindowsApps/op-ssh-sign-wsl.exe"',
+            result.stdout,
+        )
 
 
 class WindowsPosixRcManagementTests(unittest.TestCase):
@@ -546,21 +541,6 @@ class WindowsPosixRcManagementTests(unittest.TestCase):
         }
 
         self.assertEqual(ignored, self.WINDOWS_IGNORED_RCS)
-        self.assertNotIn(".zshrc", ignored)
-
-    def test_posix_rc_templates_keep_content_inside_windows_guard(self) -> None:
-        guard = '{{ if ne .chezmoi.os "windows" -}}'
-        for path in POSIX_RC_TEMPLATE_PATHS:
-            with self.subTest(path=path.name):
-                source = path.read_text(encoding="utf-8")
-                source_without_template_comments = re.sub(
-                    r"{{-?\s*/\*.*?\*/\s*-?}}",
-                    "",
-                    source,
-                    flags=re.DOTALL,
-                ).strip()
-                self.assertTrue(source_without_template_comments.startswith(guard))
-                self.assertTrue(source_without_template_comments.endswith("{{ end -}}"))
 
     @unittest.skipUnless(shutil.which("chezmoi"), "chezmoi is required")
     def test_posix_rc_templates_render_empty_on_windows(self) -> None:

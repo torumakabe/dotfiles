@@ -42,6 +42,12 @@ GitHub Copilot の新規会話の既定モデルは、[`copilot-managed-settings
 
 通常の shell tool が `uv run` を使えるよう、uv managed Python の保存先を読み取り専用で許可する。Python の事前準備と設定同期は [`operations.md`](operations.md#sandbox-内の-uv-managed-python)、実機での確認は[検証手順](copilot-sandbox-verification.md#実-cli-で-uv-と-sandbox-設定を確認する)を参照する。
 
+### Programmatic tool calling
+
+`chezmoi apply` は GitHub Copilot CLI の `settings.json` に `programmaticToolCalling: true` を設定する。既存の値も `true` で上書きする。この機能は [GitHub Copilot CLI 1.0.123 以降](https://github.blog/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/)で利用できる。導入済みの CLI が古い場合は `copilot update` で更新し、設定を適用した後に CLI を再起動する。各環境で `copilot config programmaticToolCalling` を実行すると、CLI が読み込む値を確認できる。
+
+GitHub Copilot app、VS Code、Copilot SDK では、それぞれの設定で有効化する。
+
 ## CLI 本体の導入元
 
 | 環境 | 導入元 |

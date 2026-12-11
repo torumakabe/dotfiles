@@ -1,5 +1,5 @@
 [copilotCli]
-version = "1.0.116"
+version = "1.0.124"
 
 [typescriptLsp]
 version = "6.0.3"
