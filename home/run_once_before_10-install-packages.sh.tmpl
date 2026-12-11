@@ -99,11 +99,11 @@ if [ ! -x "${HOME}/.local/bin/copilot" ]; then
   case "$(dpkg --print-architecture)" in
     amd64)
       copilot_archive="copilot-linux-x64.tar.gz"
-      expected_sha256="ffea833980a9767a18aff7fd8459085a044266c26ca6a9edafe59cdcff718c79"
+      expected_sha256="144d5c25764c14ee4b43ce821da5078952e126be15bcdc5ccb67d13f04a2e080"
       ;;
     arm64)
       copilot_archive="copilot-linux-arm64.tar.gz"
-      expected_sha256="ba3207afd858a93b63c5ccd83c53f43fdb20fc00fd43260a532fb14b5f8d0776"
+      expected_sha256="907e281424fec5e6cf892a814aef4389a997cf329a36252aed2e7accc4ff0c4a"
       ;;
     *)
       echo "error: unsupported architecture for GitHub Copilot CLI: $(dpkg --print-architecture)" >&2
