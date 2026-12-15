@@ -294,41 +294,47 @@ class PlatformParityTests(unittest.TestCase):
                         status,
                     )
 
-    def test_mise_unsupported_platform_warnings_match_in_both_shells(self) -> None:
-        warning = (
+    def test_mise_allowed_warning_patterns_match_in_both_shells(self) -> None:
+        unsupported = (
             "mise WARN  cargo-make@0.37.24 is not available for linux-arm64; "
             "it will not install there"
         )
-        cases = (
-            (warning, True),
+        missing = "mise WARN  missing: yq@4.55.1"
+        for zsh_name, powershell_name, cases in (
             (
-                warning.replace("cargo-make@0.37.24", "apko@0.30.0").replace(
-                    "linux-arm64", "windows-arm64, windows-x64"
+                "unsupported_platform_pattern",
+                "unsupportedPlatformPattern",
+                (
+                    (unsupported, True),
+                    (
+                        unsupported.replace("cargo-make@0.37.24", "apko@0.30.0").replace(
+                            "linux-arm64", "windows-arm64, windows-x64"
+                        ),
+                        True,
+                    ),
+                    (unsupported + "; checksum verification failed", False),
                 ),
-                True,
-            ),
-            (warning + "; checksum verification failed", False),
-        )
-        for shell, source, declaration in (
-            (
-                "zsh",
-                self.zshrc,
-                r"local unsupported_platform_pattern='([^']+)'",
             ),
             (
-                "powershell",
-                self.powershell,
-                r"\$unsupportedPlatformPattern = '([^']+)'",
+                "lock_missing_pattern",
+                "lockMissingPattern",
+                (
+                    (missing, True),
+                    (missing + ", npm:@scope/tool@1.2.3", True),
+                    (missing + "; checksum verification failed", False),
+                ),
             ),
         ):
-            match = re.search(declaration, source)
-            self.assertIsNotNone(match, shell)
-            pattern = match.group(1).replace("[^[:space:]]", r"\S").replace(
-                "[[:space:]]", r"\s"
-            )
-            for text, allowed in cases:
-                with self.subTest(shell=shell, warning=text):
-                    self.assertEqual(bool(re.fullmatch(pattern, text)), allowed)
+            for shell, source, declaration in (
+                ("zsh", self.zshrc, rf"local {zsh_name}='([^']+)'"),
+                ("powershell", self.powershell, rf"\${powershell_name} = '([^']+)'"),
+            ):
+                match = re.search(declaration, source)
+                self.assertIsNotNone(match, f"{shell}: {zsh_name}")
+                pattern = match.group(1).replace("[:space:]", r"\s")
+                for text, allowed in cases:
+                    with self.subTest(shell=shell, warning=text):
+                        self.assertEqual(bool(re.fullmatch(pattern, text)), allowed)
 
     def test_ci_enforces_the_cross_platform_contract(self) -> None:
         workflow = CI_WORKFLOW_PATH.read_text(encoding="utf-8")
