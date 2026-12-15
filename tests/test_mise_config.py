@@ -73,7 +73,7 @@ WARNING_CASES = (
         "tag=v3.1.2 outcome=failed status=502 fallback=true\n",
         False,
     ),
-    ("unknown", "mise WARN missing: uv@0.11.30\n", False),
+    ("unknown", "mise WARN failed to verify tool metadata\n", False),
     (
         "allowed-and-unknown",
         f"{ALLOWED_WARNING}\nmise WARN failed to verify tool metadata\n",
@@ -352,7 +352,9 @@ class MiseConfigTests(unittest.TestCase):
             ).exists()
         )
 
-    def _check_mise_warnings(self, log: str) -> subprocess.CompletedProcess[str]:
+    def _check_mise_warnings(
+        self, log: str, phase: str = "mise upgrade"
+    ) -> subprocess.CompletedProcess[str]:
         if shutil.which("zsh") is None:
             self.skipTest("zsh is required for mise warning tests")
 
@@ -361,10 +363,17 @@ class MiseConfigTests(unittest.TestCase):
             log_file.flush()
             script = (
                 _mise_warning_helpers()
-                + '\n_mise_check_warnings "$1" "mise upgrade"\n'
+                + '\n_mise_check_warnings "$1" "$2"\n'
             )
             return subprocess.run(
-                ["zsh", "-c", script, "mise-warning-test", log_file.name],
+                [
+                    "zsh",
+                    "-c",
+                    script,
+                    "mise-warning-test",
+                    log_file.name,
+                    phase,
+                ],
                 check=False,
                 capture_output=True,
                 text=True,
@@ -386,6 +395,21 @@ class MiseConfigTests(unittest.TestCase):
                     self.assertIn("処理を中止する警告", result.stderr)
                 if name == "allowed-minimum-release-age-with-ansi":
                     self.assertNotIn("\x1b", result.stderr)
+
+    def test_zsh_pending_missing_warning_is_deferred_until_install(self) -> None:
+        warning = "mise WARN missing: uv@0.11.30\n"
+        for phase, allowed in (
+            ("mise upgrade", True),
+            ("mise lock", True),
+            ("mise install", False),
+        ):
+            with self.subTest(phase=phase):
+                result = self._check_mise_warnings(warning, phase)
+                self.assertEqual(result.returncode == 0, allowed)
+                if allowed:
+                    self.assertIn("次の mise install で同期します", result.stderr)
+                else:
+                    self.assertIn("処理を中止する警告", result.stderr)
 
     def _run_zsh_sidecar_validation(
         self,
