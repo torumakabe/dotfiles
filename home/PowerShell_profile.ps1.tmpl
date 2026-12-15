@@ -264,12 +264,14 @@ function Invoke-MiseUpgrade {
             $minimumReleaseAgePattern = '^mise WARN\s+newer \S+ release \S+(?:\s+\(released [^)]+\))?\s+ignored by minimum_release_age \([^)]+\); latest eligible release is \S+\s*$'
             $recoveredFallbackPattern = '^mise WARN\s+mise-versions\s+endpoint=\S+\s+repo=\S+\s+tag=\S+\s+outcome=\S+\s+status=\S+\s+fallback=true(?:\s+error=.*)?$'
             $unsupportedPlatformPattern = '^mise WARN\s+\S+@\S+ is not available for [a-z0-9]+(-[a-z0-9]+)+(, [a-z0-9]+(-[a-z0-9]+)+)*; it will not install there$'
+            $lockMissingPattern = '^mise WARN\s+missing: [^\s,;]+@[^\s,@;]+(?:,? [^\s,;]+@[^\s,@;]+)*$'
             $blockingWarnings = $normalizedOutput |
                 Where-Object {
                     $_ -match 'mise WARN' -and
                     $_ -notmatch $minimumReleaseAgePattern -and
                     $_ -notmatch $recoveredFallbackPattern -and
-                    $_ -cnotmatch $unsupportedPlatformPattern
+                    $_ -cnotmatch $unsupportedPlatformPattern -and
+                    -not ($Phase -ceq "mise lock" -and $_ -cmatch $lockMissingPattern)
                 }
             if ($blockingWarnings) {
                 throw "${Phase}: 処理を中止する警告を検出したため、commit と push を中止します"
@@ -288,6 +290,11 @@ function Invoke-MiseUpgrade {
                 Where-Object { $_ -cmatch $unsupportedPlatformPattern }
             foreach ($warning in $unsupportedPlatformWarnings) {
                 Write-Warning "${Phase}: 未対応プラットフォームのスキップを検出しました。処理を継続します: $warning"
+            }
+            if ($Phase -ceq "mise lock") {
+                foreach ($warning in ($normalizedOutput | Where-Object { $_ -cmatch $lockMissingPattern })) {
+                    Write-Warning "${Phase}: 次の mise install で同期します。処理を継続します: $warning"
+                }
             }
         }
 
@@ -410,6 +417,10 @@ function Invoke-MiseUpgrade {
             -Phase "mise install" `
             -FailureMessage "mise install に失敗しました。" `
             -Arguments @("install")
+        $missingTools = @(& mise ls --global --missing 2>&1 | Tee-Object -FilePath $miseLog -Append)
+        if ($LASTEXITCODE -ne 0 -or $missingTools.Count -gt 0) {
+            throw "mise install 後の未導入ツールの確認に失敗しました: $($missingTools -join '; ')"
+        }
         mise reshim
         if ($LASTEXITCODE -ne 0) {
             throw "mise reshim に失敗しました"

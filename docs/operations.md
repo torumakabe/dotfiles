@@ -159,10 +159,10 @@ zsh の `mise-upgrade` と PowerShell の `Invoke-MiseUpgrade` は、lockfile �
 1. `gh auth token` で一時トークンを取得
 2. 既存の `mise.lock` と `~/.config/mise/locks/` を退避
 3. `mise upgrade`
-4. リリース待機期間による保留、回復済みのメタデータ取得フォールバック、未対応プラットフォームのスキップ以外の `mise WARN` が出力された場合は、退避した生成物を復元して停止。手順 5 の `mise lock` と手順 7 の `mise install` にも同じ警告判定を適用する
+4. リリース待機期間による保留、回復済みのメタデータ取得フォールバック、未対応プラットフォームのスキップ以外の `mise WARN` が出た場合は、退避した生成物を復元して停止。手順 5 の `mise lock` と手順 7 の `mise install` にも適用する。ただし、`mise lock` の `missing: <tool>@<version>` 通知は手順 7 の導入確認まで判定を保留する
 5. 既存の lockfile だけを削除し、`mise lock --global --platform ... --bump` で config の selector から版を再解決して再生成
 6. lockfile の形式番号と、参照する sidecar path および各ディレクトリの `aube-lock.yaml` / `package.json` を検証。未対応の形式番号なら target を復元して停止し、成功したら未参照 sidecar を整理
-7. `mise install` と `mise reshim` で、再生成した lockfile と dependency sidecar にローカルの導入済み実体と shim を同期（Windows では `run_onchange_after_15-mise-sync-tools` と同じ共通テンプレート `.chezmoitemplates/mise-sync-windows-user-path.ps1` で実体 bin ディレクトリの User PATH も同期する）
+7. `mise install` で再生成した lockfile と dependency sidecar にローカルの実体を同期し、`mise ls --global --missing` で未導入のグローバルツールがないことを確認してから `mise reshim` を実行（Windows では `run_onchange_after_15-mise-sync-tools` と同じ共通テンプレート `.chezmoitemplates/mise-sync-windows-user-path.ps1` で実体 bin ディレクトリの User PATH も同期する）
 8. chezmoi source の lockfile と exact sidecar tree を退避し、lockfile を `chezmoi re-add` した後、既存 sidecar を `chezmoi forget --force` で管理対象から外して `chezmoi add --exact` で追加
 9. 生成、同期、または chezmoi source 更新に失敗した場合は、target と source の生成物を更新前へ復元
 10. git commit + push
@@ -197,6 +197,7 @@ lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64", 
 - sidecar が 0 件の場合は `~/.config/mise/locks/.keep` を生成して exact directory を Git の管理対象に残す。他端末で適用したときに旧 sidecar を削除するためであり、sidecar が再び生成される更新では `.keep` も削除する
 - 両シェルとも、`minimum_release_age` の正規形に一致するリリース保留警告と、`mise-versions` が `fallback=true` を明示した回復済み警告を許可し、警告内容と継続理由を表示する
 - `<tool>@<version> is not available for <platform>[, <platform>...]; it will not install there` の正規形に一致する未対応プラットフォームのスキップ警告も許可し、警告内容と継続理由を表示する。ツール名やプラットフォーム名ごとの例外は持たない。たとえば cargo-make の linux/arm64 未対応が該当する
+- `mise lock` の段階に限り、`missing: <tool>@<version>[, <tool>@<version>...]` の正規形に一致する警告で停止しない。lockfile の再生成で期待するインストール先が変わると、直後の `mise install` で同期するまで未導入と判定されるため。`mise install` の後に `mise ls --global --missing` が空でなければ停止する
 - `mise-versions ... fallback=true` は、GitHub Releases などの取得失敗後に代替経路で処理を継続できたことを示す。一時的な `502 Bad Gateway` でも発生するため、この警告だけから `GITHUB_TOKEN` の期限切れとは判断しない
 - 両シェルとも、許可対象以外の `mise WARN` が出力された場合は、終了コードが `0` でも lockfile を復元し、commit と push を行わない。`fallback=false`、`fallback` 欠落、形式不明の警告は停止対象とする
 - 両シェルとも、`mise upgrade`、`mise lock`、sidecar 検証、chezmoi source 更新の失敗時は、更新処理を始める前の lockfile と sidecar を復元する

@@ -295,12 +295,16 @@ _mise_check_warnings() {
   local phase="$2"
   local line warning warning_type
   local blocking_warning=0
+  local lock_missing_pattern='^mise WARN[[:space:]]+missing: [^[:space:],;]+@[^[:space:],@;]+(,? [^[:space:],;]+@[^[:space:],@;]+)*$'
 
   while IFS= read -r line || [[ -n "$line" ]]; do
     warning=$(_mise_normalize_log_line "$line")
     [[ "$warning" == *"mise WARN"* ]] || continue
 
-    if warning_type=$(_mise_is_allowed_warning "$warning"); then
+    if [[ "$phase" == "mise lock" && "$warning" =~ $lock_missing_pattern ]]; then
+      echo "⚠️ ${phase}: 次の mise install で同期します。処理を継続します:" >&2
+      echo "  $warning" >&2
+    elif warning_type=$(_mise_is_allowed_warning "$warning"); then
       if [[ "$warning_type" == "minimum_release_age" ]]; then
         echo "⚠️ ${phase}: リリース待機期間による保留を検出しました。処理を継続します:" >&2
       elif [[ "$warning_type" == "unsupported_platform" ]]; then
@@ -600,6 +604,17 @@ mise-upgrade() {
       "$lockfile" "$locks_dir" "$target_backup" \
       "$had_lockfile" "$had_locks_dir" || :
     echo "chezmoi re-add、commit、push は実行していません" >&2
+    echo "実行ログ: $mise_log" >&2
+    return 1
+  fi
+  local missing_tools
+  if ! missing_tools=$(NO_COLOR=1 GITHUB_TOKEN="$token" mise ls --global --missing 2>&1) ||
+      [[ -n "$missing_tools" ]]; then
+    print -r -- "$missing_tools" >> "$mise_log"
+    _mise_restore_artifacts \
+      "$lockfile" "$locks_dir" "$target_backup" \
+      "$had_lockfile" "$had_locks_dir" || :
+    echo "❌ mise install 後の未導入ツールの確認に失敗しました: $missing_tools" >&2
     echo "実行ログ: $mise_log" >&2
     return 1
   fi
