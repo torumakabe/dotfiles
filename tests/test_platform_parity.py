@@ -316,8 +316,8 @@ class PlatformParityTests(unittest.TestCase):
                 ),
             ),
             (
-                "lock_missing_pattern",
-                "lockMissingPattern",
+                "pending_missing_pattern",
+                "pendingMissingPattern",
                 (
                     (missing, True),
                     (missing + ", npm:@scope/tool@1.2.3", True),

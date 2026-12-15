@@ -295,13 +295,13 @@ _mise_check_warnings() {
   local phase="$2"
   local line warning warning_type
   local blocking_warning=0
-  local lock_missing_pattern='^mise WARN[[:space:]]+missing: [^[:space:],;]+@[^[:space:],@;]+(,? [^[:space:],;]+@[^[:space:],@;]+)*$'
+  local pending_missing_pattern='^mise WARN[[:space:]]+missing: [^[:space:],;]+@[^[:space:],@;]+(,? [^[:space:],;]+@[^[:space:],@;]+)*$'
 
   while IFS= read -r line || [[ -n "$line" ]]; do
     warning=$(_mise_normalize_log_line "$line")
     [[ "$warning" == *"mise WARN"* ]] || continue
 
-    if [[ "$phase" == "mise lock" && "$warning" =~ $lock_missing_pattern ]]; then
+    if [[ ( "$phase" == "mise upgrade" || "$phase" == "mise lock" ) && "$warning" =~ $pending_missing_pattern ]]; then
       echo "⚠️ ${phase}: 次の mise install で同期します。処理を継続します:" >&2
       echo "  $warning" >&2
     elif warning_type=$(_mise_is_allowed_warning "$warning"); then
