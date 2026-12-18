@@ -609,10 +609,13 @@ checksum = "sha256:879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97
 url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip"
 
 [[tools."npm:@microsoft/vally-cli"]]
-version = "0.22.0"
-aube = { path = "locks/npm-microsoft-vally-cli/0.22.0", digest = "sha256:31cbb9576f3cd36fa9238b12ce1d86637c925333088c2b668416eb22de5bc5fb" }
+version = "0.23.0"
+aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:869c7af74497f5846c5cc4c783187d9c8730751cf8c1a233fa12d699c037a9ec" }
 backend = "npm:@microsoft/vally-cli"
 specifiers = ["latest"]
+
+[tools."npm:@microsoft/vally-cli".options]
+trust_policy_excludes = '["qs"]'
 
 [[tools."npm:typescript"]]
 version = "7.0.2"

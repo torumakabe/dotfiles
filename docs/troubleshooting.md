@@ -168,21 +168,22 @@ mise の表示は上記の一行に丸められるため、原因の判別には
 npm=$(dirname "$(mise which node)")/npm
 for v in <古い版> <入らない版>; do
   echo "--- $v ---"
-  "$npm" view "<pkg>@$v" _npmUser.trustedPublisher --json
-  "$npm" view "<pkg>@$v" dist.attestations --json
+  "$npm" view "<pkg>@$v" _npmUser dist.attestations dist.integrity --json
 done
 ```
 
-古い版にだけ証跡があれば証跡後退である。まず上流の公開経路が変わったのかを確認する（リリース workflow の差分、公開者）。変わっていなければレジストリ側で剥がれている。利用中の npm レジストリプロキシは `dist.integrity` / `signatures` / `attestations` を全バージョンで落とし、`_npmUser.trustedPublisher` の保持もバージョンによってばらつく。
+古い版にだけ証跡があれば、利用中のレジストリでは証跡が後退している。npmjs.org とプロキシで同じ版のメタデータを比較し、公開者、ソースタグ、tarball を確認する。npmjs.org にある証跡をプロキシが返さない場合は、プロキシの管理者に報告する。ソースタグの署名だけでは、配布された tarball がそのソースから作られたことは確認できない。
 
-対処は `trust_policy_excludes` をバージョン指定で足す。
+tarball の内容をソースタグと比較して問題がなければ、対象ツールの `trust_policy_excludes` に失敗したパッケージとバージョンだけを指定する。指定すると mise はオプションのハッシュを sidecar のパスへ付ける。ハッシュは設定変更で変わるため、固定値を手順に使わない。
 
 ```toml
 [tools]
-"npm:some-tool" = { version = "latest", trust_policy_excludes = ["some-tool@1.2.3"] }
+"npm:some-tool" = { version = "latest", trust_policy_excludes = ["some-package@1.2.3"] }
 ```
 
-パッケージ名だけを書くと将来版も一括で除外され、本物の証跡後退に気づけなくなる。`npm.shell_out=true` は mise の信頼検証を全パッケージで外すため使わない。
+パッケージ名だけを書くと、そのツールが使う将来版も含め、そのパッケージの no-downgrade 検査がすべて無効になる。将来版の証跡後退や改ざんを aube が自動で止めなくなるため、恒久的な指定にはせず、該当パッケージの公開方式に版ごとのばらつきが確認できる場合に限る。同じツールの他の依存と、他のツールの依存検査は続く。
+
+現在、`npm:@microsoft/vally-cli` では `qs` 全版を例外にしている。利用中の npm レジストリのメタデータでは、2026-12-10 公開の `qs@6.9.10`、`6.10.8`、`6.11.5` に `_npmUser.approver` があり、同日公開の `6.17.2` には `_npmUser` がない。`qs@6.17.2` の tarball と Git tag `v6.17.2` の `package.json` および `lib/` は一致した。npmjs.org のメタデータとの直接照合は未確認である。Vally CLI を更新するたびに、qs の公開者情報、証跡、tarball とソースを確認する。公開方式がそろったことを確認したら、パッケージ全体の除外を外す。`npm.shell_out=true` は mise の信頼検証を全パッケージで外すため使わない。
 
 ## shell 起動時に `mise WARN missing:` が出る
 
