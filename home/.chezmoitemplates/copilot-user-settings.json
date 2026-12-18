@@ -20,7 +20,7 @@
     }
   },
   "enabledPlugins": {
-    "azure-cost-health-check@awesome-copilot": true,
+    "azure-cost-health-check@awesome-copilot": false,
     "ai-credits-breakdown@awesome-copilot": true,
     "personal-skills@torumakabe-agent-plugins": true,
     "skill-creator@torumakabe-agent-plugins": true
