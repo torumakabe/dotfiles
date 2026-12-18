@@ -5,7 +5,7 @@ description: ADR の作成・廃止・置換・レビューを行う。「ADR �
 
 `docs/adr/` の作成、廃止、置換、レビューを扱う。採用基準、形式、状態は [INDEX](../../docs/adr/INDEX.md) に従い、作成や状態変更を一覧へ反映する。
 
-記述の配置と承認は[共通規範](../../home/private_dot_copilot/copilot-instructions.md#記述の置き場所)および[リポジトリの規則](../copilot-instructions.md#記述の置き場所)に従う。
+記述の配置と承認は[共通規範](../../.copilot/copilot-instructions.md#記述の置き場所)および[リポジトリの規則](../copilot-instructions.md#記述の置き場所)に従う。
 
 ## 作成
 

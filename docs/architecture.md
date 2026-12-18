@@ -16,8 +16,9 @@ home/                           ← chezmoi source
 ├── dot_local/bin/executable_gitleaks-pre-commit          ← gitleaks (設定ベースフック経由)
 ├── dot_config/mise/{config.toml.tmpl,private_mise.lock,exact_locks/}
 ├── PowerShell_profile.ps1.tmpl
-├── private_dot_copilot/        ← ~/.copilot/ 配下（instructions, lsp, mcp）
+├── private_dot_copilot/        ← ~/.copilot/ 配下（instructions は ../.copilot/ を include、lsp, mcp）
 └── run_once_{before,after}_*   ← bootstrap スクリプト
+.copilot/copilot-instructions.md ← ユーザーレベル指示の本体（クラウドの dotfiles 同期でも読み込む）
 .devcontainer/devcontainer.json  ← このリポジトリを開発する Dev Container の構成
 reference/windows/configuration.dsc.yaml  ← WinGet DSC（参照専用）
 ```
