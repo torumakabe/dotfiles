@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'home/**'
+      - '.copilot/**'
       - '.github/copilot-instructions.md'
       - '.github/agents/**'
       - 'tests/**'
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - 'home/**'
+      - '.copilot/**'
       - '.github/copilot-instructions.md'
       - '.github/agents/**'
       - 'tests/**'

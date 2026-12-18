@@ -19,9 +19,17 @@ sandbox の設定は GitHub Copilot app と GitHub Copilot CLI で別々に管�
 | --- | --- |
 | [`.github/copilot-instructions.md`](../.github/copilot-instructions.md) | このリポジトリでの作業に適用する。開発環境への配布対象ではない |
 | [`.github/agents/manage-adr.agent.md`](../.github/agents/manage-adr.agent.md)、[`.github/agents/review-repo.agent.md`](../.github/agents/review-repo.agent.md) | このリポジトリで選択して使うカスタムエージェント。ユーザー共通のエージェントとしては配布しない |
-| [`home/private_dot_copilot/copilot-instructions.md`](../home/private_dot_copilot/copilot-instructions.md) | `~/.copilot/copilot-instructions.md` へ配布し、他のリポジトリでもユーザーレベルの指示として GitHub Copilot harness が読み込む |
+| [`.copilot/copilot-instructions.md`](../.copilot/copilot-instructions.md) | ユーザーレベルの指示。ローカルでは chezmoi が `~/.copilot/copilot-instructions.md` へ配布し、他のリポジトリでも GitHub Copilot harness が読み込む。クラウドでは dotfiles 同期で読み込まれる（[クラウドセッションへの同期](#クラウドセッションへの同期)） |
 
-`home/` にソースがあるだけではユーザーレベルの指示として読み込まれない。リポジトリ用の指示から共通規範を参照するときは、配布済みであることを前提にせずソースを参照する。
+リポジトリ内にファイルがあるだけではユーザーレベルの指示として読み込まれない。リポジトリ用の指示から共通規範を参照するときは、配布済みであることを前提にせずリポジトリ内のファイルを参照する。
+
+#### クラウドセッションへの同期
+
+GitHub Copilot のクラウドサンドボックスは、dotfiles リポジトリのルートに `.copilot/` がある場合にリポジトリ全体をホームディレクトリへコピーする。`install.sh` や chezmoi は実行しないため、`home/` 配下のソースは展開されない（[Personalizing your cloud sessions](https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/personalize-cloud-sessions)）。
+
+このため、ユーザーレベルの指示の本体はリポジトリルートの `.copilot/copilot-instructions.md` に置く。chezmoi のソースディレクトリは `home/` なので、ルートの `.copilot/` は chezmoi の配布対象外である。ローカルへの配布は [`home/private_dot_copilot/copilot-instructions.md.tmpl`](../home/private_dot_copilot/copilot-instructions.md.tmpl) が `include` で同じファイルを読み込んで行う。`include` は読み込んだ内容をテンプレートとして展開しないため、指示の本文に `{{` を書いても出力は変わらない。
+
+同期を有効にするには、[Copilot のクラウド設定](https://github.com/settings/copilot/coding_agent)でこのリポジトリを dotfiles として選び、**Sync your customizations to the cloud** を有効にする。この選択は Codespaces と共有される。変更はクラウドサンドボックスの作成時または再開時に反映される。
 
 配布用のカスタムエージェントと skill は管理しない。外部 skill の管理は[プラグインとスキル](#プラグインとスキル)を参照する。
 

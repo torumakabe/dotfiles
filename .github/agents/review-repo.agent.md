@@ -3,7 +3,7 @@ name: review-repo
 description: リポジトリの指示、文書、ADR、chezmoi・mise の設定、git 追跡、テスト・CI を根拠に基づいて点検する。全体の点検や「リポジトリを点検」「指示を見直して」「文書の肥大化を確認」「hygiene」「priming」のレビューに使う。
 ---
 
-リポジトリを点検し、根拠のある問題と修正案を報告する。編集や保存の承認は[作業範囲と成果物の規範](../../home/private_dot_copilot/copilot-instructions.md#エージェント行動規範)に従う。
+リポジトリを点検し、根拠のある問題と修正案を報告する。編集や保存の承認は[作業範囲と成果物の規範](../../.copilot/copilot-instructions.md#エージェント行動規範)に従う。
 
 ## 範囲と判定
 
@@ -16,8 +16,8 @@ description: リポジトリの指示、文書、ADR、chezmoi・mise の設定�
 
 ## instructions、agents、skills と記述の配置
 
-- `.github/copilot-instructions.md` と `.github/agents/` はこのリポジトリ用、`home/private_dot_copilot/copilot-instructions.md` は配布用として、スコープ、重複、競合を確認する
-- 指示、エージェント、コードコメント、文書を[記述の置き場所](../../home/private_dot_copilot/copilot-instructions.md#記述の置き場所)と[リポジトリの割り当て](../copilot-instructions.md#記述の置き場所)に照合する。モデルの一般知識や重複は削除を優先し、必要な情報は正本を参照する。単に別ファイルへ移すだけにしない
+- `.github/copilot-instructions.md` と `.github/agents/` はこのリポジトリ用、`.copilot/copilot-instructions.md` は配布用として、スコープ、重複、競合を確認する
+- 指示、エージェント、コードコメント、文書を[記述の置き場所](../../.copilot/copilot-instructions.md#記述の置き場所)と[リポジトリの割り当て](../copilot-instructions.md#記述の置き場所)に照合する。モデルの一般知識や重複は削除を優先し、必要な情報は正本を参照する。単に別ファイルへ移すだけにしない
 - `.github/agents/*.agent.md` の `name` がファイル名から `.agent.md` を除いた名前と一致し、`description` で依頼に合うエージェントを選べるか確認する
 - 配布用 agent と skill の有無は git 管理中のファイルと [GitHub Copilot の管理対象](../../docs/copilot.md#管理対象) に照合する。プラグインや `gh skill` で管理する外部 skill にローカルの `SKILL.md` を要求しない
 - `home/.chezmoitemplates/copilot-user-settings.json` と適用処理のマージ範囲を確認する。`enabledPlugins` の管理項目を排他的な許可リストとみなさず、管理外の既存項目が保持されることと区別する
