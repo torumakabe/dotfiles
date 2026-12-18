@@ -76,7 +76,7 @@ GitHub Copilot CLI の LSP サーバーは `~/.copilot/lsp-config.json` (chezmoi
 
 ## プラグインとスキル
 
-プラグインのマーケットプレース登録と有効化は [`home/.chezmoitemplates/copilot-user-settings.json`](../home/.chezmoitemplates/copilot-user-settings.json) を管理元とし、既存の `settings.json` へマージする。`github/awesome-copilot` の `azure-cost-health-check`、`ai-credits-breakdown` と、`torumakabe/copilot-agent-plugins` の `personal-skills`、`skill-creator` を有効にする。登録外の既存プラグインも保持するため、排他的な許可リストではない。GitHub Copilot CLI がプラグイン本体の導入と更新を担当し、スキル本文の管理元は提供元にある。
+chezmoi は、プラグインのマーケットプレース登録と有効・無効の設定を [`home/.chezmoitemplates/copilot-user-settings.json`](../home/.chezmoitemplates/copilot-user-settings.json) から既存の `settings.json` へマージする。このファイルに記載した設定を適用し、記載のない既存プラグインの設定は保持する。GitHub Copilot CLI がプラグイン本体の導入と更新を担当し、スキル本文の管理元は提供元にある。
 
 共通の `autoUpdate: true` と `torumakabe-agent-plugins` の `autoUpdate: true` により、GitHub Copilot CLI は両マーケットプレースのプラグインを自動更新する。`chezmoi apply` は既存の共通 `autoUpdate` 値を `true` で上書きする。`awesome-copilot` から導入した他のプラグインも更新対象となる。更新は信頼済みの作業ディレクトリで対話型または `-p` セッションを開始したときに行われ、SDK と server のセッションでは行われない。CI では既定でスキップされ、`COPILOT_AUTO_UPDATE=false` や管理設定によって無効になる場合もある（[公式リファレンス](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)）。
 
