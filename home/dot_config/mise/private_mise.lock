@@ -3,39 +3,39 @@
 lockfile_version = 5
 
 [[tools.azure-kubelogin]]
-version = "0.2.22"
+version = "0.2.23"
 backend = "aqua:Azure/kubelogin"
 specifiers = ["latest"]
 
 [tools.azure-kubelogin."platforms.linux-arm64"]
-checksum = "sha256:306a31d80af443d06fb71e04d2feaf65a6c9cf2e7e806e87b895b77fe2093ea6"
+checksum = "sha256:b3c0bcf4b6aa87a6347dafb95049c8a28ca133ff0d2dbb384439511dbc151319"
 checksum_source = "mise-versions"
-url = "https://github.com/Azure/kubelogin/releases/download/v0.2.22/kubelogin-linux-arm64.zip"
-url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/673072175"
+url = "https://github.com/Azure/kubelogin/releases/download/v0.2.23/kubelogin-linux-arm64.zip"
+url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/903033202"
 
 [tools.azure-kubelogin."platforms.linux-x64"]
-checksum = "sha256:716cbcb1880bca8f0e976b8917d06fcfe04de2c1e737eaaabbb26e2782330119"
+checksum = "sha256:d4c6f4f6aef1bbbc187c4ce818946e8b2f0624cdf58b80f7e0beaceeb51c6c9e"
 checksum_source = "mise-versions"
-url = "https://github.com/Azure/kubelogin/releases/download/v0.2.22/kubelogin-linux-amd64.zip"
-url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/673072154"
+url = "https://github.com/Azure/kubelogin/releases/download/v0.2.23/kubelogin-linux-amd64.zip"
+url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/903033166"
 
 [tools.azure-kubelogin."platforms.macos-arm64"]
-checksum = "sha256:b586d6409d578f2048053a6117ace47f0154f36c5beb6792c674679987a7efc8"
+checksum = "sha256:247186c0238522d45199c6c803811c1958a85ee6111195e75d88547f1ebeca6a"
 checksum_source = "mise-versions"
-url = "https://github.com/Azure/kubelogin/releases/download/v0.2.22/kubelogin-darwin-arm64.zip"
-url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/673072140"
+url = "https://github.com/Azure/kubelogin/releases/download/v0.2.23/kubelogin-darwin-arm64.zip"
+url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/903033137"
 
 [tools.azure-kubelogin."platforms.windows-arm64"]
-checksum = "sha256:c978ec3db0f040bcc30fe7f89b995c7b4a27f677e0f893ba6e92d84c5313ec11"
+checksum = "sha256:1844de8f18925d3dec5917f15f5a1f1ae2624994a31aeca1996339813b99ecd7"
 checksum_source = "mise-versions"
-url = "https://github.com/Azure/kubelogin/releases/download/v0.2.22/kubelogin-win-arm64.zip"
-url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/673072064"
+url = "https://github.com/Azure/kubelogin/releases/download/v0.2.23/kubelogin-win-arm64.zip"
+url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/903032970"
 
 [tools.azure-kubelogin."platforms.windows-x64"]
-checksum = "sha256:62839abfdaddc35dc460bfe1d40f2c569c168b7aa090e2c831776e84f95402b9"
+checksum = "sha256:5a2e51d41e0ea8107c959d35d42ff2ac9cdb22b0586faddee34186bac2ee6342"
 checksum_source = "mise-versions"
-url = "https://github.com/Azure/kubelogin/releases/download/v0.2.22/kubelogin-win-amd64.zip"
-url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/673072062"
+url = "https://github.com/Azure/kubelogin/releases/download/v0.2.23/kubelogin-win-amd64.zip"
+url_api = "https://api.github.com/repos/Azure/kubelogin/releases/assets/903032972"
 
 [[tools.bat]]
 version = "0.27.0"
@@ -73,59 +73,59 @@ url = "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_
 url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/803668054"
 
 [[tools.bun]]
-version = "1.4.5"
+version = "1.5.0"
 backend = "core:bun"
 specifiers = ["latest"]
 
 [tools.bun."platforms.linux-arm64"]
-checksum = "sha256:18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782468"
+checksum = "sha256:24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958539"
 
 [tools.bun."platforms.linux-arm64-musl"]
-checksum = "sha256:d655765d3a0c0fdf707e27c7aa1a4f2c84f1bbc1f759db7e6e3d3c5be414396c"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64-musl.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782668"
+checksum = "sha256:b5f0ded586b0df8b01e6ed6747c7e34fe3deed2f3e2a5600c5c43172b2af2d43"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900959080"
 
 [tools.bun."platforms.linux-x64"]
-checksum = "sha256:94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782581"
+checksum = "sha256:a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958804"
 
 [tools.bun."platforms.linux-x64-baseline"]
-checksum = "sha256:dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-baseline.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783535"
+checksum = "sha256:95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961103"
 
 [tools.bun."platforms.linux-x64-musl"]
-checksum = "sha256:9b6bdba1fa0914b6adfe48e4438212e2c106d9199b77ba642a9b8a3968a49a59"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782734"
+checksum = "sha256:f8fbc2b0bdb495733e70306a627e4ea86d82ae6d4193b7f0a1c941a7c33f7d71"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900959252"
 
 [tools.bun."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:96fb94108eed872ff623ed39007d6b5699a83a5d0086fcfba84921c18145e3e6"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl-baseline.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783603"
+checksum = "sha256:a68553da0160d45be95d8eca6d4a34320877edf6e5b81286d69080cd956bfa74"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961582"
 
 [tools.bun."platforms.macos-arm64"]
-checksum = "sha256:b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-aarch64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782467"
+checksum = "sha256:f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958532"
 
 [tools.bun."platforms.windows-arm64"]
-checksum = "sha256:41f57d49c3c6811888d9633c569e40b4eb1f7e92b5e5336e3abd3af03187d77a"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-windows-aarch64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783310"
+checksum = "sha256:57487677cf4310a3770b6eab8758611cb267a40b50df5f13eefd0bcdff2e42c5"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900960601"
 
 [tools.bun."platforms.windows-x64"]
-checksum = "sha256:815ab45ec7f549abf87e6869584b506eab088e24225683957b7e150b47d6de30"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-windows-x64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783153"
+checksum = "sha256:a0d14cdac6a3b97cb232fa0786fd371f2634241067e3e6b7f0ed73dcb3054511"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-x64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900960334"
 
 [tools.bun."platforms.windows-x64-baseline"]
-checksum = "sha256:3c081c73865e7a3453a9d514cc2ba3d699880621bcf67bb17241ff5194cb1d4b"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-windows-x64-baseline.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783865"
+checksum = "sha256:b6f2774ac46a886adfc51882b1246fb2bc7ea54eda23de045877c09c65990238"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-x64-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900962348"
 
 [[tools.cargo-make]]
 version = "0.37.24"
@@ -610,7 +610,7 @@ url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 
 [[tools."npm:@microsoft/vally-cli"]]
 version = "0.23.0"
-aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:0190c34b45c3f5478570f1538bd4fb566ff519ab3dce98e2fbadbbe38d973f46" }
+aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:5a934e3c3998d2a75a051f8cb8e0203b26a8061bf18cb028b9783aede564c651" }
 backend = "npm:@microsoft/vally-cli"
 specifiers = ["latest"]
 
