@@ -1,9 +1,12 @@
-{{ if eq .chezmoi.os "darwin" -}}
+{{ if ne .chezmoi.os "windows" -}}
 #!/bin/bash
 set -euo pipefail
 
-# GitHub Copilot CLI is updated by `copilot update`, so keep it outside Homebrew's
-# package database and place the upstream binary in the user-local PATH.
+# GitHub Copilot CLI is updated by `copilot update`, so place the upstream binary
+# in the user-local PATH instead of a package manager (ADR-033).
+# Gate on the repo-managed binary, not `command -v copilot`: Codespaces / Dev
+# Container base images may ship /usr/local/bin/copilot, which `copilot update`
+# never refreshes.
 COPILOT_VERSION="{{ .copilotCli.version }}"
 COPILOT_BIN_DIR="${HOME}/.local/bin"
 COPILOT_BIN="${COPILOT_BIN_DIR}/copilot"
@@ -15,67 +18,69 @@ is_user_local_copilot() {
     && "${COPILOT_BIN}" --version >/dev/null 2>&1
 }
 
-case "$(uname -m)" in
-  arm64)
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+
+if is_user_local_copilot; then
+  exit 0
+fi
+
+case "$(uname -s):$(uname -m)" in
+  Linux:x86_64)
+    copilot_archive="copilot-linux-x64.tar.gz"
+    expected_sha256="b505a3226876543e5f24a20fe00916b80ece8d349a78e7ab6d37dcb368bddf87"
+    ;;
+  Linux:aarch64|Linux:arm64)
+    copilot_archive="copilot-linux-arm64.tar.gz"
+    expected_sha256="cf54443fc1a324fa72eb1a5a94f22f622252b54bf43af7c9d8e892f155ea6701"
+    ;;
+  Darwin:arm64)
     copilot_archive="copilot-darwin-arm64.tar.gz"
-    expected_sha256="4c2c9310593fda360a13328899e93df4b275eae15149aefcd0a3dbf95ba6a949"
+    expected_sha256="27bfe735803d9b3aabfe1d56a56467e25b651314219c57f7c4657742d6cf1397"
     ;;
   *)
-    echo "error: unsupported architecture for GitHub Copilot CLI: $(uname -m)" >&2
+    echo "error: unsupported platform for GitHub Copilot CLI: $(uname -s) $(uname -m)" >&2
     exit 1
     ;;
 esac
 
-if ! is_user_local_copilot; then
-  echo "Installing GitHub Copilot CLI ${COPILOT_VERSION}..."
-  tmp_dir="$(mktemp -d)"
-  staged_dir=""
-  cleanup() {
-    rm -rf "${tmp_dir}"
-    if [ -n "${staged_dir}" ]; then
-      rm -rf "${staged_dir}"
-    fi
-  }
-  trap cleanup EXIT
-
-  archive_path="${tmp_dir}/${copilot_archive}"
-  if ! curl --proto '=https' --tlsv1.2 -fsSL \
-    -o "${archive_path}" \
-    "https://github.com/github/copilot-cli/releases/download/v${COPILOT_VERSION}/${copilot_archive}"; then
-    echo "error: failed to download GitHub Copilot CLI ${COPILOT_VERSION}" >&2
-    exit 1
+echo "Installing GitHub Copilot CLI ${COPILOT_VERSION}..."
+tmp_dir="$(mktemp -d)"
+staged_dir=""
+cleanup() {
+  rm -rf "${tmp_dir}"
+  if [ -n "${staged_dir}" ]; then
+    rm -rf "${staged_dir}"
   fi
+}
+trap cleanup EXIT
 
-  actual_sha256="$(shasum -a 256 "${archive_path}" | awk '{print $1}')"
-  if [ "${actual_sha256}" != "${expected_sha256}" ]; then
-    echo "error: checksum verification failed for ${copilot_archive}" >&2
-    echo "expected: ${expected_sha256}" >&2
-    echo "actual:   ${actual_sha256}" >&2
-    exit 1
-  fi
-
-  mkdir -p "${COPILOT_BIN_DIR}"
-  tar -xzf "${archive_path}" -C "${tmp_dir}" copilot
-  staged_dir="$(mktemp -d "${COPILOT_BIN_DIR}/.copilot.XXXXXX")"
-  staged_path="${staged_dir}/copilot"
-  install -m 0755 "${tmp_dir}/copilot" "${staged_path}"
-  "${staged_path}" --version
-  mv -f "${staged_path}" "${COPILOT_BIN}"
+archive_path="${tmp_dir}/${copilot_archive}"
+if ! curl --proto '=https' --tlsv1.2 -fsSL \
+  -o "${archive_path}" \
+  "https://github.com/github/copilot-cli/releases/download/v${COPILOT_VERSION}/${copilot_archive}"; then
+  echo "Warning: failed to download GitHub Copilot CLI ${COPILOT_VERSION}; skipping installation." >&2
+  exit 0
 fi
 
-if ! is_user_local_copilot; then
-  echo "error: the user-local GitHub Copilot CLI failed verification" >&2
+actual_sha256="$(sha256_file "${archive_path}")"
+if [ "${actual_sha256}" != "${expected_sha256}" ]; then
+  echo "error: checksum verification failed for ${copilot_archive}" >&2
+  echo "expected: ${expected_sha256}" >&2
+  echo "actual:   ${actual_sha256}" >&2
   exit 1
 fi
 
-if command -v brew >/dev/null 2>&1; then
-  if brew list --formula copilot-cli >/dev/null 2>&1; then
-    echo "Removing the Homebrew-managed GitHub Copilot CLI..."
-    brew uninstall --formula copilot-cli
-  fi
-else
-  echo "Warning: Homebrew was not found; unable to check for the legacy copilot-cli formula." >&2
-fi
-
-"${COPILOT_BIN}" --version
+mkdir -p "${COPILOT_BIN_DIR}"
+tar -xzf "${archive_path}" -C "${tmp_dir}" copilot
+staged_dir="$(mktemp -d "${COPILOT_BIN_DIR}/.copilot.XXXXXX")"
+staged_path="${staged_dir}/copilot"
+install -m 0755 "${tmp_dir}/copilot" "${staged_path}"
+"${staged_path}" --version
+mv -f "${staged_path}" "${COPILOT_BIN}"
 {{ end -}}

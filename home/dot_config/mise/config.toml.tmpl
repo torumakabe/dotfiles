@@ -26,9 +26,7 @@ gitleaks = "latest"
 lefthook = "latest"
 jq = "latest"
 bun = "latest"
-# 利用中レジストリのメタデータでは、qs 6.9.10、6.10.8、6.11.5（2026-12-10 公開）に approver がある
-# 同日公開の 6.17.2 には _npmUser がない。Vally CLI に限り qs 全版の no-downgrade 検査を除外する
-# 将来版も自動検出されないため、Vally CLI の更新時に公開証跡を確認する
+# qs の公開証跡の後退を回避する。撤去条件は .github/copilot-instructions.md のワークアラウンド一覧を参照
 "npm:@microsoft/vally-cli" = { version = "latest", trust_policy_excludes = ["qs"] }
 "npm:typescript" = "latest"
 "npm:typescript-language-server" = "latest"

@@ -68,9 +68,7 @@ if ($supportsConfigHooks) {
 
 Write-Warning @"
 The gitleaks config-based hook is not active ($gitVersion).
-  Only repositories seeded from init.templateDir are scanned. Repositories that
-  installed lefthook or husky, and repositories created before the templateDir
-  hook was seeded, commit without a secret scan.
+  Commits are not scanned for secrets.
 $remediation
   See docs/adr/020-git-hooks-via-config.md
 "@

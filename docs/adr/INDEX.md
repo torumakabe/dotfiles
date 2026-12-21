@@ -30,9 +30,9 @@
 | [015](015-copilot-cli-shell-network-via-local-sandbox.md) | GitHub Copilot CLI shell のネットワーク制御は local sandbox で行う | Superseded by ADR-025 |
 | [016](016-rust-external-rustup.md) | Rust は全 OS で外部 rustup 管理とする (mise 管理から除外) | Accepted |
 | [017](017-msvc-linker-env-var-override-windows.md) | Windows の MSVC リンカーは CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER で明示指定する | Accepted |
-| [018](018-git-hooks-via-init-templatedir.md) | 機械全体への Git hook 配布は init.templateDir で行う | Accepted |
+| [018](018-git-hooks-via-init-templatedir.md) | 機械全体への Git hook 配布は init.templateDir で行う | Superseded by ADR-043 |
 | [019](019-cross-platform-parity-contract.md) | クロスプラットフォーム機能等価性はプラットフォーム契約と静的検査で担保する | Accepted |
-| [020](020-git-hooks-via-config.md) | gitleaks の pre-commit は Git の設定ベースフックで配る | Accepted |
+| [020](020-git-hooks-via-config.md) | gitleaks の pre-commit は Git の設定ベースフックで配る（init.templateDir との併用は ADR-043 が廃止） | Accepted |
 | [021](021-mise-lockfile-platforms.md) | lockfile の対象プラットフォームは lockfile_platforms で固定する | Accepted |
 | [022](022-pnpm-via-mise-not-corepack.md) | pnpm は corepack ではなく mise で直接管理する | Accepted |
 | [023](023-chezmoi-ps1-interpreter-noprofile.md) | chezmoi の ps1 実行系を固定しプロファイルを読ませない | Accepted |
@@ -55,6 +55,7 @@
 | [040](040-windows-mise-standalone-install.md) | Windows の mise は公式 standalone installer で直接導入する | Accepted |
 | [041](041-copilot-hooks-retirement.md) | GitHub Copilot フックを廃止する | Accepted |
 | [042](042-uv-managed-python-readonly-grant.md) | GitHub Copilot CLI の sandbox で uv 管理 Python root を読み取り専用にする | Accepted |
+| [043](043-retire-init-templatedir-git-hook.md) | gitleaks pre-commit の init.templateDir 配布を廃止する | Accepted |
 
 ## テンプレート
 

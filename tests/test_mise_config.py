@@ -345,12 +345,6 @@ class MiseConfigTests(unittest.TestCase):
             "Sync-MiseWindowsUserPath -MiseExecutable $miseExe",
             profile_script,
         )
-        self.assertFalse(
-            (
-                REPO_ROOT
-                / "home/run_once_after_05-setup-mise-shims-path.ps1.tmpl"
-            ).exists()
-        )
 
     def _check_mise_warnings(
         self, log: str, phase: str = "mise upgrade"

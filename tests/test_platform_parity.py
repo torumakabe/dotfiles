@@ -77,7 +77,6 @@ PLATFORM_CONTRACT = {
         "exception: docs/architecture.md platform exception rationale"
     ),
     "shell:ghcd": _implemented_everywhere(),
-    "shell:git-hooks-audit": _implemented_everywhere(),
     "shell:mise-self-update": _implemented_everywhere(),
     "shell:mise-upgrade": _implemented_everywhere(),
     "shell:uv-tools-upgrade": _implemented_everywhere(),
@@ -127,7 +126,6 @@ POWERSHELL_INTERNAL_FUNCTIONS = {
 
 ZSH_PUBLIC_SYMBOLS = {
     ("function", "ghcd"): "shell:ghcd",
-    ("function", "git-hooks-audit"): "shell:git-hooks-audit",
     ("function", "mise-self-update"): "shell:mise-self-update",
     ("function", "mise-upgrade"): "shell:mise-upgrade",
     ("function", "uv-tools-upgrade"): "shell:uv-tools-upgrade",
@@ -144,23 +142,17 @@ POWERSHELL_PUBLIC_SYMBOLS = {
     ("function", "Invoke-MiseSelfUpdate"): "shell:mise-self-update",
     ("function", "Invoke-MiseUpgrade"): "shell:mise-upgrade",
     ("function", "Invoke-UvToolsUpgrade"): "shell:uv-tools-upgrade",
-    ("function", "Invoke-GitHooksAudit"): "shell:git-hooks-audit",
     ("alias", "e"): "shell:edit-shortcut",
     ("alias", "k"): "shell:kubectl-shortcut",
     ("alias", "mise-self-update"): "shell:mise-self-update",
     ("alias", "mise-upgrade"): "shell:mise-upgrade",
     ("alias", "uv-tools-upgrade"): "shell:uv-tools-upgrade",
-    ("alias", "git-hooks-audit"): "shell:git-hooks-audit",
     ("alias", "z"): "shell:zoxide",
 }
 
 SHELL_ANCHORS = {
     "shell:edit-shortcut": {"powershell": "function Open-EditInNewConsole {"},
     "shell:ghcd": {"zsh": "function ghcd() {", "powershell": "function ghcd {"},
-    "shell:git-hooks-audit": {
-        "zsh": "git-hooks-audit() {",
-        "powershell": "function Invoke-GitHooksAudit {",
-    },
     "shell:mise-self-update": {
         "zsh": "mise-self-update() {",
         "powershell": "function Invoke-MiseSelfUpdate {",
@@ -534,9 +526,10 @@ class WindowsPosixRcManagementTests(unittest.TestCase):
         ".zshenv",
         ".bash_profile",
         ".bashrc",
+        ".zshrc",
     }
 
-    def test_windows_ignores_every_posix_rc_except_zshrc(self) -> None:
+    def test_windows_ignores_every_posix_rc(self) -> None:
         ignore = (REPO_ROOT / "home/.chezmoiignore").read_text(encoding="utf-8")
         start = ignore.index('{{ if eq .chezmoi.os "windows" -}}')
         block = ignore[start:].split("{{ end -}}", maxsplit=1)[0]

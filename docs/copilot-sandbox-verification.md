@@ -21,7 +21,7 @@ WSL1 は対象外とする。Windows native は後述の専用手順に従う。
 
 ## リモートブランチを取得する
 
-以下は Linux、WSL2、macOS、Codespaces、Dev Container 用の手順である。Windows native では[専用手順](#windows-native-で移行処理を確認する)を使う。
+以下は Linux、WSL2、macOS、Codespaces、Dev Container 用の手順である。Windows native では[専用手順](#windows-native-で確認する)を使う。
 
 検証対象ブランチを環境変数へ設定する。Stacked PR の場合は、検証対象の変更をすべて含む最上位ブランチを指定する。
 
@@ -76,7 +76,6 @@ chezmoi --source "${repo_root}/home" diff \
 
 ```bash
 uv run python -m unittest \
-  tests.test_copilot_sandbox_config \
   tests.test_copilot_bubblewrap \
   tests.test_platform_parity \
   -v
@@ -124,7 +123,6 @@ uv run --no-project --managed-python python -c "import sys; print(sys.version); 
 - `readonlyPaths` に同じ保存先があり、保存先がリンクの場合はその実体も含まれる
 - 通常の shell tool で mise 管理コマンドが実行できる
 - CLI 起動環境で `UV_CACHE_DIR` を設定していない場合、uv の既定 cache が `readwritePaths` に含まれ、別の tool call から同じ cache を再利用できる
-- 旧フックのファイルと、最初の移行時に旧フック専用の `~/.copilot/hooks` 読み取り許可が削除される。その他の利用者設定と監査ログは保持される
 
 一回限りの probe はリポジトリへ追加しない。検証用の marker と一時ファイルは終了時に削除する。Cloud sandbox の Python 自動導入は local sandbox とは別に確認する。
 
@@ -264,7 +262,7 @@ VS Code の Dev Containers 拡張は Dotfiles セットアップへ `REMOTE_CONT
 
 初期値は `false` だが、組織管理設定が値を強制している場合は、その表示と値を記録する。container runtime、security option、実行ユーザーによって user namespace の可否が変わる。ホスト側での `docker exec` の成功だけでは GitHub Copilot CLI の対話利用を確認済みと扱わない。
 
-## Windows native で移行処理を確認する
+## Windows native で確認する
 
 Windows の PowerShell で検証対象ブランチを設定し、chezmoi のソースリポジトリの変更を確認する。
 
@@ -296,7 +294,7 @@ git rev-parse HEAD
 取得したリポジトリで sandbox 関連テストと全単体テストを実行する。
 
 ```powershell
-uv run -m unittest tests.test_copilot_sandbox_config tests.test_copilot_bubblewrap tests.test_platform_parity -v
+uv run -m unittest tests.test_copilot_bubblewrap tests.test_platform_parity -v
 if ($LASTEXITCODE -ne 0) { throw 'sandbox tests failed' }
 uv run -m unittest discover -s tests
 if ($LASTEXITCODE -ne 0) { throw 'unit tests failed' }
@@ -317,7 +315,7 @@ chezmoi --source (Join-Path $repoRoot 'home') diff
 chezmoi --source (Join-Path $repoRoot 'home') apply
 ```
 
-適用後、GitHub Copilot CLI の `readonlyPaths` に `uv python dir` の保存先があり、保存先が reparse point の場合はリンク先も含まれることを確認する。初回移行で旧フック専用の読み取り許可が削除され、その他の利用者設定と監査ログが保持されていることも確認する。
+適用後、GitHub Copilot CLI の `readonlyPaths` に `uv python dir` の保存先があり、保存先が reparse point の場合はリンク先も含まれることを確認する。
 
 GitHub Copilot CLI の `/sandbox` で各タブを確認し、初期状態を記録する。無効な場合は、組織による強制がなければ、次の確認の間だけ `/sandbox enable` を実行する。
 

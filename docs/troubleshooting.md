@@ -128,17 +128,7 @@ jq .sandbox.enabled ~/.copilot/settings.json
 
 `chezmoi status` が `MM .config/mise/mise.lock` を示し、`chezmoi apply` が上のプロンプトを出す。Codespaces のような TTY の無い環境では `could not open a new TTY` で停止する。
 
-まず `chezmoi diff ~/.config/mise/mise.lock` で変更内容を確認する。意図しないプラットフォームのエントリが増えている場合は、mise の版、設定、実行環境を確認する（[ADR-021](adr/021-mise-lockfile-platforms.md)）。
-
-```bash
-mise --version
-```
-
-`lockfile_platforms` は mise `2026.4.8` 以降が必要である。これより古い場合、設定は警告なく無視される。`run_once_before_20-install-mise.sh` は既存バイナリを版にかかわらず保持するため、自分で更新する。
-
-全環境で `mise-self-update` を実行し、mise の組み込み updater で更新する。
-
-mise が要件を満たしていれば、設定を確認して配り直す。
+まず `chezmoi diff ~/.config/mise/mise.lock` で変更内容を確認する。意図しないプラットフォームのエントリが増えている場合は、設定と実行環境を確認する（[ADR-021](adr/021-mise-lockfile-platforms.md)）。設定を確認して配り直す。
 
 ```bash
 mise settings get lockfile_platforms
@@ -325,19 +315,6 @@ Windows では、state file に記録した実体ディレクトリが User PATH
     [Environment]::GetEnvironmentVariable('CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER', 'User')
     ```
 
-## 新規リポジトリに gitleaks pre-commit hook が入らない
-
-新規/backfill 済みリポジトリの hook は、`git init`/`git clone` 時に `~/.config/git/templates/hooks/pre-commit` から `.git/hooks/pre-commit` へコピーされる（ADR-018）。テンプレートが未配置なら次で復旧する。
-
-```bash
-git config --global init.templateDir   # 期待値: ~/.config/git/templates
-chezmoi apply ~/.config/git/templates/hooks/pre-commit
-```
-
-`init.templateDir` は `git init`/`git clone` した瞬間にしか `.git/hooks/` へコピーされない。既存リポジトリに hook が無い場合は `git -C <repo> init` を再実行して backfill する（既存ファイルは上書きされないため安全）。`git-hooks-audit` / `Invoke-GitHooksAudit` で ghq 管理下の全リポジトリの hook 有無をまとめて確認できる。
-
-Windows で hook が存在するのに同じエラーが出る場合、`/usr/bin/env bash` が WSL の `bash.exe` を拾い、Windows 形式の `C:/...` パスを開けていない可能性がある。この pre-commit hook はその経路を避けるため POSIX `sh` 互換で管理する。mise の Windows shim も extensionless 版は `/bin/bash` スクリプトなので、hook 内では `gitleaks.exe` を優先する。
-
 ## 設定ベースフックが全リポジトリで動いていない
 
 Git 2.54 以降なら、`.git/hooks/pre-commit` の有無に関わらず設定ベースフックが走る（ADR-020）。有効かどうかは `chezmoi apply` のたびに確認され、無効なら原因ごとに案内を変えた警告が出る。
@@ -396,22 +373,3 @@ type -a copilot                                   # 先頭が ~/.local/bin/copil
 同梱バイナリは削除せず、PATH で `~/.local/bin` を `/usr/local/bin` より前に置く。`copilot update` が更新するのは実行された側の実体だけである。
 
 VS Code 拡張 (`github.copilot-chat`) が PATH へ注入する `.../globalStorage/github.copilot-chat/copilotCli/copilot` は shim であり、自分のディレクトリを除いた PATH から実体を探して委譲するだけなので、バージョン固定の原因にはならない。ただし `command -v copilot` はこの shim を返すため、確認には `type -a copilot` を使う。
-
-## GitHub Copilot CLI: `hook errored` の詳細を確認する
-
-`preToolUse` command Hook が非ゼロで終了すると、GitHub Copilot CLI はツール呼び出しを拒否する。ツール結果には `hook errored` だけが表示される場合でも、セッションの `events.jsonl` に Hook の標準エラーが記録されている。
-
-```powershell
-Get-Content "$HOME\.copilot\session-state\<session-id>\events.jsonl" |
-  ForEach-Object { $_ | ConvertFrom-Json } |
-  Where-Object {
-    $_.type -eq 'hook.end' -and
-    $_.data.hookType -eq 'preToolUse' -and
-    $_.data.success -eq $false
-  } |
-  ForEach-Object { $_.data.error.message }
-```
-
-`hook errored` だけから Hook 本体の障害と判断しない。標準エラー、Hook の起動コマンド、起動時に解決された runtime を確認する。
-
-上のフィルターで何も表示されない場合は、CLI の更新でイベント形式が変わった可能性がある。`Where-Object { $_.type -eq 'hook.end' }` まで条件を緩め、直近イベントの `data` 全体を確認する。

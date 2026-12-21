@@ -5,7 +5,7 @@
 
 set -eu
 
-CHEZMOI_VERSION="2.74.2"
+CHEZMOI_VERSION="2.75.0"
 
 download_file() {
   url=$1
@@ -74,15 +74,15 @@ if ! command -v chezmoi >/dev/null 2>&1; then
   case "${os}-${arch}" in
     linux-amd64)
       archive="chezmoi_${CHEZMOI_VERSION}_linux_amd64.tar.gz"
-      expected_sha256="5f2024119a1860f18f2243b892dd43a79f0fefe2ebef9786ee143f4d5fd69ccb"
+      expected_sha256="b98d9f3b398399417924a8f999b36a3bad6f970d0758897f7299abf437e18f84"
       ;;
     linux-arm64)
       archive="chezmoi_${CHEZMOI_VERSION}_linux_arm64.tar.gz"
-      expected_sha256="bb1521dd02aff3967d61937213110e79ddd6e181e0856cf51e80dba01fda245f"
+      expected_sha256="e591b245c90a553ca7c5cdf124db4f91fecce93a7e1d8ebdb7bc9cca07143133"
       ;;
     darwin-arm64)
       archive="chezmoi_${CHEZMOI_VERSION}_darwin_arm64.tar.gz"
-      expected_sha256="fa14debabd557a9bb88a35c2950be6f5a8adf12e1c8cc26a9e0ee62fe0bdef2b"
+      expected_sha256="685845cb4018e9c99c6ab3aa8d14bef095f2d3eef74daf18bf88001bd69de013"
       ;;
     *)
       echo "error: unsupported platform: ${os}-${arch}" >&2
