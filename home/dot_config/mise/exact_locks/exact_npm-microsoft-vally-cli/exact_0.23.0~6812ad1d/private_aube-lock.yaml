@@ -54,8 +54,8 @@ packages:
     resolution: {integrity: sha512-uOAOPjad2E3sT492EEluysH53jBH7TyGJsLooCcmS2AI9xcxTaIYAEaVK2jRkKc+D1bfrRSj/FzN5zcSu+V4qA==}
     engines: {node: '>=22.15.0'}
 
-  '@hono/node-server@2.1.11':
-    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+  '@hono/node-server@2.1.12':
+    resolution: {integrity: sha512-OgjlUO5pFUPNRYfymDdtefyUZyzD8cEf5PspbyL/zypoJpQnJVpkllrVA52JUhIM4te4f7atommq9hqij4MqHQ==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -160,52 +160,52 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@microsoft/copilot-sdk-darwin-arm64@2.0.12':
-    resolution: {integrity: sha512-/g+4+qU3nnGBk/klHaL4vE5+bdOCvJ5Xb7DDe6MA7Dcsrcl5ltinNqg44QRGlGbD2gjfZTiuyXVmHBmvVdrqWg==}
+  '@microsoft/copilot-sdk-darwin-arm64@2.0.13':
+    resolution: {integrity: sha512-H4uH+4565O5DD2pwesYyC7fWx+txboKQJoeqlRQj+pQj66hBoVRNMWFxkYfLBaAQEqEv8+TnNhGulnkSWevgRg==}
     cpu: [arm64]
     os: [darwin]
 
-  '@microsoft/copilot-sdk-darwin-x64@2.0.12':
-    resolution: {integrity: sha512-TsrTyGhP8cjM5BOtffZBVabo7ib4x0QwRLGBt+utMqAK85ZOz6aWE4/pgc7cV67EJdLJsyxmScOJk+Vb6aBGAA==}
+  '@microsoft/copilot-sdk-darwin-x64@2.0.13':
+    resolution: {integrity: sha512-BIKNLL7cX+G7T2LINDASCncEdqNKq0qNHRxNcx59Vj5qHZyADwpo3Vybzkyu7KIghDfQ3D8DkqCO/zpgQw+McQ==}
     cpu: [x64]
     os: [darwin]
 
-  '@microsoft/copilot-sdk-linux-arm64@2.0.12':
-    resolution: {integrity: sha512-RP6THHAHz0clyd8fAYeASnyASHgExLNDEAAms4F0mSiLSMspdBdqdxm+WzVBm5CYvlgCJGlAOACGye3ObSJCng==}
+  '@microsoft/copilot-sdk-linux-arm64@2.0.13':
+    resolution: {integrity: sha512-HzwWcbh2vhg2cKb50wpE71k2J5zDvNAji6Ps9hkR6wTq3Lnt92QaM3BJDV887VFnMd5Pmlfj1jrG+dMiYN7pDQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@microsoft/copilot-sdk-linux-x64@2.0.12':
-    resolution: {integrity: sha512-ksZJWx1R3s7QOjPTdHUjqcSYEl4DfejRQc1PBcoq3Tr0LYp8fjrY6c6ON9ozqipI5mPnfw8pTjVDWbpJdJWa6g==}
+  '@microsoft/copilot-sdk-linux-x64@2.0.13':
+    resolution: {integrity: sha512-FsfmIXv1Z0n3DfBWy+Xx8cbnLospfZmeOGfJEW2wdgXcHN6WLTfq5Fl9fCkMc/HtIONXJjMaI+UjjnUzsfh3tg==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@microsoft/copilot-sdk-linuxmusl-arm64@2.0.12':
-    resolution: {integrity: sha512-koI6B70Z/kWIacP4aysTmeGEcKSFOnWkWtMYcrKZKFgmBvjW29zJV6y6ZgR+OOq6LEidOQWZdhyTPJRw24GXwQ==}
+  '@microsoft/copilot-sdk-linuxmusl-arm64@2.0.13':
+    resolution: {integrity: sha512-RYqhJIj8/CSRBJ8PcgejNOzBGfoQsEtoxv7tMpWNhNbFnGkQ6a9GzRwyMTcutPpGtWx2q36y+AZLOT5oLYnyJA==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@microsoft/copilot-sdk-linuxmusl-x64@2.0.12':
-    resolution: {integrity: sha512-A4ycb/5FoTmaytqhie+fnxIBtUsF0GSyCobhZjGPcmQFwQqHktMU9cNFVuvsyKv0z2T5Hl1ZzbnPh6XEFNQjnw==}
+  '@microsoft/copilot-sdk-linuxmusl-x64@2.0.13':
+    resolution: {integrity: sha512-jAjrUXTt/iQzMur61px5j4jI/cxecYzcFnroptOy0r1VolkCQA2o8VPbK9tH0l2+FZhUczeSPJoW4Fj17WS6LQ==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@microsoft/copilot-sdk-win32-arm64@2.0.12':
-    resolution: {integrity: sha512-31Intj9gvPSUBLKx9HnWjIFVM16p57CFb8gVIGSv7CWUzzZVE6+bx3Z7BfStEjv5OGv40OdZudg+bmdH/aGQHw==}
+  '@microsoft/copilot-sdk-win32-arm64@2.0.13':
+    resolution: {integrity: sha512-REBqj/8lY2l+McwymH+FEkL61cRwVsrscS9p7Y3Sl81n8e+ursNlWuRqBHIcWzCUD9z4STPEmVRehJe6UsCGfA==}
     cpu: [arm64]
     os: [win32]
 
-  '@microsoft/copilot-sdk-win32-x64@2.0.12':
-    resolution: {integrity: sha512-k/44oZSDtH0/z7P7zbChbRSnmCB50F6mRhJV9+FuyyuYECtuDFevqHG7XEc0p9rFVLmpCNHqHITyKDf4TgdBAQ==}
+  '@microsoft/copilot-sdk-win32-x64@2.0.13':
+    resolution: {integrity: sha512-OQKhuu5W7YyHWDYEgacRKhDkqOwIg6yBrLQbhItfqoaOxEj1r3rIbWEVkD3NJsG47u8rAmHAmBMdgmFaooeAfQ==}
     cpu: [x64]
     os: [win32]
 
-  '@microsoft/copilot-sdk@2.0.12':
-    resolution: {integrity: sha512-RyAjSWben33+QpxSL4XLk+8dIlwSOnKMhwUSOCaJKANPtx+/rymVkqinCVQCri4HLNmfmYT4WXIdacmbCTI7Yw==}
+  '@microsoft/copilot-sdk@2.0.13':
+    resolution: {integrity: sha512-cLWmFixAhFcbV5NDY3NH1kEy8BxbFcz5e/9DiCU9VRm1m5e/LWrfrdNuXRi6TdYfl3EZ07nrGUnggtgs1XarBA==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@microsoft/vally-cli@0.23.0':
@@ -540,8 +540,8 @@ packages:
     resolution: {integrity: sha1-jGLYy5C+sqrV0KW2dYGtmFTD8AM=}
     engines: {node: '>= 0.4'}
 
-  hono@4.13.26:
-    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
+  hono@4.13.27:
+    resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
     engines: {node: '>=16.9.0'}
 
   http-errors@2.0.1:
@@ -950,9 +950,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@hono/node-server@2.1.11(hono@4.13.26)':
+  '@hono/node-server@2.1.12(hono@4.13.27)':
     dependencies:
-      hono: 4.13.26
+      hono: 4.13.27
 
   '@koromix/koffi-android-arm64@3.3.8':
     optional: true
@@ -1014,45 +1014,45 @@ snapshots:
   '@koromix/koffi-win32-x64@3.3.8':
     optional: true
 
-  '@microsoft/copilot-sdk-darwin-arm64@2.0.12':
+  '@microsoft/copilot-sdk-darwin-arm64@2.0.13':
     optional: true
 
-  '@microsoft/copilot-sdk-darwin-x64@2.0.12':
+  '@microsoft/copilot-sdk-darwin-x64@2.0.13':
     optional: true
 
-  '@microsoft/copilot-sdk-linux-arm64@2.0.12':
+  '@microsoft/copilot-sdk-linux-arm64@2.0.13':
     optional: true
 
-  '@microsoft/copilot-sdk-linux-x64@2.0.12':
+  '@microsoft/copilot-sdk-linux-x64@2.0.13':
     optional: true
 
-  '@microsoft/copilot-sdk-linuxmusl-arm64@2.0.12':
+  '@microsoft/copilot-sdk-linuxmusl-arm64@2.0.13':
     optional: true
 
-  '@microsoft/copilot-sdk-linuxmusl-x64@2.0.12':
+  '@microsoft/copilot-sdk-linuxmusl-x64@2.0.13':
     optional: true
 
-  '@microsoft/copilot-sdk-win32-arm64@2.0.12':
+  '@microsoft/copilot-sdk-win32-arm64@2.0.13':
     optional: true
 
-  '@microsoft/copilot-sdk-win32-x64@2.0.12':
+  '@microsoft/copilot-sdk-win32-x64@2.0.13':
     optional: true
 
-  '@microsoft/copilot-sdk@2.0.12':
+  '@microsoft/copilot-sdk@2.0.13':
     dependencies:
       koffi: 3.3.8
       lossless-json: 4.3.3
       vscode-jsonrpc: 10.0.0
       zod: 4.6.7
     optionalDependencies:
-      '@microsoft/copilot-sdk-darwin-arm64': 2.0.12
-      '@microsoft/copilot-sdk-darwin-x64': 2.0.12
-      '@microsoft/copilot-sdk-linux-arm64': 2.0.12
-      '@microsoft/copilot-sdk-linux-x64': 2.0.12
-      '@microsoft/copilot-sdk-linuxmusl-arm64': 2.0.12
-      '@microsoft/copilot-sdk-linuxmusl-x64': 2.0.12
-      '@microsoft/copilot-sdk-win32-arm64': 2.0.12
-      '@microsoft/copilot-sdk-win32-x64': 2.0.12
+      '@microsoft/copilot-sdk-darwin-arm64': 2.0.13
+      '@microsoft/copilot-sdk-darwin-x64': 2.0.13
+      '@microsoft/copilot-sdk-linux-arm64': 2.0.13
+      '@microsoft/copilot-sdk-linux-x64': 2.0.13
+      '@microsoft/copilot-sdk-linuxmusl-arm64': 2.0.13
+      '@microsoft/copilot-sdk-linuxmusl-x64': 2.0.13
+      '@microsoft/copilot-sdk-win32-arm64': 2.0.13
+      '@microsoft/copilot-sdk-win32-x64': 2.0.13
 
   '@microsoft/vally-cli@0.23.0':
     dependencies:
@@ -1075,16 +1075,16 @@ snapshots:
 
   '@microsoft/vally-server@0.23.0':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.26)
+      '@hono/node-server': 2.1.12(hono@4.13.27)
       '@microsoft/vally': 0.23.0
-      hono: 4.13.26
+      hono: 4.13.27
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - supports-color
 
   '@microsoft/vally@0.23.0':
     dependencies:
-      '@microsoft/copilot-sdk': 2.0.12
+      '@microsoft/copilot-sdk': 2.0.13
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
@@ -1100,7 +1100,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.26)
+      '@hono/node-server': 2.1.12(hono@4.13.27)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
@@ -1110,7 +1110,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0
       express-rate-limit: 8.7.6(express@5.3.0)
-      hono: 4.13.26
+      hono: 4.13.27
       jose: 6.3.1
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.2
@@ -1452,7 +1452,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hono@4.13.26: {}
+  hono@4.13.27: {}
 
   http-errors@2.0.1:
     dependencies:
