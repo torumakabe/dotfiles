@@ -12,17 +12,16 @@
 {{ end -}}
 {{ if ne .chezmoi.os "windows" -}}
 PowerShell_profile.ps1
-05-setup-mise-shims-path.ps1
 31-install-gh-stack.ps1
 {{ end -}}
-# Windows では POSIX shell の rc を管理しない。過去に誤配布した .zshrc だけは
-# dot_zshrc.tmpl の Windows ガードを空展開して削除するため、ignore しない。
+# Windows では POSIX shell の rc を管理しない。
 {{ if eq .chezmoi.os "windows" -}}
 .profile
 .zprofile
 .zshenv
 .bash_profile
 .bashrc
+.zshrc
 31-install-gh-stack.sh
 {{ end -}}
 

@@ -22,3 +22,4 @@ ADR-004 は両 CLI を mise 外へ出したが、macOS の GitHub Copilot CLI �
 - macOS の GitHub Copilot CLI は Homebrew と自己更新が同じ実体を競合して更新しない。
 - 初期導入は再現可能な固定成果物、日常更新は公式 CLI の updater という責務分離になる。
 - macOS の azd、既存 mise、rustup の管理方針は変更しない。
+- Homebrew formula からの移行は全端末で完了したため、formula の削除処理は撤去した。

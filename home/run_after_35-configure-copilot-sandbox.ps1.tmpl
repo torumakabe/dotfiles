@@ -1,16 +1,11 @@
 {{- if eq .chezmoi.os "windows" -}}
 # GitHub Copilot CLI local sandbox 設定 (Windows)
-#
-# Copilot sandbox policy version: 15
 
 $ErrorActionPreference = 'Stop'
 
 $copilotHome = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { Join-Path $HOME '.copilot' }
 $settingsPath = Join-Path $copilotHome 'settings.json'
 $settingsDir = Split-Path -Parent $settingsPath
-$hooksDir = Join-Path $HOME '.copilot\hooks'
-$hooksMigrationMarker = Join-Path $settingsDir '.dotfiles-copilot-hooks-retired'
-$removeHooksGrant = -not (Test-Path -LiteralPath $hooksMigrationMarker -PathType Leaf)
 
 $desiredSettings = @'
 {{ include ".chezmoitemplates/copilot-user-settings.json" }}
@@ -82,17 +77,6 @@ function Merge-JsonObject {
     } else {
       Set-JsonProperty -Object $Target -Name $property.Name -Value $property.Value
     }
-  }
-}
-
-function Remove-JsonProperty {
-  param(
-    $Object,
-    [Parameter(Mandatory = $true)] [string] $Name
-  )
-
-  if ($null -ne $Object -and $Object.PSObject.Properties[$Name]) {
-    $Object.PSObject.Properties.Remove($Name)
   }
 }
 
@@ -256,12 +240,6 @@ $readwritePaths = @(
 $readonlyPaths = @(
   Get-JsonArrayOrEmpty (Get-JsonProperty -Object $existingFilesystem -Name 'readonlyPaths')
 )
-if ($removeHooksGrant) {
-  $hooksPathKey = Get-NormalizedPathKey -Path $hooksDir
-  $readonlyPaths = @($readonlyPaths | Where-Object {
-    (Get-NormalizedPathKey -Path ([string]$_)) -ne $hooksPathKey
-  })
-}
 $readonlyPaths = @(Add-ReadonlyDirectoryAndTarget -Paths $readonlyPaths -Path $miseDataDir)
 if ($uvPythonDir) {
   $readonlyPaths = @(Add-ReadonlyDirectoryAndTarget -Paths $readonlyPaths -Path $uvPythonDir)
@@ -289,12 +267,9 @@ Set-JsonProperty -Object $filesystem -Name 'clearPolicyOnExit' -Value $false
 
 Set-JsonProperty -Object $network -Name 'allowOutbound' -Value $true
 Set-JsonProperty -Object $network -Name 'allowLocalNetwork' -Value $true
-Remove-JsonProperty -Object $network -Name 'allowedHosts'
-Remove-JsonProperty -Object $network -Name 'blockedHosts'
 
 Set-JsonProperty -Object $userPolicy -Name 'filesystem' -Value $filesystem
 Set-JsonProperty -Object $userPolicy -Name 'network' -Value $network
-Remove-JsonProperty -Object $userPolicy -Name 'version'
 Set-JsonProperty -Object $sandbox -Name 'userPolicy' -Value $userPolicy
 if ($preserveEnabled) {
   Set-JsonProperty -Object $sandbox -Name 'enabled' -Value $preservedEnabledValue
@@ -347,16 +322,6 @@ try {
   if ($backupPath) {
     Remove-Item -LiteralPath $backupPath -Force -ErrorAction SilentlyContinue
   }
-}
-
-if ($removeHooksGrant) {
-  $markerStream = [System.IO.File]::Open(
-    $hooksMigrationMarker,
-    [System.IO.FileMode]::CreateNew,
-    [System.IO.FileAccess]::Write,
-    [System.IO.FileShare]::None
-  )
-  $markerStream.Dispose()
 }
 
 Write-Host "Configured GitHub Copilot user settings in $settingsPath"

@@ -46,7 +46,7 @@ GitHub Copilot の新規会話の既定モデルは、[`copilot-managed-settings
 
 共通設定で `defaultPermissionMode` を `assisted` に指定し、`assistedApprovalInstructions` に承認判断への追加指示を定義する。
 
-設定ファイルの値と構造の検証は GitHub Copilot CLI に任せ、設定値を期待値として固定するテストは追加しない。リポジトリのテストでは、設定同期スクリプトの既存値の保持や移行処理を確認する。
+設定ファイルの値と構造の検証は GitHub Copilot CLI に任せ、設定値を期待値として固定するテストは追加しない。設定同期スクリプトによる既存値の保持は、各対象環境で[検証手順](copilot-sandbox-verification.md)に従って確認する。
 
 通常の shell tool が `uv run` を使えるよう、uv managed Python の保存先を読み取り専用で許可する。Python の事前準備と設定同期は [`operations.md`](operations.md#sandbox-内の-uv-managed-python)、実機での確認は[検証手順](copilot-sandbox-verification.md#実-cli-で-uv-と-sandbox-設定を確認する)を参照する。
 
@@ -66,7 +66,7 @@ GitHub Copilot app、VS Code、Copilot SDK では、それぞれの設定で有�
 
 スタンドアロン版は `autoUpdate: true` により本体の更新を自動取得し、自動更新が無効化されていなければ次回起動時に適用する。手動更新は全 OS で `copilot update` を使う。
 
-macOS では `home/run_once_before_15-install-copilot-cli.sh.tmpl` が `~/.local/bin/copilot` を配置し、既存の Homebrew formula 版を削除する。公式バイナリの配置と実行確認が完了するまでは formula を削除しない（[ADR-033](adr/033-manage-azd-and-copilot-cli-via-official-os-channels.md)）。
+Linux と macOS では `home/run_once_before_15-install-copilot-cli.sh.tmpl` が `~/.local/bin/copilot` を配置する。macOS でも Homebrew では管理しない（[ADR-033](adr/033-manage-azd-and-copilot-cli-via-official-os-channels.md)）。
 
 Codespaces / Dev Container のベースイメージには `/usr/local/bin/copilot` が同梱されていることがあり、`copilot update` の対象外のまま古くなる。このため導入判定は `command -v copilot` ではなく `~/.local/bin/copilot` の実体で行う（[`docs/troubleshooting.md`](troubleshooting.md#codespaces--dev-container-で-copilot-のバージョンが古い)）。
 
@@ -101,7 +101,7 @@ Copilot app でスタック PR を管理する場合は `pr-stack` を使う。c
 
 ## GitHub Copilot フック
 
-このリポジトリは GitHub Copilot の command hook を配布しない。既存端末からの削除と保持するデータは[移行手順](operations.md#github-copilot-フック廃止時の移行)、廃止の判断は [ADR-041](adr/041-copilot-hooks-retirement.md) を参照する。Git の gitleaks pre-commit フックは配布する。
+このリポジトリは GitHub Copilot の command hook を配布しない。廃止の判断は [ADR-041](adr/041-copilot-hooks-retirement.md) を参照する。Git の gitleaks pre-commit フックは配布する。
 
 ## GitHub Copilot CLI local sandbox
 

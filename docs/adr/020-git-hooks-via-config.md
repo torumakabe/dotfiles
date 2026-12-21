@@ -29,7 +29,7 @@ Codespaces の既定の `universal` イメージは、[公開構成表](https://
 
 `chezmoi apply` は、実際に解決された Git の hook 一覧を確認する。設定ベースフックが無効なら原因別の警告を出すが、apply は失敗させず、出所を特定できない Git を自動変更しない。
 
-構成と実装の対応は [`architecture.md`](../architecture.md#git-pre-commit-フック)、操作は [`operations.md`](../operations.md#git-pre-commit-フック)、復旧は [`troubleshooting.md`](../troubleshooting.md#設定ベースフックが全リポジトリで動いていない) を参照する。回帰条件は [`test_gitleaks_hook_sync.py`](../../tests/test_gitleaks_hook_sync.py) と [`test_platform_parity.py`](../../tests/test_platform_parity.py) が固定する。
+構成と実装の対応は [`architecture.md`](../architecture.md#git-pre-commit-フック)、操作は [`operations.md`](../operations.md#git-pre-commit-フック)、復旧は [`troubleshooting.md`](../troubleshooting.md#設定ベースフックが全リポジトリで動いていない) を参照する。回帰条件は [`test_platform_parity.py`](../../tests/test_platform_parity.py) が固定する。
 
 ## Consequences
 

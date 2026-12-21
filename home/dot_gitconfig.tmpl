@@ -11,16 +11,9 @@
 	signoff = true
 [init]
 	defaultBranch = main
-	# Seeds new repos' .git/hooks/ at `git init`/`git clone` time only (see
-	# ADR-018). Unlike core.hooksPath, this never redirects an existing repo's
-	# hook lookup, so repo-local hook managers (lefthook, husky, ...) can't be
-	# clobbered across repositories. Existing repos need a one-time backfill;
-	# run the git-hooks-audit helper to find repos missing the seeded hook.
-	templateDir = ~/.config/git/templates
 # Config-based hook (git >= 2.54): runs for every repository, additively with
-# whatever lives in $GIT_DIR/hooks, so `lefthook install` can no longer displace
-# the secret scan. git < 2.54 ignores this section entirely, which is why
-# init.templateDir above stays. See ADR-020.
+# whatever lives in $GIT_DIR/hooks, so `lefthook install` cannot displace the
+# secret scan. git < 2.54 ignores this section entirely. See ADR-020 / ADR-043.
 # Opt out per repository: git config --local hook.dotfiles-gitleaks.enabled false
 # Keep the friendly name distinct from the event name; Git rejects an ambiguous
 # [hook "pre-commit"] definition.
