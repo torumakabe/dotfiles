@@ -16,8 +16,10 @@ shim の解決や auto-install に依存し、lockfile と実体の不整合が�
 ## Decision
 
 `run_onchange_after_15-mise-sync-tools` は lockfile の hash 変更時に `mise install` と
-`mise reshim` を実行する。Windows では両方の成功後に `mise bin-paths` が返す実体の
-directory を User PATH の先頭へ同期し、mise shim directory は永続 PATH に置かない。
+`mise reshim` を実行する。Windows では、版が同じでも設定によって mise の導入先が変わるため、
+生成した mise 設定の hash が変わった場合も同期する。両方のコマンドが成功した後に
+`mise bin-paths` が返す実体ディレクトリを User PATH の先頭へ同期し、
+mise shim ディレクトリは永続 PATH に置かない。
 
 同期処理は前回管理した実体 directory を state file に記録する。次回は、その記録と
 旧 mise shim directory だけを除去してから現在の実体 directory を追加し、利用者が

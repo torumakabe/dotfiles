@@ -9,7 +9,6 @@ node = "lts"
 pnpm = "latest"
 uv = "latest"
 fzf = "latest"
-github-cli = "latest"
 cue = "latest"
 ghq = "latest"
 azure-kubelogin = "latest"
@@ -33,6 +32,13 @@ bun = "latest"
 {{ if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) -}}
 # プリビルドバイナリが linux/arm64 未提供のためスキップ
 cargo-make = "latest"
+{{ end -}}
+
+[tools.github-cli]
+version = "latest"
+{{ if eq .chezmoi.os "windows" -}}
+# mise 更新前に導入した gh を未導入と判定させない。撤去条件は .github/copilot-instructions.md を参照。
+symlink_bins = false
 {{ end -}}
 
 [tools.dotnet]
