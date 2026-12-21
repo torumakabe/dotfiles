@@ -75,6 +75,8 @@ mise のデータディレクトリと実体ディレクトリへの読み取り
 
 Windows では `home/dot_config/mise/config.toml.tmpl` が `activate_shims = false` を設定し、PowerShell activation が shim を PATH に追加しない。mise 管理ツールの実体ディレクトリは PATH に維持する。shim のみで利用するツールは `mise install` または `mise exec` で起動する。
 
+Windows の GitHub CLI は `symlink_bins = false` を指定し、mise の更新前に導入した gh を再導入せずに使う。理由と撤去条件は[ワークアラウンド一覧](../.github/copilot-instructions.md#ワークアラウンド定期チェック対象)を参照する。`chezmoi apply` 後は、通常の PowerShell で `mise ls --global --missing github-cli` に未導入の表示がなく、`mise which gh` が mise 管理下の `gh.exe` を指すことを確認する。
+
 ### Windows mise PATH のワークアラウンド撤去
 
 撤去条件は[ワークアラウンド一覧](../.github/copilot-instructions.md#ワークアラウンド定期チェック対象)を参照する。条件を満たしたら `run_onchange_after_15-mise-sync-tools.ps1.tmpl` の PATH 同期を撤去し、state file に記録した entry と state file を削除する移行処理を追加する。記録外の User PATH entry は保持する。全対象端末へ適用後に移行処理を撤去し、対象環境で [GitHub Copilot CLI local sandbox 実機検証](copilot-sandbox-verification.md) を行う。
