@@ -160,52 +160,52 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@microsoft/copilot-sdk-darwin-arm64@2.0.14':
-    resolution: {integrity: sha512-m+7gDHmWhfSnUcK9NaJbRyVUeZmvi96Q/AYikptfzAmEsC9BZIoNZfzN1Drj32oD41Ib0WiMy/9uMxVrtObnWg==}
+  '@microsoft/copilot-sdk-darwin-arm64@2.0.15':
+    resolution: {integrity: sha512-4ewXauALtG2XYkVBKn/G5gIDWxyoJgU0wFmQgsUlDk5t+oNp9NsHNbiv0YBgyJ1rLpALRMO2x6RPPQstSDqkoQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@microsoft/copilot-sdk-darwin-x64@2.0.14':
-    resolution: {integrity: sha512-S45d9B4YWSLfno3PA0sodOoqdjY5SpRqP6hf1nxSPYhUNcQrADC9DQkYdGRQewcdhsKxKhoVhg84oFJ/V1EUGA==}
+  '@microsoft/copilot-sdk-darwin-x64@2.0.15':
+    resolution: {integrity: sha512-XL9OhdZ0FwqpW3459bivR+o1H+wCw9rjsw3Y70Q/F5DLDvL3zWl14gHz4kvJVhc7UFWL9z4yz//nnUHYjKhBIw==}
     cpu: [x64]
     os: [darwin]
 
-  '@microsoft/copilot-sdk-linux-arm64@2.0.14':
-    resolution: {integrity: sha512-R16nlIwUI01GxRlbXm/QiTrNLtjVeR33S8JPA9as5algpW1ywF00SS4eLteo0eyVO87RFB2AR0CJL91EmeM80A==}
+  '@microsoft/copilot-sdk-linux-arm64@2.0.15':
+    resolution: {integrity: sha512-QYBR7htNWu1wWLkWQrRtZtLiSBydSx7eCX1QrejDZD/vHKrqHjpPbFDMEKvkA1j3/D04NsAAW2N5vcmYMBDSdA==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@microsoft/copilot-sdk-linux-x64@2.0.14':
-    resolution: {integrity: sha512-5i2JHqKfhdQUYPfmqcwha6mQqdOLBL4DOVyszEpUH8yDaeHkZ8M70bFRzclcmsHqFAodysTGGuudiWGU0bqC+Q==}
+  '@microsoft/copilot-sdk-linux-x64@2.0.15':
+    resolution: {integrity: sha512-UorSkUJoiZsvaDmJp8CJpbbDg9mlnE5ii41d/ZssICzx90ciIrJfZlN1DXEVF6rsb1jM/9A37g9LWRg3frPYSw==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@microsoft/copilot-sdk-linuxmusl-arm64@2.0.14':
-    resolution: {integrity: sha512-wOsHgSxWMtmzpkvU5L0TOEFC7Ue1ntS+45a0s76GUEXLaMSUHIrR289PU12w++S+aDKt9Dh/eXLzEXwSdPSPwQ==}
+  '@microsoft/copilot-sdk-linuxmusl-arm64@2.0.15':
+    resolution: {integrity: sha512-uf2blGDgIrMJ2z3OR4lYS+DHlvBg5RebYegEhrXy+KachyJzR3OH2OlLIkpWzC9C6i2bBGsLIwRvOUEeuGV/sg==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@microsoft/copilot-sdk-linuxmusl-x64@2.0.14':
-    resolution: {integrity: sha512-nRzZoGiJWuKjecPXGq45dX4ma1zUaIPxcmA/xg9DYcJ27D9ojPnZnkOax+pCtCsEJj/r3c2fwjh072vW5Q5HFA==}
+  '@microsoft/copilot-sdk-linuxmusl-x64@2.0.15':
+    resolution: {integrity: sha512-1ShGPgipX7Om45EsiUAVGszMuGL/MYsj7Xb0rAS8PtVsyUZDzU901LDSzKXtKRYDEhiF2N/tOr+JoyXsi2EFvA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@microsoft/copilot-sdk-win32-arm64@2.0.14':
-    resolution: {integrity: sha512-uWPK5e4KSB0eYI2/RI2D/RZlrx2i2zU3pcl3RIgHnHcpyOGpsoQAqIfkKnijFuIZYNaLBdFYM+/KzLAx68xZ1Q==}
+  '@microsoft/copilot-sdk-win32-arm64@2.0.15':
+    resolution: {integrity: sha512-tTaBbDhGqTD1tqe9sN38kwPyxoQlcVhFb56tOP5YRHsyWlCwhmznZp4JQg2yUfPl87rM9EGW/gPWz6ICQ2Xnlg==}
     cpu: [arm64]
     os: [win32]
 
-  '@microsoft/copilot-sdk-win32-x64@2.0.14':
-    resolution: {integrity: sha512-gXZoXAdlp+K/B3uznt94TBTRsn93WsGTSUfcFc1gphXcQSt+yECUSoEIhPO51LaDqgPN8Ik8MDdcC8VG08hqiA==}
+  '@microsoft/copilot-sdk-win32-x64@2.0.15':
+    resolution: {integrity: sha512-Ccf162OnCDOWcOIRF78Ekl5ZWVOtg9G1zb/CA9iOMOpBfOn5nP6UQltcjh6EUaxT/QijqZAtj61G1CrUrKGkqg==}
     cpu: [x64]
     os: [win32]
 
-  '@microsoft/copilot-sdk@2.0.14':
-    resolution: {integrity: sha512-qppBKZQh1pqNKX4iwVS8qectn9p/DTCWR2anLVMV9N5qPBXxU/bdVicu51kSCYtdgzOOoE9n3irQ16X43hQ5TQ==}
+  '@microsoft/copilot-sdk@2.0.15':
+    resolution: {integrity: sha512-SLAbyq3t+Ghs8Fnw9r/T3crdaThjMaXRxHjgd66OCgweCgCnWX9m5bhuvBHL97HbMhd2npDIkZopsa5IGUa+6w==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@microsoft/vally-cli@0.23.0':
@@ -241,8 +241,8 @@ packages:
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
     engines: {node: '>=8.0.0'}
 
-  '@opentelemetry/context-async-hooks@3.1.2':
-    resolution: {integrity: sha512-2TDXgwntFgi+A3/7eu7IBhBuxtyFSKiId+piSBGv6+MYxx1qMMYRslf2iwl8CiT0hOHnzo8XU9WeDI4xOxkgeg==}
+  '@opentelemetry/context-async-hooks@3.2.0':
+    resolution: {integrity: sha512-ce43U2ucbiyYvHwIZY25l1F07ildh0YOGczVkaGONfJNNwG7Ztvea5XKQiBkzgRITk53GiBoeo4MQz/QPh8b7Q==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.11.0'
@@ -253,8 +253,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/core@3.1.2':
-    resolution: {integrity: sha512-Vbur9GXZq8dev/3urTac9519yJjQohCOyWBl1F2wF8oLvBmHo13QYL5VmBJUaU2GVyoGzYwv/tupCv/34s79OQ==}
+  '@opentelemetry/core@3.2.0':
+    resolution: {integrity: sha512-Hh6syhhRVNkgHAnFbW8Hcw/To9OfPkPhJpM6YHLloVZA9qNpnhTozadMFZf0yk6rEea05vymb4zWHnZfYEi+Qg==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
@@ -283,8 +283,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/resources@3.1.2':
-    resolution: {integrity: sha512-/ac9vd4ociBgZmFSJp/p6E5FR3FAf2/q0wHpybVZnw7o6Xm4HVNh83HUxvq8LzDftqREtMO8bkyl3bou6Hayiw==}
+  '@opentelemetry/resources@3.2.0':
+    resolution: {integrity: sha512-eMWIdtAd3Yu41Tk+a4dUJT8lq9jkfNZcvDPyml2cuwKDUUNUdlHeuGwX/TnEH7dxpfagHgideFrLK2D0ly+rEg==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
@@ -295,8 +295,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/sdk-logs@3.1.2':
-    resolution: {integrity: sha512-7v4vYf/zjc/FH42IhkDoc+cEkAGkkH+40TqOwPoA7zmWxYHFTXe4ForjdiI4jHT84SKoeIOhHLOh2HRVMhs2Ug==}
+  '@opentelemetry/sdk-logs@3.2.0':
+    resolution: {integrity: sha512-bo2Z99Bpefm8m5h78kitE0LwM1wSvasZYBwteeVgLOyjIbmvrraKxOmDzd8eLa9lgEwH3n374MK/gBFeKUowdQ==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
@@ -307,8 +307,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/sdk-metrics@3.1.2':
-    resolution: {integrity: sha512-YtvERiB1MNAU3KXe0f5MEW1ShaVZz4avY8ugM0Tp2BQQ1H1MCMLy4cPmCig48mCsArrsxDxKkASZAw+vTHkGxQ==}
+  '@opentelemetry/sdk-metrics@3.2.0':
+    resolution: {integrity: sha512-dHwuqtMX6F+4FyaZ0PFuaD6NLWQICMb5bCxc4lq5y3Ho++NkK0+Do1NjPMh/ZzsBSJf5x9Y1rOmU2JiM2Gj3dQ==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
@@ -319,8 +319,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/sdk-trace@3.1.2':
-    resolution: {integrity: sha512-zRZ9ECT3aZnBlVW9cuvnHJzs1Vl6nMT3PeeJLzRapCrOJ/Y/MPkkSV0FYu/P3mXSmtf8MSWTxUiwLPppCiJscg==}
+  '@opentelemetry/sdk-trace@3.2.0':
+    resolution: {integrity: sha512-l8haEKX6004e121EPakzaiifhpvhU0skl4/HMh+8BNfN1AWuswSZXMgFLXdjEvAbDnqrwMAKbDD1oRPlEp86NA==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
@@ -940,11 +940,11 @@ snapshots:
       '@azure/core-rest-pipeline': 1.25.1
       '@azure/core-util': 1.14.0
       '@opentelemetry/api': 1.10.0
-      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/sdk-logs': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/sdk-metrics': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-metrics': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.2.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
       tslib: 2.9.1
     transitivePeerDependencies:
@@ -1014,45 +1014,45 @@ snapshots:
   '@koromix/koffi-win32-x64@3.3.8':
     optional: true
 
-  '@microsoft/copilot-sdk-darwin-arm64@2.0.14':
+  '@microsoft/copilot-sdk-darwin-arm64@2.0.15':
     optional: true
 
-  '@microsoft/copilot-sdk-darwin-x64@2.0.14':
+  '@microsoft/copilot-sdk-darwin-x64@2.0.15':
     optional: true
 
-  '@microsoft/copilot-sdk-linux-arm64@2.0.14':
+  '@microsoft/copilot-sdk-linux-arm64@2.0.15':
     optional: true
 
-  '@microsoft/copilot-sdk-linux-x64@2.0.14':
+  '@microsoft/copilot-sdk-linux-x64@2.0.15':
     optional: true
 
-  '@microsoft/copilot-sdk-linuxmusl-arm64@2.0.14':
+  '@microsoft/copilot-sdk-linuxmusl-arm64@2.0.15':
     optional: true
 
-  '@microsoft/copilot-sdk-linuxmusl-x64@2.0.14':
+  '@microsoft/copilot-sdk-linuxmusl-x64@2.0.15':
     optional: true
 
-  '@microsoft/copilot-sdk-win32-arm64@2.0.14':
+  '@microsoft/copilot-sdk-win32-arm64@2.0.15':
     optional: true
 
-  '@microsoft/copilot-sdk-win32-x64@2.0.14':
+  '@microsoft/copilot-sdk-win32-x64@2.0.15':
     optional: true
 
-  '@microsoft/copilot-sdk@2.0.14':
+  '@microsoft/copilot-sdk@2.0.15':
     dependencies:
       koffi: 3.3.8
       lossless-json: 4.3.3
       vscode-jsonrpc: 10.0.0
       zod: 4.6.7
     optionalDependencies:
-      '@microsoft/copilot-sdk-darwin-arm64': 2.0.14
-      '@microsoft/copilot-sdk-darwin-x64': 2.0.14
-      '@microsoft/copilot-sdk-linux-arm64': 2.0.14
-      '@microsoft/copilot-sdk-linux-x64': 2.0.14
-      '@microsoft/copilot-sdk-linuxmusl-arm64': 2.0.14
-      '@microsoft/copilot-sdk-linuxmusl-x64': 2.0.14
-      '@microsoft/copilot-sdk-win32-arm64': 2.0.14
-      '@microsoft/copilot-sdk-win32-x64': 2.0.14
+      '@microsoft/copilot-sdk-darwin-arm64': 2.0.15
+      '@microsoft/copilot-sdk-darwin-x64': 2.0.15
+      '@microsoft/copilot-sdk-linux-arm64': 2.0.15
+      '@microsoft/copilot-sdk-linux-x64': 2.0.15
+      '@microsoft/copilot-sdk-linuxmusl-arm64': 2.0.15
+      '@microsoft/copilot-sdk-linuxmusl-x64': 2.0.15
+      '@microsoft/copilot-sdk-win32-arm64': 2.0.15
+      '@microsoft/copilot-sdk-win32-x64': 2.0.15
 
   '@microsoft/vally-cli@0.23.0':
     dependencies:
@@ -1060,11 +1060,11 @@ snapshots:
       '@microsoft/vally': 0.23.0
       '@microsoft/vally-server': 0.23.0
       '@opentelemetry/api': 1.10.0
-      '@opentelemetry/context-async-hooks': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/context-async-hooks': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/exporter-trace-otlp-http': 0.301.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.2.0(@opentelemetry/api@1.10.0)
       commander: 15.1.0
     optionalDependencies:
       '@vscode/deviceid': 0.1.6
@@ -1084,10 +1084,10 @@ snapshots:
 
   '@microsoft/vally@0.23.0':
     dependencies:
-      '@microsoft/copilot-sdk': 2.0.14
+      '@microsoft/copilot-sdk': 2.0.15
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
-      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
       js-tiktoken: 1.0.21
       mdast-util-from-markdown: 2.1.0
       picomatch: 4.0.7
@@ -1122,7 +1122,7 @@ snapshots:
 
   '@opentelemetry/api@1.10.0': {}
 
-  '@opentelemetry/context-async-hooks@3.1.2(@opentelemetry/api@1.10.0)':
+  '@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
 
@@ -1131,7 +1131,7 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/semantic-conventions': 1.45.0
 
-  '@opentelemetry/core@3.1.2(@opentelemetry/api@1.10.0)':
+  '@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/semantic-conventions': 1.45.0
@@ -1164,10 +1164,10 @@ snapshots:
       '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
-  '@opentelemetry/resources@3.1.2(@opentelemetry/api@1.10.0)':
+  '@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
-      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/sdk-logs@3.1.1(@opentelemetry/api@1.10.0)':
@@ -1177,11 +1177,11 @@ snapshots:
       '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
-  '@opentelemetry/sdk-logs@3.1.2(@opentelemetry/api@1.10.0)':
+  '@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
-      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.2.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/sdk-metrics@3.1.1(@opentelemetry/api@1.10.0)':
@@ -1190,11 +1190,11 @@ snapshots:
       '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
 
-  '@opentelemetry/sdk-metrics@3.1.2(@opentelemetry/api@1.10.0)':
+  '@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
-      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.2.0(@opentelemetry/api@1.10.0)
 
   '@opentelemetry/sdk-trace@3.1.1(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -1203,11 +1203,11 @@ snapshots:
       '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
-  '@opentelemetry/sdk-trace@3.1.2(@opentelemetry/api@1.10.0)':
+  '@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
-      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.2.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/semantic-conventions@1.45.0': {}
