@@ -400,6 +400,105 @@ class PlatformParityTests(unittest.TestCase):
                     else:
                         self.assertEqual(result.stdout, "")
 
+    @unittest.skipUnless(shutil.which("chezmoi"), "chezmoi is required")
+    def test_copilot_managed_settings_posix_container_exclusion_and_syntax(
+        self,
+    ) -> None:
+        template = (
+            REPO_ROOT
+            / "home/run_after_36-configure-copilot-managed-settings.sh.tmpl"
+        )
+        cases = (
+            ("darwin", False, False, False),
+            ("linux", False, False, False),
+            ("linux", True, False, True),
+            ("linux", False, True, True),
+        )
+        bash = shutil.which("bash")
+        for os_name, codespaces, devcontainer, strips_sandbox in cases:
+            with self.subTest(
+                os=os_name, codespaces=codespaces, devcontainer=devcontainer
+            ):
+                result = subprocess.run(
+                    [
+                        "chezmoi",
+                        "--source",
+                        str(REPO_ROOT / "home"),
+                        "execute-template",
+                        "--override-data",
+                        json.dumps(
+                            {
+                                "chezmoi": {"os": os_name},
+                                "codespaces": codespaces,
+                                "devcontainer": devcontainer,
+                            }
+                        ),
+                        "--file",
+                        str(template),
+                    ],
+                    check=False,
+                    capture_output=True,
+                    encoding="utf-8",
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                if strips_sandbox:
+                    self.assertIn("del(.sandbox)", result.stdout)
+                else:
+                    self.assertNotIn("del(.sandbox)", result.stdout)
+                if bash:
+                    syntax = subprocess.run(
+                        [bash, "-n"],
+                        input=result.stdout,
+                        check=False,
+                        capture_output=True,
+                        encoding="utf-8",
+                    )
+                    self.assertEqual(syntax.returncode, 0, syntax.stderr)
+
+    @unittest.skipUnless(
+        shutil.which("chezmoi") and shutil.which("pwsh"),
+        "chezmoi and pwsh are required",
+    )
+    def test_copilot_managed_settings_windows_ps1_syntax(self) -> None:
+        template = (
+            REPO_ROOT
+            / "home/run_after_36-configure-copilot-managed-settings.ps1.tmpl"
+        )
+        rendered = subprocess.run(
+            [
+                "chezmoi",
+                "--source",
+                str(REPO_ROOT / "home"),
+                "execute-template",
+                "--override-data",
+                json.dumps({"chezmoi": {"os": "windows"}}),
+                "--file",
+                str(template),
+            ],
+            check=False,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(rendered.returncode, 0, rendered.stderr)
+
+        ps_check = """
+$ErrorActionPreference = 'Stop'
+$code = [Console]::In.ReadToEnd()
+$errors = $null
+[void][System.Management.Automation.Language.Parser]::ParseInput($code, [ref]$null, [ref]$errors)
+if ($errors.Count -gt 0) {
+  throw ($errors | ForEach-Object { $_.Message }) -join '; '
+}
+"""
+        check = subprocess.run(
+            ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", ps_check],
+            input=rendered.stdout,
+            check=False,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(check.returncode, 0, check.stderr)
+
     def test_exceptions_reference_existing_documentation(self) -> None:
         for feature, coverage in PLATFORM_CONTRACT.items():
             for platform, status in coverage.items():

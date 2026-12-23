@@ -55,6 +55,7 @@
 | [040](040-windows-mise-standalone-install.md) | Windows の mise は公式 standalone installer で直接導入する | Accepted |
 | [041](041-copilot-hooks-retirement.md) | GitHub Copilot フックを廃止する | Accepted |
 | [042](042-uv-managed-python-readonly-grant.md) | GitHub Copilot CLI の sandbox で uv 管理 Python root を読み取り専用にする | Accepted |
+| [043](043-copilot-sandbox-enabled-via-managed-settings.md) | GitHub Copilot の新規セッションをエンタープライズ管理設定で sandbox 有効にする | Accepted |
 
 ## テンプレート
 

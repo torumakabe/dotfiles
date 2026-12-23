@@ -34,24 +34,15 @@ if ($settingsItem -and (
 $originalJson = if ($settingsItem) {
   [System.IO.File]::ReadAllText($settingsPath)
 } else {
-  '{}'
+  $null
 }
-try {
-  $settings = [System.Text.Json.Nodes.JsonNode]::Parse($originalJson)
-} catch {
-  throw "GitHub Copilot managed settings: failed to parse ${settingsPath}: $($_.Exception.Message)"
-}
-if ($settings -isnot [System.Text.Json.Nodes.JsonObject]) {
-  throw "GitHub Copilot managed settings: ${settingsPath} must contain one JSON object."
-}
-$changed = $false
-foreach ($entry in $managed) {
-  $key = $entry.Key
-  $newJson = if ($null -eq $entry.Value) { 'null' } else { $entry.Value.ToJsonString() }
-  $current = $settings[$key]
-  $currentJson = if ($null -eq $current) { 'null' } else { $current.ToJsonString() }
-  if (-not $settings.ContainsKey($key) -or $currentJson -cne $newJson) {
-    $settings[$key] = [System.Text.Json.Nodes.JsonNode]::Parse($newJson)
+# This repository owns the whole file, so any other content is replaced.
+$changed = $true
+if ($null -ne $originalJson) {
+  try {
+    $current = [System.Text.Json.Nodes.JsonNode]::Parse($originalJson)
+    $changed = -not [System.Text.Json.Nodes.JsonNode]::DeepEquals($current, $managed)
+  } catch {
     $changed = $true
   }
 }
@@ -103,7 +94,7 @@ try {
   $options.WriteIndented = $true
   [System.IO.File]::WriteAllText(
     $temporaryPath,
-    $settings.ToJsonString($options) + [Environment]::NewLine,
+    $managed.ToJsonString($options) + [Environment]::NewLine,
     [System.Text.UTF8Encoding]::new($false)
   )
 

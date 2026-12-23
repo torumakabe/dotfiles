@@ -9,7 +9,7 @@
 - **GitHub Copilot harness 共通**：`~/.copilot/` 配下のカスタム指示（`copilot-instructions.md`、`instructions/`）、`mcp-config.json`、`skills/`、`hooks/`
 - **GitHub Copilot CLI 固有**：CLI 本体の導入と更新、`settings.json`（sandbox、権限モード、プラグイン、実験機能）、`lsp-config.json`、`installed-plugins/`
 
-sandbox の設定は GitHub Copilot app と GitHub Copilot CLI で別々に管理され、一方の変更は他方に反映されない（[Configuring local sandbox settings](https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings)）。このリポジトリが同期するのは GitHub Copilot CLI の設定であり、GitHub Copilot app と VS Code の sandbox 設定は扱わない。
+sandbox の設定は GitHub Copilot app と GitHub Copilot CLI で別々に管理され、一方の変更は他方に反映されない（[Configuring local sandbox settings](https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings)）。このリポジトリが同期する sandbox の詳細設定は GitHub Copilot CLI のものであり、GitHub Copilot app のリポジトリ設定と VS Code の sandbox 設定は扱わない。sandbox を既定で有効にする指定だけは、エンタープライズ管理設定として CLI、app、VS Code の Copilot harness セッションへ共通に反映する（[管理設定の sandbox](operations.md#エンタープライズ管理設定の-sandbox)）。
 
 ## 管理対象
 
@@ -34,7 +34,7 @@ sandbox の設定は GitHub Copilot app と GitHub Copilot CLI で別々に管�
 
 `installed-plugins/` と `plugin-data/` は GitHub Copilot CLI が管理し、chezmoi の対象外とする。
 
-GitHub Copilot の新規会話の既定モデルは、[`copilot-managed-settings.json`](../home/.chezmoitemplates/copilot-managed-settings.json) を[エンタープライズ管理設定](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings)へ反映して指定する。
+GitHub Copilot の新規会話の既定モデルと sandbox の既定有効化は、[`copilot-managed-settings.json`](../home/.chezmoitemplates/copilot-managed-settings.json) を[エンタープライズ管理設定](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings)へ反映して指定する。
 
 共通設定で `defaultPermissionMode` を `assisted` に指定し、`assistedApprovalInstructions` に承認判断への追加指示を定義する。
 

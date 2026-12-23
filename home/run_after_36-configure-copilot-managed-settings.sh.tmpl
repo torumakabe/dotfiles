@@ -24,6 +24,12 @@ JSON
 )"
 
 command -v jq >/dev/null 2>&1 || fail "jq not found on PATH."
+{{- if or .codespaces .devcontainer }}
+# File-based managed sandbox.enabled stays on even where no sandbox backend
+# works, so every shell command would fail. Keep ADR-026's container default.
+managed="$(jq -c 'del(.sandbox)' <<<"${managed}")" ||
+  fail "cannot parse managed settings."
+{{- end }}
 
 check_secure_path() {
   local path="$1" metadata owner mode
@@ -62,29 +68,16 @@ if [ "${exists}" = true ]; then
 else
   printf '{}\n' >"${snapshot}"
 fi
-matches="$(jq -r -s --argjson managed "${managed}" '
-  if length != 1 or (.[0] | type) != "object" or ($managed | type) != "object"
-  then error("expected one JSON object")
-  else (.[0] + $managed) == .[0]
-  end
-' "${snapshot}")" || fail "cannot read managed settings as JSON objects."
+jq -e 'type == "object"' <<<"${managed}" >/dev/null ||
+  fail "the distributed settings must be a JSON object."
+# This repository owns the whole file, so any other content is replaced.
+matches="$(jq -r -s --argjson managed "${managed}" \
+  'length == 1 and .[0] == $managed' "${snapshot}" 2>/dev/null)" || matches=false
 if [ "${exists}" = true ] && [ "${matches}" = true ]; then
   exit 0
 fi
 
-merge_jq=jq
-if [ "${exists}" = true ] && ! jq -ne 'have_decnum' >/dev/null 2>&1; then
-  if command -v mise >/dev/null 2>&1 &&
-    jq_candidate="$(MISE_ENABLE_TOOLS=jq mise which jq 2>/dev/null)" &&
-    [ -x "${jq_candidate}" ] &&
-    "${jq_candidate}" -ne 'have_decnum' >/dev/null 2>&1; then
-    merge_jq="${jq_candidate}"
-  else
-    fail "updating ${settings_path} requires a jq that preserves JSON number literals."
-  fi
-fi
-# shellcheck disable=SC2016
-updated="$("${merge_jq}" -s --argjson managed "${managed}" '.[0] + $managed' "${snapshot}")"
+updated="$(jq . <<<"${managed}")"
 
 if [ "$(id -u)" -ne 0 ]; then
   command -v sudo >/dev/null 2>&1 || fail "sudo is required to update ${settings_path}."

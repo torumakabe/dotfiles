@@ -1,4 +1,8 @@
 {
   "model": "fusion",
-  "fusionTier": "high"
+  "fusionTier": "high",
+  "sandbox": {
+    "enabled": true,
+    "allowBypass": true
+  }
 }

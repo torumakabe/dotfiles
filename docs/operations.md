@@ -38,13 +38,19 @@ gh extension upgrade gh-stack --dry-run
 
 現行ポリシーと競合する旧設定は例外として削除する。対象は `sandbox.userPolicy.network.allowedHosts`、`sandbox.userPolicy.network.blockedHosts`、旧 Windows AppContainer schema の `sandbox.userPolicy.version` である。POSIX の同期処理は JSONC コメントを解析できないため、設定はコメントなしの JSON で保存する。両 OS の同期処理は JSON 全体を再シリアライズし、インデントとキー順は変わる場合がある。
 
-利用者は `/sandbox enable` と `/sandbox disable` で値を変更でき、変更後の boolean 値も次回の適用で維持される。コンテナでの手動有効化は互換性調査の対象であり、このリポジトリは動作を保証しない。GitHub Copilot CLI が sandbox 外での再実行方法を常に提示するとは限らない。WinGet Configuration は GitHub Copilot CLI パッケージの導入だけを担い、設定ファイルは配布しない。環境別の初期値を採用した判断は [ADR-026](adr/026-copilot-cli-sandbox-environment-defaults-and-explicit-setting-preservation.md) を参照する。
-
-組織が enterprise の managed-settings.json で sandbox を強制している場合、利用者の設定では解除できない。このリポジトリは sandbox の managed 値を変更しない。
+利用者は `/sandbox enable` と `/sandbox disable` で値を変更でき、変更後の boolean 値も次回の適用で維持される。ただし管理設定の `sandbox.enabled: true` を配置する環境では、`/sandbox disable` はそのセッションだけに効く（[管理設定の sandbox](#エンタープライズ管理設定の-sandbox)）。コンテナでの手動有効化は互換性調査の対象であり、このリポジトリは動作を保証しない。GitHub Copilot CLI が sandbox 外での再実行方法を常に提示するとは限らない。WinGet Configuration は GitHub Copilot CLI パッケージの導入だけを担い、設定ファイルは配布しない。環境別の初期値を採用した判断は [ADR-026](adr/026-copilot-cli-sandbox-environment-defaults-and-explicit-setting-preservation.md) を参照する。
 
 更新後は GitHub Copilot CLI を再起動し、`/sandbox` の General、Auth、Filesystem、Network の各タブを確認する。Linux 系では `sandbox.enabled` が `true` または未設定の場合だけ bubblewrap 診断が実行され、`false` の場合は probe が省略される。
 
 Linux、WSL2、macOS、Windows、Codespaces、Dev Container でリモートブランチを検証するときは、[GitHub Copilot CLI local sandbox 実機検証](copilot-sandbox-verification.md) に従う。ホストからの非対話起動だけでスラッシュコマンドや backend を確認済みと扱わない。
+
+### エンタープライズ管理設定の sandbox
+
+`chezmoi apply` は、端末の managed-settings.json 全体を [`copilot-managed-settings.json`](../home/.chezmoitemplates/copilot-managed-settings.json) の内容で置き換える。このファイルはこのリポジトリが専有し、ソースにないキーは削除される。内容が一致する場合は書き込まず、権限昇格も求めない。配布する値には `sandbox.enabled: true` と `sandbox.allowBypass: true` を含む。GitHub Copilot CLI、GitHub Copilot app、VS Code の Copilot harness セッションは、リポジトリ設定や利用者設定にかかわらず sandbox を有効にして開始する。利用者設定の `sandbox.enabled: false`、CLI の `--no-sandbox`、app のリポジトリ設定では解除できない。
+
+`allowBypass: true` により、セッション内では許可プロンプトから個々のコマンドを sandbox 外で実行でき、`/sandbox disable`（CLI）や `/sandbox off`（app）でそのセッションの残りだけ無効にできる。この無効化は保存されず、新しいセッションは再び sandbox を有効にして開始する。managed の `allowBypass` を省略すると、app はセッションの無効化操作をロック表示するため、`true` を明示する。
+
+ファイル配置方式の `sandbox.enabled: true` は sandbox を利用できないホストでも有効のままになり、shell command が失敗する。このため Codespaces と Dev Container では `sandbox` キーを配置しない。組織が別の managed settings で sandbox を制限している場合は、より厳しい値が優先される。
 
 ### uv cache の sandbox grant
 
