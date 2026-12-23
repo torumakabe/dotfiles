@@ -78,7 +78,6 @@ PLATFORM_CONTRACT = {
         "exception: docs/architecture.md platform exception rationale"
     ),
     "shell:ghcd": _implemented_everywhere(),
-    "shell:git-hooks-audit": _implemented_everywhere(),
     "shell:mise-self-update": _implemented_everywhere(),
     "shell:mise-upgrade": _implemented_everywhere(),
     "shell:uv-tools-upgrade": _implemented_everywhere(),
@@ -128,7 +127,6 @@ POWERSHELL_INTERNAL_FUNCTIONS = {
 
 ZSH_PUBLIC_SYMBOLS = {
     ("function", "ghcd"): "shell:ghcd",
-    ("function", "git-hooks-audit"): "shell:git-hooks-audit",
     ("function", "mise-self-update"): "shell:mise-self-update",
     ("function", "mise-upgrade"): "shell:mise-upgrade",
     ("function", "uv-tools-upgrade"): "shell:uv-tools-upgrade",
@@ -145,23 +143,17 @@ POWERSHELL_PUBLIC_SYMBOLS = {
     ("function", "Invoke-MiseSelfUpdate"): "shell:mise-self-update",
     ("function", "Invoke-MiseUpgrade"): "shell:mise-upgrade",
     ("function", "Invoke-UvToolsUpgrade"): "shell:uv-tools-upgrade",
-    ("function", "Invoke-GitHooksAudit"): "shell:git-hooks-audit",
     ("alias", "e"): "shell:edit-shortcut",
     ("alias", "k"): "shell:kubectl-shortcut",
     ("alias", "mise-self-update"): "shell:mise-self-update",
     ("alias", "mise-upgrade"): "shell:mise-upgrade",
     ("alias", "uv-tools-upgrade"): "shell:uv-tools-upgrade",
-    ("alias", "git-hooks-audit"): "shell:git-hooks-audit",
     ("alias", "z"): "shell:zoxide",
 }
 
 SHELL_ANCHORS = {
     "shell:edit-shortcut": {"powershell": "function Open-EditInNewConsole {"},
     "shell:ghcd": {"zsh": "function ghcd() {", "powershell": "function ghcd {"},
-    "shell:git-hooks-audit": {
-        "zsh": "git-hooks-audit() {",
-        "powershell": "function Invoke-GitHooksAudit {",
-    },
     "shell:mise-self-update": {
         "zsh": "mise-self-update() {",
         "powershell": "function Invoke-MiseSelfUpdate {",
@@ -295,41 +287,47 @@ class PlatformParityTests(unittest.TestCase):
                         status,
                     )
 
-    def test_mise_unsupported_platform_warnings_match_in_both_shells(self) -> None:
-        warning = (
+    def test_mise_allowed_warning_patterns_match_in_both_shells(self) -> None:
+        unsupported = (
             "mise WARN  cargo-make@0.37.24 is not available for linux-arm64; "
             "it will not install there"
         )
-        cases = (
-            (warning, True),
+        missing = "mise WARN  missing: yq@4.55.1"
+        for zsh_name, powershell_name, cases in (
             (
-                warning.replace("cargo-make@0.37.24", "apko@0.30.0").replace(
-                    "linux-arm64", "windows-arm64, windows-x64"
+                "unsupported_platform_pattern",
+                "unsupportedPlatformPattern",
+                (
+                    (unsupported, True),
+                    (
+                        unsupported.replace("cargo-make@0.37.24", "apko@0.30.0").replace(
+                            "linux-arm64", "windows-arm64, windows-x64"
+                        ),
+                        True,
+                    ),
+                    (unsupported + "; checksum verification failed", False),
                 ),
-                True,
-            ),
-            (warning + "; checksum verification failed", False),
-        )
-        for shell, source, declaration in (
-            (
-                "zsh",
-                self.zshrc,
-                r"local unsupported_platform_pattern='([^']+)'",
             ),
             (
-                "powershell",
-                self.powershell,
-                r"\$unsupportedPlatformPattern = '([^']+)'",
+                "pending_missing_pattern",
+                "pendingMissingPattern",
+                (
+                    (missing, True),
+                    (missing + ", npm:@scope/tool@1.2.3", True),
+                    (missing + "; checksum verification failed", False),
+                ),
             ),
         ):
-            match = re.search(declaration, source)
-            self.assertIsNotNone(match, shell)
-            pattern = match.group(1).replace("[^[:space:]]", r"\S").replace(
-                "[[:space:]]", r"\s"
-            )
-            for text, allowed in cases:
-                with self.subTest(shell=shell, warning=text):
-                    self.assertEqual(bool(re.fullmatch(pattern, text)), allowed)
+            for shell, source, declaration in (
+                ("zsh", self.zshrc, rf"local {zsh_name}='([^']+)'"),
+                ("powershell", self.powershell, rf"\${powershell_name} = '([^']+)'"),
+            ):
+                match = re.search(declaration, source)
+                self.assertIsNotNone(match, f"{shell}: {zsh_name}")
+                pattern = match.group(1).replace("[:space:]", r"\s")
+                for text, allowed in cases:
+                    with self.subTest(shell=shell, warning=text):
+                        self.assertEqual(bool(re.fullmatch(pattern, text)), allowed)
 
     def test_ci_enforces_the_cross_platform_contract(self) -> None:
         workflow = CI_WORKFLOW_PATH.read_text(encoding="utf-8")
@@ -628,9 +626,10 @@ class WindowsPosixRcManagementTests(unittest.TestCase):
         ".zshenv",
         ".bash_profile",
         ".bashrc",
+        ".zshrc",
     }
 
-    def test_windows_ignores_every_posix_rc_except_zshrc(self) -> None:
+    def test_windows_ignores_every_posix_rc(self) -> None:
         ignore = (REPO_ROOT / "home/.chezmoiignore").read_text(encoding="utf-8")
         start = ignore.index('{{ if eq .chezmoi.os "windows" -}}')
         block = ignore[start:].split("{{ end -}}", maxsplit=1)[0]

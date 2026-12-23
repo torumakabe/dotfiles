@@ -144,17 +144,7 @@ TLS connect error: error:0BFFF065:x509 certificate routines:CRYPTO_internal:cert
 
 `chezmoi status` が `MM .config/mise/mise.lock` を示し、`chezmoi apply` が上のプロンプトを出す。Codespaces のような TTY の無い環境では `could not open a new TTY` で停止する。
 
-まず `chezmoi diff ~/.config/mise/mise.lock` で変更内容を確認する。意図しないプラットフォームのエントリが増えている場合は、mise の版、設定、実行環境を確認する（[ADR-021](adr/021-mise-lockfile-platforms.md)）。
-
-```bash
-mise --version
-```
-
-`lockfile_platforms` は mise `2026.4.8` 以降が必要である。これより古い場合、設定は警告なく無視される。`run_once_before_20-install-mise.sh` は既存バイナリを版にかかわらず保持するため、自分で更新する。
-
-全環境で `mise-self-update` を実行し、mise の組み込み updater で更新する。
-
-mise が要件を満たしていれば、設定を確認して配り直す。
+まず `chezmoi diff ~/.config/mise/mise.lock` で変更内容を確認する。意図しないプラットフォームのエントリが増えている場合は、設定と実行環境を確認する（[ADR-021](adr/021-mise-lockfile-platforms.md)）。設定を確認して配り直す。
 
 ```bash
 mise settings get lockfile_platforms
@@ -184,21 +174,22 @@ mise の表示は上記の一行に丸められるため、原因の判別には
 npm=$(dirname "$(mise which node)")/npm
 for v in <古い版> <入らない版>; do
   echo "--- $v ---"
-  "$npm" view "<pkg>@$v" _npmUser.trustedPublisher --json
-  "$npm" view "<pkg>@$v" dist.attestations --json
+  "$npm" view "<pkg>@$v" _npmUser dist.attestations dist.integrity --json
 done
 ```
 
-古い版にだけ証跡があれば証跡後退である。まず上流の公開経路が変わったのかを確認する（リリース workflow の差分、公開者）。変わっていなければレジストリ側で剥がれている。利用中の npm レジストリプロキシは `dist.integrity` / `signatures` / `attestations` を全バージョンで落とし、`_npmUser.trustedPublisher` の保持もバージョンによってばらつく。
+古い版にだけ証跡があれば、利用中のレジストリでは証跡が後退している。npmjs.org とプロキシで同じ版のメタデータを比較し、公開者、ソースタグ、tarball を確認する。npmjs.org にある証跡をプロキシが返さない場合は、プロキシの管理者に報告する。ソースタグの署名だけでは、配布された tarball がそのソースから作られたことは確認できない。
 
-対処は `trust_policy_excludes` をバージョン指定で足す。
+tarball の内容をソースタグと比較して問題がなければ、対象ツールの `trust_policy_excludes` に失敗したパッケージとバージョンだけを指定する。指定すると mise はオプションのハッシュを sidecar のパスへ付ける。ハッシュは設定変更で変わるため、固定値を手順に使わない。
 
 ```toml
 [tools]
-"npm:some-tool" = { version = "latest", trust_policy_excludes = ["some-tool@1.2.3"] }
+"npm:some-tool" = { version = "latest", trust_policy_excludes = ["some-package@1.2.3"] }
 ```
 
-パッケージ名だけを書くと将来版も一括で除外され、本物の証跡後退に気づけなくなる。`npm.shell_out=true` は mise の信頼検証を全パッケージで外すため使わない。
+パッケージ名だけを書くと、そのツールが使う将来版も含め、そのパッケージの no-downgrade 検査がすべて無効になる。将来版の証跡後退や改ざんを aube が自動で止めなくなるため、恒久的な指定にはせず、該当パッケージの公開方式に版ごとのばらつきが確認できる場合に限る。同じツールの他の依存と、他のツールの依存検査は続く。
+
+現在、`npm:@microsoft/vally-cli` では `qs` 全版を例外にしている。利用中の npm レジストリのメタデータでは、2026-12-10 公開の `qs@6.9.10`、`6.10.8`、`6.11.5` に `_npmUser.approver` があり、同日公開の `6.17.2` には `_npmUser` がない。`qs@6.17.2` の tarball と Git tag `v6.17.2` の `package.json` および `lib/` は一致した。npmjs.org のメタデータとの直接照合は未確認である。Vally CLI を更新するたびに、qs の公開者情報、証跡、tarball とソースを確認する。公開方式がそろったことを確認したら、パッケージ全体の除外を外す。`npm.shell_out=true` は mise の信頼検証を全パッケージで外すため使わない。
 
 ## shell 起動時に `mise WARN missing:` が出る
 
@@ -340,19 +331,6 @@ Windows では、state file に記録した実体ディレクトリが User PATH
     [Environment]::GetEnvironmentVariable('CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER', 'User')
     ```
 
-## 新規リポジトリに gitleaks pre-commit hook が入らない
-
-新規/backfill 済みリポジトリの hook は、`git init`/`git clone` 時に `~/.config/git/templates/hooks/pre-commit` から `.git/hooks/pre-commit` へコピーされる（ADR-018）。テンプレートが未配置なら次で復旧する。
-
-```bash
-git config --global init.templateDir   # 期待値: ~/.config/git/templates
-chezmoi apply ~/.config/git/templates/hooks/pre-commit
-```
-
-`init.templateDir` は `git init`/`git clone` した瞬間にしか `.git/hooks/` へコピーされない。既存リポジトリに hook が無い場合は `git -C <repo> init` を再実行して backfill する（既存ファイルは上書きされないため安全）。`git-hooks-audit` / `Invoke-GitHooksAudit` で ghq 管理下の全リポジトリの hook 有無をまとめて確認できる。
-
-Windows で hook が存在するのに同じエラーが出る場合、`/usr/bin/env bash` が WSL の `bash.exe` を拾い、Windows 形式の `C:/...` パスを開けていない可能性がある。この pre-commit hook はその経路を避けるため POSIX `sh` 互換で管理する。mise の Windows shim も extensionless 版は `/bin/bash` スクリプトなので、hook 内では `gitleaks.exe` を優先する。
-
 ## 設定ベースフックが全リポジトリで動いていない
 
 Git 2.54 以降なら、`.git/hooks/pre-commit` の有無に関わらず設定ベースフックが走る（ADR-020）。有効かどうかは `chezmoi apply` のたびに確認され、無効なら原因ごとに案内を変えた警告が出る。
@@ -411,22 +389,3 @@ type -a copilot                                   # 先頭が ~/.local/bin/copil
 同梱バイナリは削除せず、PATH で `~/.local/bin` を `/usr/local/bin` より前に置く。`copilot update` が更新するのは実行された側の実体だけである。
 
 VS Code 拡張 (`github.copilot-chat`) が PATH へ注入する `.../globalStorage/github.copilot-chat/copilotCli/copilot` は shim であり、自分のディレクトリを除いた PATH から実体を探して委譲するだけなので、バージョン固定の原因にはならない。ただし `command -v copilot` はこの shim を返すため、確認には `type -a copilot` を使う。
-
-## GitHub Copilot CLI: `hook errored` の詳細を確認する
-
-`preToolUse` command Hook が非ゼロで終了すると、GitHub Copilot CLI はツール呼び出しを拒否する。ツール結果には `hook errored` だけが表示される場合でも、セッションの `events.jsonl` に Hook の標準エラーが記録されている。
-
-```powershell
-Get-Content "$HOME\.copilot\session-state\<session-id>\events.jsonl" |
-  ForEach-Object { $_ | ConvertFrom-Json } |
-  Where-Object {
-    $_.type -eq 'hook.end' -and
-    $_.data.hookType -eq 'preToolUse' -and
-    $_.data.success -eq $false
-  } |
-  ForEach-Object { $_.data.error.message }
-```
-
-`hook errored` だけから Hook 本体の障害と判断しない。標準エラー、Hook の起動コマンド、起動時に解決された runtime を確認する。
-
-上のフィルターで何も表示されない場合は、CLI の更新でイベント形式が変わった可能性がある。`Where-Object { $_.type -eq 'hook.end' }` まで条件を緩め、直近イベントの `data` 全体を確認する。

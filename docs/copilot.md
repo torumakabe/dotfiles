@@ -19,9 +19,17 @@ sandbox の設定は GitHub Copilot app と GitHub Copilot CLI で別々に管�
 | --- | --- |
 | [`.github/copilot-instructions.md`](../.github/copilot-instructions.md) | このリポジトリでの作業に適用する。開発環境への配布対象ではない |
 | [`.github/agents/manage-adr.agent.md`](../.github/agents/manage-adr.agent.md)、[`.github/agents/review-repo.agent.md`](../.github/agents/review-repo.agent.md) | このリポジトリで選択して使うカスタムエージェント。ユーザー共通のエージェントとしては配布しない |
-| [`home/private_dot_copilot/copilot-instructions.md`](../home/private_dot_copilot/copilot-instructions.md) | `~/.copilot/copilot-instructions.md` へ配布し、他のリポジトリでもユーザーレベルの指示として GitHub Copilot harness が読み込む |
+| [`.copilot/copilot-instructions.md`](../.copilot/copilot-instructions.md) | ユーザーレベルの指示。ローカルでは chezmoi が `~/.copilot/copilot-instructions.md` へ配布し、他のリポジトリでも GitHub Copilot harness が読み込む。クラウドでは dotfiles 同期で読み込まれる（[クラウドセッションへの同期](#クラウドセッションへの同期)） |
 
-`home/` にソースがあるだけではユーザーレベルの指示として読み込まれない。リポジトリ用の指示から共通規範を参照するときは、配布済みであることを前提にせずソースを参照する。
+リポジトリ内にファイルがあるだけではユーザーレベルの指示として読み込まれない。リポジトリ用の指示から共通規範を参照するときは、配布済みであることを前提にせずリポジトリ内のファイルを参照する。
+
+#### クラウドセッションへの同期
+
+GitHub Copilot のクラウドサンドボックスは、dotfiles リポジトリのルートに `.copilot/` がある場合にリポジトリ全体をホームディレクトリへコピーする。`install.sh` や chezmoi は実行しないため、`home/` 配下のソースは展開されない（[Personalizing your cloud sessions](https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/personalize-cloud-sessions)）。
+
+このため、ユーザーレベルの指示の本体はリポジトリルートの `.copilot/copilot-instructions.md` に置く。chezmoi のソースディレクトリは `home/` なので、ルートの `.copilot/` は chezmoi の配布対象外である。ローカルへの配布は [`home/private_dot_copilot/copilot-instructions.md.tmpl`](../home/private_dot_copilot/copilot-instructions.md.tmpl) が `include` で同じファイルを読み込んで行う。`include` は読み込んだ内容をテンプレートとして展開しないため、指示の本文に `{{` を書いても出力は変わらない。
+
+同期を有効にするには、[Copilot のクラウド設定](https://github.com/settings/copilot/coding_agent)でこのリポジトリを dotfiles として選び、**Sync your customizations to the cloud** を有効にする。この選択は Codespaces と共有される。変更はクラウドサンドボックスの作成時または再開時に反映される。
 
 配布用のカスタムエージェントと skill は管理しない。外部 skill の管理は[プラグインとスキル](#プラグインとスキル)を参照する。
 
@@ -38,7 +46,7 @@ GitHub Copilot の新規会話の既定モデルと sandbox の既定有効化�
 
 共通設定で `defaultPermissionMode` を `assisted` に指定し、`assistedApprovalInstructions` に承認判断への追加指示を定義する。
 
-設定ファイルの値と構造の検証は GitHub Copilot CLI に任せ、設定値を期待値として固定するテストは追加しない。リポジトリのテストでは、設定同期スクリプトの既存値の保持や移行処理を確認する。
+設定ファイルの値と構造の検証は GitHub Copilot CLI に任せ、設定値を期待値として固定するテストは追加しない。設定同期スクリプトによる既存値の保持は、各対象環境で[検証手順](copilot-sandbox-verification.md)に従って確認する。
 
 通常の shell tool が `uv run` を使えるよう、uv managed Python の保存先を読み取り専用で許可する。Python の事前準備と設定同期は [`operations.md`](operations.md#sandbox-内の-uv-managed-python)、実機での確認は[検証手順](copilot-sandbox-verification.md#実-cli-で-uv-と-sandbox-設定を確認する)を参照する。
 
@@ -58,7 +66,7 @@ GitHub Copilot app、VS Code、Copilot SDK では、それぞれの設定で有�
 
 スタンドアロン版は `autoUpdate: true` により本体の更新を自動取得し、自動更新が無効化されていなければ次回起動時に適用する。手動更新は全 OS で `copilot update` を使う。
 
-macOS では `home/run_once_before_15-install-copilot-cli.sh.tmpl` が `~/.local/bin/copilot` を配置し、既存の Homebrew formula 版を削除する。公式バイナリの配置と実行確認が完了するまでは formula を削除しない（[ADR-033](adr/033-manage-azd-and-copilot-cli-via-official-os-channels.md)）。
+Linux と macOS では `home/run_once_before_15-install-copilot-cli.sh.tmpl` が `~/.local/bin/copilot` を配置する。macOS でも Homebrew では管理しない（[ADR-033](adr/033-manage-azd-and-copilot-cli-via-official-os-channels.md)）。
 
 Codespaces / Dev Container のベースイメージには `/usr/local/bin/copilot` が同梱されていることがあり、`copilot update` の対象外のまま古くなる。このため導入判定は `command -v copilot` ではなく `~/.local/bin/copilot` の実体で行う（[`docs/troubleshooting.md`](troubleshooting.md#codespaces--dev-container-で-copilot-のバージョンが古い)）。
 
@@ -76,7 +84,7 @@ GitHub Copilot CLI の LSP サーバーは `~/.copilot/lsp-config.json` (chezmoi
 
 ## プラグインとスキル
 
-プラグインのマーケットプレース登録と有効化は [`home/.chezmoitemplates/copilot-user-settings.json`](../home/.chezmoitemplates/copilot-user-settings.json) を管理元とし、既存の `settings.json` へマージする。`github/awesome-copilot` の `azure-cost-health-check`、`ai-credits-breakdown` と、`torumakabe/copilot-agent-plugins` の `personal-skills`、`skill-creator` を有効にする。登録外の既存プラグインも保持するため、排他的な許可リストではない。GitHub Copilot CLI がプラグイン本体の導入と更新を担当し、スキル本文の管理元は提供元にある。
+chezmoi は、プラグインのマーケットプレース登録と有効・無効の設定を [`home/.chezmoitemplates/copilot-user-settings.json`](../home/.chezmoitemplates/copilot-user-settings.json) から既存の `settings.json` へマージする。このファイルに記載した設定を適用し、記載のない既存プラグインの設定は保持する。GitHub Copilot CLI がプラグイン本体の導入と更新を担当し、スキル本文の管理元は提供元にある。
 
 共通の `autoUpdate: true` と `torumakabe-agent-plugins` の `autoUpdate: true` により、GitHub Copilot CLI は両マーケットプレースのプラグインを自動更新する。`chezmoi apply` は既存の共通 `autoUpdate` 値を `true` で上書きする。`awesome-copilot` から導入した他のプラグインも更新対象となる。更新は信頼済みの作業ディレクトリで対話型または `-p` セッションを開始したときに行われ、SDK と server のセッションでは行われない。CI では既定でスキップされ、`COPILOT_AUTO_UPDATE=false` や管理設定によって無効になる場合もある（[公式リファレンス](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)）。
 
@@ -93,7 +101,7 @@ Copilot app でスタック PR を管理する場合は `pr-stack` を使う。c
 
 ## GitHub Copilot フック
 
-このリポジトリは GitHub Copilot の command hook を配布しない。既存端末からの削除と保持するデータは[移行手順](operations.md#github-copilot-フック廃止時の移行)、廃止の判断は [ADR-041](adr/041-copilot-hooks-retirement.md) を参照する。Git の gitleaks pre-commit フックは配布する。
+このリポジトリは GitHub Copilot の command hook を配布しない。廃止の判断は [ADR-041](adr/041-copilot-hooks-retirement.md) を参照する。Git の gitleaks pre-commit フックは配布する。
 
 ## GitHub Copilot CLI local sandbox
 

@@ -4,7 +4,8 @@ set -euo pipefail
 
 # System packages — runs once before chezmoi applies dotfiles
 # Order dependency:
-# - Keep this before run_once_before_20-install-mise so git/zsh/curl are available first.
+# - Keep this before run_once_before_15-install-copilot-cli and
+#   run_once_before_20-install-mise so git/zsh/curl are available first.
 # - When changing packages here, confirm the later shell setup and mise bootstrap still
 #   have the commands they expect on each platform.
 export DEBIAN_FRONTEND=noninteractive
@@ -88,50 +89,6 @@ sudo apt-get install -y -qq \
   xdg-utils \
   zsh
 
-# GitHub Copilot CLI — mise の github: バックエンドでは更新が遅れるため、
-# 公式リリースを checksum 検証して導入し、更新は copilot update で行う
-# 判定に command -v を使わない: Codespaces / Dev Container のベースイメージには
-# /usr/local/bin/copilot が同梱されていることがあり、これを検出すると自前の導入が
-# スキップされ、copilot update の対象外の古いバイナリが使われ続ける。
-# 公式スクリプトは非 root で ~/.local/bin へ入れるため、その実体で判定する。
-if [ ! -x "${HOME}/.local/bin/copilot" ]; then
-  COPILOT_VERSION="{{ .copilotCli.version }}"
-  case "$(dpkg --print-architecture)" in
-    amd64)
-      copilot_archive="copilot-linux-x64.tar.gz"
-      expected_sha256="144d5c25764c14ee4b43ce821da5078952e126be15bcdc5ccb67d13f04a2e080"
-      ;;
-    arm64)
-      copilot_archive="copilot-linux-arm64.tar.gz"
-      expected_sha256="907e281424fec5e6cf892a814aef4389a997cf329a36252aed2e7accc4ff0c4a"
-      ;;
-    *)
-      echo "error: unsupported architecture for GitHub Copilot CLI: $(dpkg --print-architecture)" >&2
-      exit 1
-      ;;
-  esac
-  echo "Installing GitHub Copilot CLI ${COPILOT_VERSION}..."
-  (
-    tmp_dir="$(make_install_tmp_dir)"
-    trap 'rm -rf "${tmp_dir}"' EXIT
-    archive_path="${tmp_dir}/${copilot_archive}"
-    if ! download_file \
-      "https://github.com/github/copilot-cli/releases/download/v${COPILOT_VERSION}/${copilot_archive}" \
-      "${archive_path}"; then
-      echo "Warning: failed to download GitHub Copilot CLI ${COPILOT_VERSION}; skipping installation." >&2
-      exit 0
-    fi
-    actual_sha256="$(sha256_file "${archive_path}")"
-    if [ "${actual_sha256}" != "${expected_sha256}" ]; then
-      echo "error: checksum verification failed for ${copilot_archive}" >&2
-      exit 1
-    fi
-    mkdir -p "${HOME}/.local/bin"
-    tar -xzf "${archive_path}" -C "${HOME}/.local/bin" copilot
-    chmod 755 "${HOME}/.local/bin/copilot"
-  )
-fi
-
 {{ if not .codespaces -}}
 # GitHub CLI — mise install 前にトークン取得手段を確保する
 # Codespaces はベースイメージに gh 同梱 + GITHUB_TOKEN 自動設定のため対象外
@@ -176,7 +133,7 @@ if ! command -v az >/dev/null 2>&1; then
       echo "error: failed to inspect the downloaded Microsoft signing key" >&2
       exit 1
     fi
-    if ! printf '%s\n' "${downloaded_fingerprints}" | grep -Fxq "${expected_fingerprint}"; then
+    if ! grep -Fxq "${expected_fingerprint}" <<<"${downloaded_fingerprints}"; then
       echo "error: Microsoft signing key fingerprint verification failed" >&2
       exit 1
     fi
@@ -221,13 +178,13 @@ fi
 # github: バックエンドはバイナリ名を正規化しないため、macOS (brew) / Windows (winget) と同様に
 # mise 外で管理する。更新は azd update で行う
 if ! command -v azd >/dev/null 2>&1; then
-  AZD_VERSION="1.40.0"
+  AZD_VERSION="1.41.0"
   case "$(dpkg --print-architecture)" in
     amd64)
-      expected_sha256="c8d682d0855f093f06d568e3fab4cb6ceb3158fb10cb5c7812b13ba7c91e9776"
+      expected_sha256="79acb06381ebb5904bdc44f739ebb7ae57e6504d14dacfbbf9c57d4796e93aa4"
       ;;
     arm64)
-      expected_sha256="e470da3794bac21f081731de4054139416eb7027569b77a962438bdac55005bd"
+      expected_sha256="df1b9fe567d8484f2e1435e0d222c32ba4c72476bd10ac8e58b5485204dd8873"
       ;;
     *)
       echo "error: unsupported architecture for Azure Developer CLI: $(dpkg --print-architecture)" >&2
@@ -263,8 +220,6 @@ brew update --quiet
 # gh: mise install 前にトークン取得手段を確保する（mise 版 gh が shim で shadow する）
 # azure-cli / azd: GUI アプリや github: バックエンド都合を避けるため
 # macOS では brew で管理
-# copilot-cli は独自 updater と Homebrew の管理競合を避けるため、後続の
-# run_once_before_15-install-copilot-cli.sh が公式アーカイブから導入する。
 # git: Apple Git は 2.50 系で停滞しており、設定ベースフック (git >= 2.54) を
 # 使えない。ADR-020 の gitleaks フックはこの機能に依存するため、brew 版を入れる。
 # PATH で Apple Git より優先させる処理は ~/.zprofile 側にある（後述の理由により
@@ -283,19 +238,19 @@ brew install --cask azure-cli
 # Rust — rust-toolchain.toml を持つプロジェクトでの version pinning を機能させるため、
 # mise ではなく公式インストーラー (rustup) で管理する。詳細: docs/adr/016-rust-external-rustup.md
 if ! command -v rustup >/dev/null 2>&1; then
-  RUSTUP_VERSION="1.29.3"
+  RUSTUP_VERSION="1.29.4"
   case "$(uname -s)-$(uname -m)" in
     Linux-x86_64)
       rustup_target="x86_64-unknown-linux-gnu"
-      expected_sha256="b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+      expected_sha256="dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13"
       ;;
     Linux-aarch64|Linux-arm64)
       rustup_target="aarch64-unknown-linux-gnu"
-      expected_sha256="9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282"
+      expected_sha256="62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125"
       ;;
     Darwin-arm64)
       rustup_target="aarch64-apple-darwin"
-      expected_sha256="63752a1919a3a4793173ec70f8f212621a7ce38ba6a246095984482f4de20f9f"
+      expected_sha256="217d1f3386b158fa54c14e234bf59b060abfb955d511e2603e94ace0467796f8"
       ;;
     *)
       echo "error: unsupported platform for rustup: $(uname -s)-$(uname -m)" >&2

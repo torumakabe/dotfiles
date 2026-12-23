@@ -36,7 +36,7 @@ gh extension upgrade gh-stack --dry-run
 
 同期処理は、トップレベルと `sandbox` 配下のどちらでも、リポジトリが管理しないキーを保持する。filesystem の `readwritePaths`、`readonlyPaths`、`deniedPaths` は、未設定または null の場合だけ空配列へ正規化する。配列以外の値は設定ファイルを書き換える前に拒否する。通常の shell tool に必要な mise のパスと `uv python dir` が返す uv managed Python の保存先は `readonlyPaths` へ重複なく追記する。uv 設定ファイルも、POSIX では有効な絶対 `XDG_CONFIG_HOME`（未設定、空、相対パスなら `$HOME/.config`）、Windows では `%APPDATA%` から求めた `uv/uv.toml` だけを読み取り専用で追加する。この規則は uv に限らず sandbox 内のすべてのプロセスに適用される。設定ファイルに認証情報が含まれる場合、それらも読み取り可能になる。
 
-現行ポリシーと競合する旧設定は例外として削除する。対象は `sandbox.userPolicy.network.allowedHosts`、`sandbox.userPolicy.network.blockedHosts`、旧 Windows AppContainer schema の `sandbox.userPolicy.version` である。POSIX の同期処理は JSONC コメントを解析できないため、設定はコメントなしの JSON で保存する。両 OS の同期処理は JSON 全体を再シリアライズし、インデントとキー順は変わる場合がある。
+POSIX の同期処理は JSONC コメントを解析できないため、設定はコメントなしの JSON で保存する。両 OS の同期処理は JSON 全体を再シリアライズし、インデントとキー順は変わる場合がある。
 
 利用者は `/sandbox enable` と `/sandbox disable` で値を変更でき、変更後の boolean 値も次回の適用で維持される。ただし管理設定の `sandbox.enabled: true` を配置する環境では、`/sandbox disable` はそのセッションだけに効く（[管理設定の sandbox](#エンタープライズ管理設定の-sandbox)）。コンテナでの手動有効化は互換性調査の対象であり、このリポジトリは動作を保証しない。GitHub Copilot CLI が sandbox 外での再実行方法を常に提示するとは限らない。WinGet Configuration は GitHub Copilot CLI パッケージの導入だけを担い、設定ファイルは配布しない。環境別の初期値を採用した判断は [ADR-026](adr/026-copilot-cli-sandbox-environment-defaults-and-explicit-setting-preservation.md) を参照する。
 
@@ -81,13 +81,7 @@ mise のデータディレクトリと実体ディレクトリへの読み取り
 
 Windows では `home/dot_config/mise/config.toml.tmpl` が `activate_shims = false` を設定し、PowerShell activation が shim を PATH に追加しない。mise 管理ツールの実体ディレクトリは PATH に維持する。shim のみで利用するツールは `mise install` または `mise exec` で起動する。
 
-### GitHub Copilot フック廃止時の移行
-
-`home/.chezmoiremove` は以前配布した `~/.copilot/hooks` 内の11ファイルを個別に削除する。ほかのファイルや既存の `~/.copilot/audit*.jsonl` は残るが、このリポジトリから監査ログは更新しない。削除指定が残る間は、対象11パスに作成したファイルも次回の適用で削除される。
-
-設定同期は最初の適用で、以前の `~/.copilot/hooks` の `readonlyPaths` 項目だけを削除する。リンク先の別項目と、それ以外の filesystem rules は保持する。完了後は `settings.json` と同じディレクトリに `.dotfiles-copilot-hooks-retired` を記録し、後から利用者が追加した同じパスを再び削除しない。
-
-対象端末への適用が行き渡ったら、`.chezmoiremove`、設定同期の移行処理と関連テストを撤去し、各 `settings.json` の隣にある移行済みマーカーを削除する。
+Windows の GitHub CLI は `symlink_bins = false` を指定し、mise の更新前に導入した gh を再導入せずに使う。理由と撤去条件は[ワークアラウンド一覧](../.github/copilot-instructions.md#ワークアラウンド定期チェック対象)を参照する。`chezmoi apply` 後は、通常の PowerShell で `mise ls --global --missing github-cli` に未導入の表示がなく、`mise which gh` が mise 管理下の `gh.exe` を指すことを確認する。
 
 ### Windows mise PATH のワークアラウンド撤去
 
@@ -154,7 +148,7 @@ macOS では、独自 updater を使う実体を Homebrew の管理対象と重�
 | rustup | 固定した公式 `rustup-init` | `rustup self update` |
 | azd | Homebrew | `azd update`（Homebrew へ委譲） |
 
-`home/run_once_before_15-install-copilot-cli.sh.tmpl` は、公式バイナリを `~/.local/bin/copilot` へ原子的に配置して実行確認した後、既存の `copilot-cli` formula を削除する。ダウンロード、checksum 検証、formula の削除のいずれかが失敗した場合は処理を失敗させ、次回の `chezmoi apply` で再試行する。
+`home/run_once_before_15-install-copilot-cli.sh.tmpl` は、公式バイナリを `~/.local/bin/copilot` へ原子的に配置して実行確認する。
 
 Linux と WSL は、現行構成では公式 installer と各 updater が同じ実体を管理するため追加対策を設けない。apt/dpkg と独自 updater の二重管理や複数ディレクトリへの重複配置を導入する場合は再評価する。
 
@@ -165,10 +159,10 @@ zsh の `mise-upgrade` と PowerShell の `Invoke-MiseUpgrade` は、lockfile �
 1. `gh auth token` で一時トークンを取得
 2. 既存の `mise.lock` と `~/.config/mise/locks/` を退避
 3. `mise upgrade`
-4. リリース待機期間による保留、回復済みのメタデータ取得フォールバック、未対応プラットフォームのスキップ以外の `mise WARN` が出力された場合は、退避した生成物を復元して停止。手順 5 の `mise lock` と手順 7 の `mise install` にも同じ警告判定を適用する
+4. リリース待機期間による保留、回復済みのメタデータ取得フォールバック、未対応プラットフォームのスキップ以外の `mise WARN` が出た場合は、退避した生成物を復元して停止。手順 5 の `mise lock` と手順 7 の `mise install` にも適用する。ただし、手順 3 の `mise upgrade` と手順 5 の `mise lock` が出す `missing: <tool>@<version>` 通知は、手順 7 の導入確認まで判定を保留する
 5. 既存の lockfile だけを削除し、`mise lock --global --platform ... --bump` で config の selector から版を再解決して再生成
 6. lockfile の形式番号と、参照する sidecar path および各ディレクトリの `aube-lock.yaml` / `package.json` を検証。未対応の形式番号なら target を復元して停止し、成功したら未参照 sidecar を整理
-7. `mise install` と `mise reshim` で、再生成した lockfile と dependency sidecar にローカルの導入済み実体と shim を同期（Windows では `run_onchange_after_15-mise-sync-tools` と同じ共通テンプレート `.chezmoitemplates/mise-sync-windows-user-path.ps1` で実体 bin ディレクトリの User PATH も同期する）
+7. `mise install` で再生成した lockfile と dependency sidecar にローカルの実体を同期し、`mise ls --global --missing` で未導入のグローバルツールがないことを確認してから `mise reshim` を実行（Windows では `run_onchange_after_15-mise-sync-tools` と同じ共通テンプレート `.chezmoitemplates/mise-sync-windows-user-path.ps1` で実体 bin ディレクトリの User PATH も同期する）
 8. chezmoi source の lockfile と exact sidecar tree を退避し、lockfile を `chezmoi re-add` した後、既存 sidecar を `chezmoi forget --force` で管理対象から外して `chezmoi add --exact` で追加
 9. 生成、同期、または chezmoi source 更新に失敗した場合は、target と source の生成物を更新前へ復元
 10. git commit + push
@@ -203,6 +197,7 @@ lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64", 
 - sidecar が 0 件の場合は `~/.config/mise/locks/.keep` を生成して exact directory を Git の管理対象に残す。他端末で適用したときに旧 sidecar を削除するためであり、sidecar が再び生成される更新では `.keep` も削除する
 - 両シェルとも、`minimum_release_age` の正規形に一致するリリース保留警告と、`mise-versions` が `fallback=true` を明示した回復済み警告を許可し、警告内容と継続理由を表示する
 - `<tool>@<version> is not available for <platform>[, <platform>...]; it will not install there` の正規形に一致する未対応プラットフォームのスキップ警告も許可し、警告内容と継続理由を表示する。ツール名やプラットフォーム名ごとの例外は持たない。たとえば cargo-make の linux/arm64 未対応が該当する
+- `mise upgrade` と `mise lock` の段階では、`missing: <tool>@<version>[, <tool>@<version>...]` の正規形に一致する警告で停止しない。`mise upgrade` は lockfile の checksum がない状態でツールを導入し、その後に checksum を lockfile へ書き込む。mise は checksum を含めて導入先を決めるため、直後の `mise install` で同期するまで導入済みの版も未導入と判定される。`mise install` の段階で出た `missing:` は停止対象とし、`mise install` の後に `mise ls --global --missing` が空でなければ停止する
 - `mise-versions ... fallback=true` は、GitHub Releases などの取得失敗後に代替経路で処理を継続できたことを示す。一時的な `502 Bad Gateway` でも発生するため、この警告だけから `GITHUB_TOKEN` の期限切れとは判断しない
 - 両シェルとも、許可対象以外の `mise WARN` が出力された場合は、終了コードが `0` でも lockfile を復元し、commit と push を行わない。`fallback=false`、`fallback` 欠落、形式不明の警告は停止対象とする
 - 両シェルとも、`mise upgrade`、`mise lock`、sidecar 検証、chezmoi source 更新の失敗時は、更新処理を始める前の lockfile と sidecar を復元する
@@ -298,15 +293,13 @@ GITHUB_TOKEN=$(gh auth token) mise install
 | `home/run_once_before_20-install-mise.sh.tmpl` | `MISE_VERSION` とアーキテクチャ別 SHA-256 |
 | `home/run_once_before_20-install-mise.ps1.tmpl` | Windows 用 `$version` と公式 installer の SHA-256。`MISE_VERSION` と同じ版にする |
 | `home/.chezmoidata.toml` | Linux/macOS 共通の Copilot CLI 版 `copilotCli.version` |
-| `home/run_once_before_10-install-packages.sh.tmpl` | Linux 用 Copilot CLI のアーキテクチャ別 SHA-256、`AZD_VERSION`、`RUSTUP_VERSION` と各プラットフォーム別 SHA-256、Microsoft 署名鍵の primary-key fingerprint |
-| `home/run_once_before_15-install-copilot-cli.sh.tmpl` | macOS 用 Copilot CLI の arm64 SHA-256 |
+| `home/run_once_before_10-install-packages.sh.tmpl` | `AZD_VERSION`、`RUSTUP_VERSION` と各プラットフォーム別 SHA-256、Microsoft 署名鍵の primary-key fingerprint |
+| `home/run_once_before_15-install-copilot-cli.sh.tmpl` | Linux と macOS 用 Copilot CLI のプラットフォーム別 SHA-256 |
 | `home/run_once_after_10-setup-shell.sh.tmpl` | `OH_MY_ZSH_COMMIT`、zsh-completions の更新確認用 `ZSH_COMPLETIONS_TAG` と取得を強制する `ZSH_COMPLETIONS_COMMIT` |
 
 成果物を更新するときは、バージョンに対応する公式 SHA-256 を確認してからスクリプトへ反映する。zsh-completions を更新するときは、タグが指す commit を完全な SHA まで解決して確認し、`ZSH_COMPLETIONS_TAG` と `ZSH_COMPLETIONS_COMMIT` を同時に更新する。取得と取得後の検証には `ZSH_COMPLETIONS_COMMIT` だけを使う。
 
 ダウンロード開始前または通信中の失敗は、警告を表示して対象ツールを省略し、後続の chezmoi スクリプトを継続する。ダウンロードが完了した後の checksum または署名鍵 fingerprint の不一致は、取得物を信頼できないため、そのスクリプトを異常終了させる。リポジトリ鍵や apt metadata の取得失敗も警告を表示して、そのリポジトリに依存するツールだけを省略する。
-
-macOS の GitHub Copilot CLI 移行は例外とする。公式バイナリを配置できない状態で処理を成功させると `run_once` が完了扱いになり、Homebrew formula からの移行を再試行できない。このためダウンロード失敗も異常終了させ、次回の `chezmoi apply` で再実行する。
 
 `run_once` とコマンド存在確認は、pin の変更を導入済み端末へ適用する更新機構ではない。pin の変更は新規環境の導入内容を決める。導入済み端末では、mise は全環境で `mise-self-update` を実行する。GitHub Copilot CLI、Azure Developer CLI、rustup を手動更新する場合は、それぞれ `copilot update`、`azd update`、`rustup self update` を実行する。GitHub Copilot CLI の自動更新は [`copilot.md`](copilot.md#プラグインとスキル) を参照する。Microsoft apt リポジトリの鍵や suite を更新した場合は、後述の手順で `run_once` の状態を消して `chezmoi apply` を実行する。
 
@@ -373,16 +366,14 @@ GitHub Copilot の管理設定は、各対象環境で配置、既存設定の�
 
 ## git pre-commit フック
 
-テンプレートフックと設定ベースフックを更新するときは、対応する二つの起動スクリプトを同じ変更で編集する。配布方式と保証範囲は [ADR-018](adr/018-git-hooks-via-init-templatedir.md) と [ADR-020](adr/020-git-hooks-via-config.md) を参照する。
+gitleaks の pre-commit は設定ベースフックだけで配布する。配布方式と保証範囲は [ADR-020](adr/020-git-hooks-via-config.md) と [ADR-043](adr/043-retire-init-templatedir-git-hook.md) を参照する。
 
 ```bash
-chezmoi edit ~/.config/git/templates/hooks/pre-commit
 chezmoi edit ~/.local/bin/gitleaks-pre-commit && chezmoi apply
-git-hooks-audit
 git hook list --show-scope pre-commit
 ```
 
-PowerShell では `git-hooks-audit` の代わりに `Invoke-GitHooksAudit` を使う。確認結果が想定と異なる場合は、[`troubleshooting.md`](troubleshooting.md#新規リポジトリに-gitleaks-pre-commit-hook-が入らない) と [`troubleshooting.md`](troubleshooting.md#設定ベースフックが全リポジトリで動いていない) を参照する。
+確認結果が想定と異なる場合は、[`troubleshooting.md`](troubleshooting.md#設定ベースフックが全リポジトリで動いていない) を参照する。
 
 設定ベースフックを現在のリポジトリだけで無効化するには、次を実行する。再有効化は `git config --local --unset hook.dotfiles-gitleaks.enabled` で行う。
 

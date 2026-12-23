@@ -1,4 +1,4 @@
-# ADR-043: GitHub Copilot の新規セッションをエンタープライズ管理設定で sandbox 有効にする
+# ADR-044: GitHub Copilot の新規セッションをエンタープライズ管理設定で sandbox 有効にする
 
 ## Status
 

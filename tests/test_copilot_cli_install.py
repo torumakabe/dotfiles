@@ -1,12 +1,9 @@
-"""Guard the GitHub Copilot CLI installation contracts on Unix platforms.
+"""Guard the pinned, checksum-verified installers on Unix platforms.
 
 Codespaces / Dev Container base images ship /usr/local/bin/copilot, which is
 never refreshed by `copilot update`. Gating the official installer on
 `command -v copilot` therefore pins an old CLI, so the gate must test the
 repo-managed binary at ~/.local/bin/copilot instead.
-
-macOS also uses the repo-managed binary because `copilot update` must not
-modify a Homebrew formula while leaving Homebrew's package record stale.
 """
 import pathlib
 import re
@@ -15,17 +12,15 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOOTSTRAP_PATH = REPO_ROOT / "home/run_once_before_10-install-packages.sh.tmpl"
-MACOS_COPILOT_PATH = (
-    REPO_ROOT / "home/run_once_before_15-install-copilot-cli.sh.tmpl"
-)
+COPILOT_PATH = REPO_ROOT / "home/run_once_before_15-install-copilot-cli.sh.tmpl"
 TOOLS_PATH = REPO_ROOT / "home/run_once_after_30-install-tools.sh.tmpl"
 SHELL_SETUP_PATH = REPO_ROOT / "home/run_once_after_10-setup-shell.sh.tmpl"
 
 COPILOT_ASSETS = {
-    "amd64": "copilot-linux-x64.tar.gz",
-    "arm64": "copilot-linux-arm64.tar.gz",
+    "Linux:x86_64": "copilot-linux-x64.tar.gz",
+    "Linux:aarch64|Linux:arm64": "copilot-linux-arm64.tar.gz",
+    "Darwin:arm64": "copilot-darwin-arm64.tar.gz",
 }
-MACOS_COPILOT_ASSETS = {"arm64": "copilot-darwin-arm64.tar.gz"}
 RUSTUP_TARGETS = {
     "Linux-x86_64": "x86_64-unknown-linux-gnu",
     "Linux-aarch64|Linux-arm64": "aarch64-unknown-linux-gnu",
@@ -43,7 +38,7 @@ def _parse_archives(block: str) -> dict[str, str]:
     return {
         arch: asset
         for arch, asset in re.findall(
-            r'^\s*([A-Za-z0-9_|-]+)\)\s*'
+            r'^\s*([A-Za-z0-9_|:-]+)\)\s*'
             r'\n\s*\w+_(?:archive|target)="([^"]+)"'
             r'\n\s*expected_sha256="[0-9a-f]{64}"',
             block,
@@ -64,78 +59,27 @@ class CopilotCliInstallTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.bootstrap = BOOTSTRAP_PATH.read_text(encoding="utf-8")
-        cls.macos_copilot = MACOS_COPILOT_PATH.read_text(encoding="utf-8")
+        cls.copilot = COPILOT_PATH.read_text(encoding="utf-8")
         cls.tools = TOOLS_PATH.read_text(encoding="utf-8")
         cls.shell_setup = SHELL_SETUP_PATH.read_text(encoding="utf-8")
 
-    def test_gate_uses_repo_managed_binary(self) -> None:
-        self.assertIn('if [ ! -x "${HOME}/.local/bin/copilot" ]; then', self.bootstrap)
-
     def test_copilot_uses_pinned_verified_release(self) -> None:
-        block = _case_block(self.bootstrap, "COPILOT_VERSION")
-        self.assertEqual(
-            _parse_archives(block),
-            COPILOT_ASSETS,
-        )
-        self.assertNotIn("gh.io/copilot-install", self.bootstrap)
+        self.assertIn("if is_user_local_copilot; then", self.copilot)
+        self.assertNotRegex(self.copilot, r"(?m)^[^#\n]*command -v copilot")
+        block = _case_block(self.copilot, "COPILOT_VERSION")
+        self.assertEqual(_parse_archives(block), COPILOT_ASSETS)
         self.assertIn(
             '"https://github.com/github/copilot-cli/releases/download/'
             'v${COPILOT_VERSION}/${copilot_archive}"',
-            self.bootstrap,
+            self.copilot,
         )
         self.assertLess(
-            self.bootstrap.index('actual_sha256="$(sha256_file "${archive_path}")"'),
-            self.bootstrap.index('tar -xzf "${archive_path}"'),
-        )
-        install_block = self.bootstrap[
-            self.bootstrap.index("if ! download_file", self.bootstrap.index("COPILOT_VERSION")):
-            self.bootstrap.index("# GitHub CLI")
-        ]
-        self.assertLess(
-            install_block.index("Warning: failed to download GitHub Copilot CLI"),
-            install_block.index("checksum verification failed"),
-        )
-        self.assertIn("exit 0", install_block)
-        self.assertIn("exit 1", install_block)
-
-    def test_macos_copilot_uses_pinned_verified_release(self) -> None:
-        self.assertIn(
-            '[ -f "${COPILOT_BIN}" ]',
-            self.macos_copilot,
-        )
-        self.assertIn(
-            '[ ! -L "${COPILOT_BIN}" ]',
-            self.macos_copilot,
-        )
-        block = _case_block(self.macos_copilot, "COPILOT_VERSION")
-        self.assertEqual(
-            _parse_archives(block),
-            MACOS_COPILOT_ASSETS,
-        )
-        self.assertIn(
-            '"https://github.com/github/copilot-cli/releases/download/'
-            'v${COPILOT_VERSION}/${copilot_archive}"',
-            self.macos_copilot,
+            self.copilot.index('actual_sha256="$(sha256_file "${archive_path}")"'),
+            self.copilot.index('tar -xzf "${archive_path}"'),
         )
         self.assertLess(
-            self.macos_copilot.index(
-                'actual_sha256="$(shasum -a 256 "${archive_path}"'
-            ),
-            self.macos_copilot.index('tar -xzf "${archive_path}"'),
-        )
-        self.assertIn(
-            'mv -f "${staged_path}" "${COPILOT_BIN}"',
-            self.macos_copilot,
-        )
-        self.assertRegex(
-            self.macos_copilot,
-            r"(?s)if ! curl .*?"
-            r"failed to download GitHub Copilot CLI.*?exit 1",
-        )
-        self.assertIn(
-            'echo "error: unsupported architecture for GitHub Copilot CLI: '
-            '$(uname -m)" >&2',
-            self.macos_copilot,
+            self.copilot.index('"${staged_path}" --version'),
+            self.copilot.index('mv -f "${staged_path}" "${COPILOT_BIN}"'),
         )
 
     def test_azure_cli_uses_verified_microsoft_repository(self) -> None:

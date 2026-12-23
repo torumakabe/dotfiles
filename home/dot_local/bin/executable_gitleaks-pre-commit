@@ -9,8 +9,7 @@ set -eu
 # for every repository, additively with any hook in $GIT_DIR/hooks, so a
 # repo-local hook manager (lefthook, husky, ...) that owns
 # <repo>/.git/hooks/pre-commit cannot displace this one. Git < 2.54 ignores
-# the [hook] section entirely, so this file is simply never invoked there and
-# ~/.config/git/templates/hooks/pre-commit (ADR-018) remains the only path.
+# the [hook] section entirely, so no repository is scanned there (ADR-043).
 #
 # Opt out for a single repository with:
 #   git config --local hook.dotfiles-gitleaks.enabled false

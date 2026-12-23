@@ -12,12 +12,12 @@ home/                           ← chezmoi source
 ├── dot_zshrc.tmpl              ← 対話 zsh
 ├── dot_profile.tmpl            ← POSIX 互換の共通 env（PATH, brew shellenv, mise shims）
 ├── dot_{zprofile,zshenv,bash_profile,bashrc}.tmpl ← 全て ~/.profile を source
-├── dot_config/git/templates/hooks/executable_pre-commit  ← gitleaks (init.templateDir 経由)
 ├── dot_local/bin/executable_gitleaks-pre-commit          ← gitleaks (設定ベースフック経由)
 ├── dot_config/mise/{config.toml.tmpl,private_mise.lock,exact_locks/}
 ├── PowerShell_profile.ps1.tmpl
-├── private_dot_copilot/        ← ~/.copilot/ 配下（instructions, lsp, mcp）
+├── private_dot_copilot/        ← ~/.copilot/ 配下（instructions は ../.copilot/ を include、lsp, mcp）
 └── run_once_{before,after}_*   ← bootstrap スクリプト
+.copilot/copilot-instructions.md ← ユーザーレベル指示の本体（クラウドの dotfiles 同期でも読み込む）
 .devcontainer/devcontainer.json  ← このリポジトリを開発する Dev Container の構成
 reference/windows/configuration.dsc.yaml  ← WinGet DSC（参照専用）
 ```
@@ -27,7 +27,7 @@ reference/windows/configuration.dsc.yaml  ← WinGet DSC（参照専用）
 - 設定配布 `chezmoi` / ツール版管理 `mise` / Python 実行 `uv`
 - Git の環境差分は `includeIf`、コミット署名は 1Password SSH エージェント（コンテナ系は自動無効化）
 - GitHub Copilot CLI local sandbox は環境別の初期値を user-level settings へ設定し、OS 別 backend で shell と filesystem policy を適用
-- `gitleaks` 付き pre-commit を `init.templateDir`（ADR-018）と設定ベースフック（ADR-020）の 2 レイヤで配布
+- `gitleaks` 付き pre-commit を設定ベースフック（ADR-020、ADR-043）で配布
 
 ## GitHub Copilot CLI local sandbox
 
@@ -37,9 +37,9 @@ backend は macOS の Seatbelt、Linux、WSL、Codespaces、Dev Container の bu
 
 ## git pre-commit フック
 
-gitleaks の pre-commit は、リポジトリ作成時に既定値を配るテンプレートフックと、リポジトリ内のフックとは別に動く設定ベースフックの二層で構成する。テンプレートフックは他のフック管理ツールへの影響をリポジトリ内へ限定し、設定ベースフックはリポジトリの作成時期やローカルフックの置換に依存しない走査を担う。両者の判断と保証範囲は [ADR-018](adr/018-git-hooks-via-init-templatedir.md) と [ADR-020](adr/020-git-hooks-via-config.md) を参照する。
+gitleaks の pre-commit は、global gitconfig の設定ベースフック `dotfiles-gitleaks` が `~/.local/bin/gitleaks-pre-commit` を起動する。Git 2.54 以降は、リポジトリの作成時期や `$GIT_DIR/hooks` の内容にかかわらず、すべてのリポジトリでこのフックを実行する。判断と保証範囲は [ADR-020](adr/020-git-hooks-via-config.md) と [ADR-043](adr/043-retire-init-templatedir-git-hook.md) を参照する。
 
-二つの起動スクリプトは別ファイルとして管理し、走査ロジックの一致をテストで検査する。更新と確認は [`operations.md`](operations.md#git-pre-commit-フック)、症状別の復旧は [`troubleshooting.md`](troubleshooting.md#新規リポジトリに-gitleaks-pre-commit-hook-が入らない) を参照する。
+更新と確認は [`operations.md`](operations.md#git-pre-commit-フック)、症状別の復旧は [`troubleshooting.md`](troubleshooting.md#設定ベースフックが全リポジトリで動いていない) を参照する。
 
 ## プラットフォーム検出
 

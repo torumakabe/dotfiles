@@ -12,7 +12,7 @@
 
 ## 記述の置き場所
 
-指示や文書の変更時は、配布用指示のソースにある[記述の置き場所](../home/private_dot_copilot/copilot-instructions.md#記述の置き場所)を参照する。このリポジトリでの割り当ては次のとおり。
+指示や文書の変更時は、配布用指示のソースにある[記述の置き場所](../.copilot/copilot-instructions.md#記述の置き場所)を参照する。このリポジトリでの割り当ては次のとおり。
 
 - 判断の記録は `docs/adr/`
 - 手順と構造の文書は `docs/`
@@ -49,7 +49,9 @@ mise 設定を変更する際は、以下のツールの対応状況を確認し
 ## ワークアラウンド（定期チェック対象）
 
 - **GitHub Copilot sandbox の Windows mise shim 回避**: Windows ProcessContainer 内では mise shim が config、lockfile、state を読めず `uv is not a valid shim` になるため、`mise bin-paths` が返す実体ディレクトリを User PATH の先頭へ同期し、state file `~\.local\state\chezmoi-dotfiles\mise-windows-user-paths.txt` で前回分を管理する（ADR-013）。ProcessContainer 内で shim が config、lockfile、state を解決し、非対話 PowerShell tool から `jq`、`rg`、`uv` を起動できるようになったら、PATH 同期、state file、関連テストを撤去し、PATH から同期済みエントリを削除する
+- **GitHub CLI の `symlink_bins` 上書き（Windows）**: mise 2026.12.13 の [jdx/mise#17156](https://github.com/jdx/mise/pull/17156) で `github-cli` の既定が `symlink_bins = true` になった。Windows の mise は導入オプションを導入先の識別に含めるため、更新前に導入した同じ版の gh を未導入と判定し、`mise WARN missing: github-cli@<version>` を出す。`home/dot_config/mise/config.toml.tmpl` で Windows に限り `symlink_bins = false` を指定し、既存の導入を使う。lockfile の gh の版が上がると再導入が必要になるため、その更新と同じ変更で上書きを外し、Windows の通常の PowerShell と GitHub Copilot CLI の非対話 PowerShell tool から `gh --version` を実行できることを確認する
 - **Visual Studio Build Tools の WinGet Configuration v2 昇格**: Build Tools 本体は通常権限の `WinGetPackage`、C++ ワークロードは `vswhere.exe` で MSVC の `link.exe` を検査して必要時だけ対話型セッションから Visual Studio Installer を UAC 昇格する `PSDscResources/Script` で管理する。通常権限から `securityContext: elevated` のユニットを実行しても `0x800706BA` が発生せず、管理者 PowerShellでも `WinGetPackage` のカタログ接続が成功するようになったら、公式の `Microsoft.VisualStudio.DSC/VSComponents` 構成へ戻す
+- **Vally CLI の qs 信頼検査除外**: 利用中の npm レジストリで `qs` の公開証跡が版によって後退しており、aube の `trustPolicy=no-downgrade` が `npm:@microsoft/vally-cli` の導入を止めるため、`home/dot_config/mise/config.toml.tmpl` でこのツールに限り `trust_policy_excludes = ["qs"]` を指定する。Vally CLI の更新時に `qs` の公開者情報と証跡を確認し（[`troubleshooting.md`](../docs/troubleshooting.md#mise-install-が-aube-install-failed-failed-to-resolve-dependencies-で止まる)）、依存する版の証跡がそろったら除外を外す
 - **op-ssh-sign-wsl.exe の CRLF（ADR-012）**: WSL 用 wrapper が stdout と stderr の CR を除去する。1Password が LF を出力するか、全対応 WSL で Git 2.36 以上を保証できたら wrapper と Git 設定の切替を撤去する
 - **WinGet ポータブルパッケージのリンクと RedirectionGuard**: 通常権限の WinGet が `%LOCALAPPDATA%\Microsoft\WinGet\Links` に作るシンボリックリンクは、RedirectionGuard が有効なプロセス（Command Palette など一部のパッケージアプリと、そこから起動した Windows Terminal や PowerShell）から辿れず、error 448 で起動に失敗する（[microsoft/winget-cli#6454](https://github.com/microsoft/winget-cli/issues/6454)）。chezmoi など `Links` にリンクを作るパッケージを通常権限で導入・更新した後は、管理者 PowerShell で該当リンクを削除し、同じターゲットへ作り直す。mise で管理できるツールは WinGet で重複導入しない。上流で修正され、通常権限の WinGet が作ったリンクを Command Palette から起動した Windows Terminal で実行できるようになったら、この手順を撤去する
 - **Command Palette から起動した Terminal への RedirectionGuard 継承**: PowerToys Command Palette は RedirectionGuard が有効な状態で起動し、そこから起動した Windows Terminal と子プロセスへ保護が継承される。保護下では通常権限で作られたジャンクションを辿れず、mise の dotnet（shared モード）、rustup、uv などが error 448 で失敗する（[microsoft/PowerToys#52355](https://github.com/microsoft/PowerToys/issues/52355)）。Command Palette のブックマークに `explorer.exe shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App` を登録し、Terminal はこのブックマークから起動する。既存の Explorer が起動を引き継ぐため、保護が継承されない。ブックマークは手動設定であり、chezmoi では管理しない。Command Palette から直接起動した Terminal の子プロセスで RedirectionGuard が無効になったら、ブックマークを削除する
