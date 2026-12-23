@@ -14,7 +14,7 @@ runtime は managed の `allowBypass` を false のときだけ上書きに使�
 
 ファイル配置方式の `enabled: true` は、sandbox を利用できないホストでも有効のまま維持される。`failIfUnavailable` が未指定ならセッションは開始するが、sandbox 下の shell command はすべて失敗する。
 
-以上は 2026-12-23 時点の app と runtime のソース読解、および macOS 実機での確認に基づく。
+以上は 2026-12-23 時点の app と runtime のソース読解、および macOS、Windows、WSL、Codespaces の実機での確認に基づく。
 
 ## Decision
 
@@ -28,4 +28,4 @@ Codespaces と Dev Container では `sandbox` キーを配置せず、ADR-026 �
 - 端末の managed-settings.json にこのリポジトリ以外が書いた値は、次回の `chezmoi apply` で失われる。
 - 管理設定は端末全体に適用され、このリポジトリ以外の作業のセッションにも及ぶ。
 - 管理設定がある端末では VS Code の Claude と Codex harness が無効になる。この制約は既存の `model` と `fusionTier` の配布で既に生じている。
-- VS Code での managed sandbox の強制は Preview 扱いの可能性がある。Windows では実機で確認していない。
+- VS Code での managed sandbox の強制は Preview 扱いの可能性がある。
