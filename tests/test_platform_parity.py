@@ -1,6 +1,7 @@
 """Verify user-facing shell features remain classified across platforms."""
 
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -414,7 +415,7 @@ class PlatformParityTests(unittest.TestCase):
             ("linux", True, False, True),
             ("linux", False, True, True),
         )
-        bash = shutil.which("bash")
+        bash = shutil.which("bash") if os.name != "nt" else None
         for os_name, codespaces, devcontainer, strips_sandbox in cases:
             with self.subTest(
                 os=os_name, codespaces=codespaces, devcontainer=devcontainer
