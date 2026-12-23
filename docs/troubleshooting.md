@@ -120,9 +120,25 @@ jq .sandbox.enabled ~/.copilot/settings.json
 
 - `true` または `false`: 利用者設定の明示値として次回の `chezmoi apply` でも維持される
 - `chezmoi apply` が `sandbox.enabled` の型に関するエラーで失敗する場合、既存の値が null や文字列など真偽値以外になっている。値を `true`/`false` に修正するか、キー自体を削除してから再実行する
-- `/sandbox` の UI が managed もしくは locked と表示される場合、組織の managed settings が sandbox を強制している可能性がある。本リポジトリは sandbox の managed 値を設定しないため、組織の IT 部門に確認する
+- `/sandbox` の UI が managed もしくは locked と表示される場合、managed settings が sandbox を強制している。Codespaces と Dev Container 以外では、このリポジトリが `sandbox.enabled: true` を配置する（[管理設定の sandbox](operations.md#エンタープライズ管理設定の-sandbox)）。セッション内の無効化もできない場合は、`allowBypass: false` を指定する別の管理設定がないか組織の IT 部門に確認する
 
-端末の managed-settings.json の配置先は [GitHub の文書](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/deploy-managed-settings#deploying-file-based-settings)を参照する。組織の設定か不明なファイルは削除せず、管理者へ確認する。
+端末の managed-settings.json の配置先は [GitHub の文書](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/deploy-managed-settings#deploying-file-based-settings)を参照する。このファイルはこのリポジトリが専有し、`chezmoi apply` が内容全体を置き換える（[管理設定の sandbox](operations.md#エンタープライズ管理設定の-sandbox)）。
+
+## macOS の GitHub Copilot sandbox 内で `git` や `curl` が `cert already in hash table` で失敗する
+
+macOS の login Keychain に `GitHub Copilot credential proxy` の CA 証明書が登録されていると、sandbox が生成する `copilot-credential-ca-*.pem` に同じ証明書が重複して入り、LibreSSL を使う `git` と `curl` が次のエラーで失敗する（[github/copilot-cli#5794](https://github.com/github/copilot-cli/issues/5794)）。
+
+```text
+TLS connect error: error:0BFFF065:x509 certificate routines:CRYPTO_internal:cert already in hash table
+```
+
+次の手順で login Keychain の登録を解除する。
+
+1. 通常シェルで `copilot sandbox ca remove` を実行し、login Keychain から該当 CA 証明書と信頼設定を削除する。
+2. 起動中の GitHub Copilot app セッションでは `/restart-session` を実行し、sandbox の CA バンドルを再生成する。
+3. Copilot CLI の起動時や設定変更後に CA trust の案内が表示された場合は、承認せず拒否する。`copilot sandbox ca remove` はディスク上の永続 CA を残すため、案内を承認すると同じ証明書が再び login Keychain へ登録される。
+
+環境変数の CA バンドル（`GIT_SSL_CAINFO`、`CURL_CA_BUNDLE`、`SSL_CERT_FILE` など）を参照する `git`、`curl`、Python、Node.js、Go ツールは、login Keychain への登録がなくても sandbox 内の HTTPS 通信を継続できる。
 
 ## `mise.lock has changed since chezmoi last wrote it?` と聞かれる
 

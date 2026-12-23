@@ -56,6 +56,7 @@
 | [041](041-copilot-hooks-retirement.md) | GitHub Copilot フックを廃止する | Accepted |
 | [042](042-uv-managed-python-readonly-grant.md) | GitHub Copilot CLI の sandbox で uv 管理 Python root を読み取り専用にする | Accepted |
 | [043](043-retire-init-templatedir-git-hook.md) | gitleaks pre-commit の init.templateDir 配布を廃止する | Accepted |
+| [044](044-copilot-sandbox-enabled-via-managed-settings.md) | GitHub Copilot の新規セッションをエンタープライズ管理設定で sandbox 有効にする | Accepted |
 
 ## テンプレート
 
