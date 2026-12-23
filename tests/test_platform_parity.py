@@ -383,7 +383,13 @@ class PlatformParityTests(unittest.TestCase):
                             str(REPO_ROOT / "home"),
                             "execute-template",
                             "--override-data",
-                            json.dumps({"chezmoi": {"os": os_name}}),
+                            json.dumps(
+                                {
+                                    "chezmoi": {"os": os_name},
+                                    "codespaces": False,
+                                    "devcontainer": False,
+                                }
+                            ),
                             "--file",
                             str(path),
                         ],
