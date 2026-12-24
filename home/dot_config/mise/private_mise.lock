@@ -610,7 +610,7 @@ url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 
 [[tools."npm:@microsoft/vally-cli"]]
 version = "0.23.0"
-aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:575e202312ed9889e1b15b80e0d27bda6158df5ac9b4aca8623f39ee72d7f985" }
+aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:1ee98fc8ff62a1728fc435329b13c058b401743e6d2f18b7bbc825c1dfb0a764" }
 backend = "npm:@microsoft/vally-cli"
 specifiers = ["latest"]
 
@@ -735,29 +735,29 @@ url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellche
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569174"
 
 [[tools.sqlc]]
-version = "1.31.1"
+version = "1.32.0"
 backend = "aqua:sqlc-dev/sqlc"
 specifiers = ["latest"]
 
 [tools.sqlc."platforms.linux-arm64"]
-checksum = "sha256:b7cae247740d0c51a1e657479e5b2d21e6fef428f596682a01bc55bf4ab8a23d"
-url = "https://downloads.sqlc.dev/sqlc_1.31.1_linux_arm64.tar.gz"
+checksum = "sha256:ee7d51e5c61fe5dc8a55d86b783c5bc4a9a9f6537c0222380221fb9c51825c5b"
+url = "https://downloads.sqlc.dev/sqlc_1.32.0_linux_arm64.tar.gz"
 
 [tools.sqlc."platforms.linux-x64"]
-checksum = "sha256:497ae4fcdfa64c5b0c311ffe4c2bd991e43991e82e5367792ed78bc2dca27354"
-url = "https://downloads.sqlc.dev/sqlc_1.31.1_linux_amd64.tar.gz"
+checksum = "sha256:5e7d5d0b13627b92b57f742a7ffeec3bcbf55ffbd99d7df3b70db4a38546fd91"
+url = "https://downloads.sqlc.dev/sqlc_1.32.0_linux_amd64.tar.gz"
 
 [tools.sqlc."platforms.macos-arm64"]
-checksum = "sha256:21602158c99eb1f2bae197a66abfb1941d1e9e50b23125bb193349c6b1acc71e"
-url = "https://downloads.sqlc.dev/sqlc_1.31.1_darwin_arm64.tar.gz"
+checksum = "sha256:24aaddc2fc89f51d041d124b2a11941b88b66ddec31360d616b2b8112c1f2f88"
+url = "https://downloads.sqlc.dev/sqlc_1.32.0_darwin_arm64.tar.gz"
 
 [tools.sqlc."platforms.windows-arm64"]
-checksum = "sha256:40d138ec18b1cc80d2be7305917fd4deceda4e0c32d78ba5d8faa4bfa3bc0fc0"
-url = "https://downloads.sqlc.dev/sqlc_1.31.1_windows_amd64.tar.gz"
+checksum = "sha256:a40783859c4841481b200640a29694da1d3dba5d98f4026e16674f50f6cf9b14"
+url = "https://downloads.sqlc.dev/sqlc_1.32.0_windows_amd64.tar.gz"
 
 [tools.sqlc."platforms.windows-x64"]
-checksum = "sha256:40d138ec18b1cc80d2be7305917fd4deceda4e0c32d78ba5d8faa4bfa3bc0fc0"
-url = "https://downloads.sqlc.dev/sqlc_1.31.1_windows_amd64.tar.gz"
+checksum = "sha256:a40783859c4841481b200640a29694da1d3dba5d98f4026e16674f50f6cf9b14"
+url = "https://downloads.sqlc.dev/sqlc_1.32.0_windows_amd64.tar.gz"
 
 [[tools.terraform]]
 version = "1.17.3"
