@@ -3,6 +3,7 @@
 import importlib.util
 import io
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -22,6 +23,7 @@ MISE_UPGRADE_SCRIPT_PATH = (
     REPO_ROOT / "home/dot_local/share/chezmoi-dotfiles/mise_upgrade.py"
 )
 SYNC_PS1_PATH = REPO_ROOT / "home/run_onchange_after_15-mise-sync-tools.ps1.tmpl"
+SYNC_SH_PATH = REPO_ROOT / "home/run_onchange_after_15-mise-sync-tools.sh.tmpl"
 SYNC_WINDOWS_PATH_TEMPLATE = (
     REPO_ROOT / "home/.chezmoitemplates/mise-sync-windows-user-path.ps1"
 )
@@ -116,6 +118,33 @@ def _lockfile_platforms(config: str) -> list[str]:
     return settings["lockfile_platforms"]
 
 
+def _run_chezmoi(
+    args: list[str],
+    *,
+    chezmoi: str = "chezmoi",
+    check: bool = False,
+) -> subprocess.CompletedProcess[str]:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        root = pathlib.Path(temp_dir)
+        return subprocess.run(
+            [
+                chezmoi,
+                "--source",
+                str(REPO_ROOT),
+                "--config",
+                str(root / "chezmoi.toml"),
+                "--cache",
+                str(root / "cache"),
+                "--persistent-state",
+                str(root / "chezmoistate.boltdb"),
+                *args,
+            ],
+            check=check,
+            capture_output=True,
+            encoding="utf-8",
+        )
+
+
 def _load_mise_upgrade_module():
     spec = importlib.util.spec_from_file_location(
         "mise_upgrade", MISE_UPGRADE_SCRIPT_PATH
@@ -148,18 +177,15 @@ class MiseConfigTests(unittest.TestCase):
 
         for os_name, arch in (("darwin", "arm64"), ("linux", "amd64")):
             with self.subTest(os=os_name, arch=arch):
-                rendered = subprocess.run(
+                rendered = _run_chezmoi(
                     [
-                        chezmoi,
                         "execute-template",
                         "--override-data",
                         json.dumps({"chezmoi": {"os": os_name, "arch": arch}}),
                         "--file",
                         str(BOOTSTRAP_SH_PATH),
                     ],
-                    check=False,
-                    capture_output=True,
-                    encoding="utf-8",
+                    chezmoi=chezmoi,
                 )
                 self.assertEqual(rendered.returncode, 0, rendered.stderr)
                 rendered_script = (
@@ -243,14 +269,23 @@ class MiseConfigTests(unittest.TestCase):
         ]
         self.assertEqual(len(package_files), len(aube_files))
 
-        with tempfile.TemporaryDirectory() as destination_dir:
-            target_root = pathlib.Path(destination_dir) / ".config/mise/locks"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_root = pathlib.Path(temp_dir)
+            destination_dir = temp_root / "dest"
+            destination_dir.mkdir()
+            target_root = destination_dir / ".config/mise/locks"
             chezmoi_args = [
                 chezmoi,
+                "--config",
+                str(temp_root / "chezmoi.toml"),
+                "--cache",
+                str(temp_root / "cache"),
+                "--persistent-state",
+                str(temp_root / "chezmoistate.boltdb"),
                 "--source",
                 str(REPO_ROOT),
                 "--destination",
-                destination_dir,
+                str(destination_dir),
             ]
             managed_sidecars: set[pathlib.PurePosixPath] = set()
             for source_file in package_files:
@@ -499,9 +534,8 @@ class MiseConfigTests(unittest.TestCase):
         rendered_settings: dict[str, dict] = {}
         for os_name in ("windows", "darwin"):
             with self.subTest(os=os_name):
-                rendered = subprocess.run(
+                rendered = _run_chezmoi(
                     [
-                        chezmoi,
                         "execute-template",
                         "--override-data",
                         json.dumps(
@@ -510,9 +544,7 @@ class MiseConfigTests(unittest.TestCase):
                         "--file",
                         str(CONFIG_PATH),
                     ],
-                    check=False,
-                    capture_output=True,
-                    encoding="utf-8",
+                    chezmoi=chezmoi,
                 )
                 self.assertEqual(rendered.returncode, 0, rendered.stderr)
                 rendered_settings[os_name] = tomllib.loads(rendered.stdout).get(
@@ -588,6 +620,121 @@ class MiseConfigTests(unittest.TestCase):
                     )
                     self.assertTrue((locks_dir / "package.json").is_file())
                     self.assertIn("復元しました", stderr.getvalue())
+
+    def test_mise_sync_sh_uses_mise_managed_uv_without_breaking_gh(self) -> None:
+        if os.name == "nt":
+            self.skipTest("POSIX shell execution test")
+        chezmoi = shutil.which("chezmoi")
+        bash = shutil.which("bash")
+        if chezmoi is None or bash is None:
+            self.skipTest("chezmoi and bash are required")
+
+        rendered = _run_chezmoi(
+            [
+                "execute-template",
+                "--override-data",
+                json.dumps(
+                    {
+                        "chezmoi": {"os": "linux", "arch": "amd64"},
+                        "devcontainer": False,
+                        "codespaces": False,
+                    }
+                ),
+                "--file",
+                str(SYNC_SH_PATH),
+            ],
+            chezmoi=chezmoi,
+        )
+        self.assertEqual(rendered.returncode, 0, rendered.stderr)
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            fake_home = root / "home"
+            local_bin = fake_home / ".local" / "bin"
+            shims_dir = fake_home / ".local" / "share" / "mise" / "shims"
+            mise_uv_dir = fake_home / ".local" / "share" / "mise" / "installs" / "uv" / "0.14.0"
+            sys_bin = root / "sysbin"
+            legacy_ty_dir = fake_home / ".local" / "share" / "uv" / "tools" / "ty"
+            for directory in (local_bin, shims_dir, mise_uv_dir, sys_bin, legacy_ty_dir):
+                directory.mkdir(parents=True)
+
+            log_file = root / "calls.log"
+            mise_uv = mise_uv_dir / "uv"
+
+            def write_executable(path: pathlib.Path, content: str) -> None:
+                path.write_text(content, encoding="utf-8")
+                path.chmod(0o755)
+
+            write_executable(
+                local_bin / "mise",
+                "#!/bin/sh\n"
+                f'printf "mise:%s:token=%s\\n" "$*" "${{MISE_GITHUB_TOKEN:-}}" >> "{log_file}"\n'
+                'if [ "$1" = "which" ] && [ "$2" = "uv" ]; then\n'
+                f'  printf "%s\\n" "{mise_uv}"\n'
+                "  exit 0\n"
+                "fi\n"
+                "exit 0\n",
+            )
+            write_executable(
+                local_bin / "uv",
+                "#!/bin/sh\n"
+                f'printf "legacy-uv:%s\\n" "$*" >> "{log_file}"\n'
+                'echo "unknown field system-certs" >&2\n'
+                "exit 1\n",
+            )
+            write_executable(
+                mise_uv,
+                "#!/bin/sh\n"
+                f'printf "mise-uv:%s\\n" "$*" >> "{log_file}"\n'
+                "exit 0\n",
+            )
+            write_executable(
+                shims_dir / "gh",
+                "#!/bin/sh\n"
+                f'printf "shim-gh:%s\\n" "$*" >> "{log_file}"\n'
+                "exit 1\n",
+            )
+            write_executable(
+                sys_bin / "gh",
+                "#!/bin/sh\n"
+                f'printf "sys-gh:%s\\n" "$*" >> "{log_file}"\n'
+                'if [ "$1" = "auth" ] && [ "$2" = "token" ]; then\n'
+                '  printf "dummy-gh-token\\n"\n'
+                "  exit 0\n"
+                "fi\n"
+                "exit 1\n",
+            )
+
+            script_path = root / "15-mise-sync-tools.sh"
+            script_path.write_text(rendered.stdout, encoding="utf-8")
+
+            env = {
+                "HOME": str(fake_home),
+                "XDG_DATA_HOME": str(fake_home / ".local" / "share"),
+                "PATH": f"{sys_bin}:/usr/bin:/bin",
+            }
+            result = subprocess.run(
+                [bash, str(script_path)],
+                check=False,
+                capture_output=True,
+                encoding="utf-8",
+                env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+            calls = log_file.read_text(encoding="utf-8").splitlines()
+            self.assertIn("sys-gh:auth token", calls)
+            self.assertIn("mise:install --yes:token=dummy-gh-token", calls)
+            self.assertIn("mise-uv:tool uninstall ty", calls)
+            self.assertFalse(any(line.startswith("legacy-uv:") for line in calls), calls)
+            self.assertFalse(any(line.startswith("shim-gh:") for line in calls), calls)
+
+    def test_mise_sync_ps1_resolves_mise_managed_uv(self) -> None:
+        sync_ps1 = SYNC_PS1_PATH.read_text(encoding="utf-8")
+
+        self.assertIn("& $miseExe which uv", sync_ps1)
+        self.assertIn("& $uvExe tool uninstall ty", sync_ps1)
+        self.assertNotIn("& uv tool uninstall ty", sync_ps1)
 
     def test_cargo_make_linux_arm64_constraint_stays_aligned(self) -> None:
         config = CONFIG_PATH.read_text(encoding="utf-8")
