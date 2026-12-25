@@ -72,8 +72,14 @@ class ConfigTemplateBehaviourTests(unittest.TestCase):
         return subprocess.run(
             [
                 "chezmoi",
+                "--source",
+                str(REPO_ROOT),
                 "--config",
                 str(config),
+                "--cache",
+                str(self.root / "cache"),
+                "--persistent-state",
+                str(self.root / "chezmoistate.boltdb"),
                 "execute-template",
                 "--init",
                 f"--stdinisatty={str(stdin_is_atty).lower()}",

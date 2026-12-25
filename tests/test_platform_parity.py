@@ -6,7 +6,30 @@ import pathlib
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
+
+
+def _run_chezmoi(args: list[str]) -> subprocess.CompletedProcess[str]:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        root = pathlib.Path(temp_dir)
+        return subprocess.run(
+            [
+                "chezmoi",
+                "--source",
+                str(REPO_ROOT),
+                "--config",
+                str(root / "chezmoi.toml"),
+                "--cache",
+                str(root / "cache"),
+                "--persistent-state",
+                str(root / "chezmoistate.boltdb"),
+                *args,
+            ],
+            check=False,
+            capture_output=True,
+            encoding="utf-8",
+        )
 
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -322,11 +345,8 @@ class PlatformParityTests(unittest.TestCase):
         for os_name, (active, location) in cases.items():
             for kind, path in templates.items():
                 with self.subTest(os=os_name, template=kind):
-                    result = subprocess.run(
+                    result = _run_chezmoi(
                         [
-                            "chezmoi",
-                            "--source",
-                            str(REPO_ROOT / "home"),
                             "execute-template",
                             "--override-data",
                             json.dumps(
@@ -338,10 +358,7 @@ class PlatformParityTests(unittest.TestCase):
                             ),
                             "--file",
                             str(path),
-                        ],
-                        check=False,
-                        capture_output=True,
-                        encoding="utf-8",
+                        ]
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     if kind == active:
@@ -370,11 +387,8 @@ class PlatformParityTests(unittest.TestCase):
             with self.subTest(
                 os=os_name, codespaces=codespaces, devcontainer=devcontainer
             ):
-                result = subprocess.run(
+                result = _run_chezmoi(
                     [
-                        "chezmoi",
-                        "--source",
-                        str(REPO_ROOT / "home"),
                         "execute-template",
                         "--override-data",
                         json.dumps(
@@ -386,10 +400,7 @@ class PlatformParityTests(unittest.TestCase):
                         ),
                         "--file",
                         str(template),
-                    ],
-                    check=False,
-                    capture_output=True,
-                    encoding="utf-8",
+                    ]
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 if strips_sandbox:
@@ -415,20 +426,14 @@ class PlatformParityTests(unittest.TestCase):
             REPO_ROOT
             / "home/run_after_36-configure-copilot-managed-settings.ps1.tmpl"
         )
-        rendered = subprocess.run(
+        rendered = _run_chezmoi(
             [
-                "chezmoi",
-                "--source",
-                str(REPO_ROOT / "home"),
                 "execute-template",
                 "--override-data",
                 json.dumps({"chezmoi": {"os": "windows"}}),
                 "--file",
                 str(template),
-            ],
-            check=False,
-            capture_output=True,
-            encoding="utf-8",
+            ]
         )
         self.assertEqual(rendered.returncode, 0, rendered.stderr)
 
@@ -545,11 +550,8 @@ class WrapperGateParityTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("chezmoi"), "chezmoi is required")
     def test_wrapper_renders_the_windows_user_path(self) -> None:
-        result = subprocess.run(
+        result = _run_chezmoi(
             [
-                "chezmoi",
-                "--source",
-                str(REPO_ROOT / "home"),
                 "execute-template",
                 "--override-data",
                 json.dumps({"windowsUser": "example-user"}),
@@ -558,10 +560,7 @@ class WrapperGateParityTests(unittest.TestCase):
                     REPO_ROOT
                     / "home/dot_local/bin/executable_op-ssh-sign-wrapper.sh.tmpl"
                 ),
-            ],
-            check=False,
-            capture_output=True,
-            encoding="utf-8",
+            ]
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(
@@ -598,18 +597,14 @@ class WindowsPosixRcManagementTests(unittest.TestCase):
         override = json.dumps({"chezmoi": {"os": "windows"}})
         for path in POSIX_RC_TEMPLATE_PATHS:
             with self.subTest(path=path.name):
-                result = subprocess.run(
+                result = _run_chezmoi(
                     [
-                        "chezmoi",
                         "execute-template",
                         "--override-data",
                         override,
                         "--file",
                         str(path),
-                    ],
-                    check=False,
-                    capture_output=True,
-                    text=True,
+                    ]
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout, "")

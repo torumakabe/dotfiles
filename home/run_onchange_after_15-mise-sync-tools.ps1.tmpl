@@ -55,11 +55,25 @@ if ($installExit -ne 0 -or $reshimExit -ne 0) {
 else {
   try {
     $uvToolDir = if ($env:UV_TOOL_DIR) { $env:UV_TOOL_DIR } else { Join-Path $env:APPDATA 'uv\tools' }
-    if ((Test-Path -LiteralPath (Join-Path $uvToolDir 'ty')) -and (Get-Command uv -ErrorAction SilentlyContinue)) {
-      Write-Host 'Removing legacy uv-managed ty (migrated to mise)...'
-      & uv tool uninstall ty
-      if ($LASTEXITCODE -ne 0) {
-        Write-Warning 'failed to uninstall legacy uv-managed ty; run `uv tool uninstall ty` manually.'
+    if (Test-Path -LiteralPath (Join-Path $uvToolDir 'ty')) {
+      $uvExe = $null
+      $miseUv = (& $miseExe which uv 2>$null | Select-Object -First 1)
+      if ($LASTEXITCODE -eq 0 -and $miseUv -and (Test-Path -LiteralPath $miseUv.Trim())) {
+        $uvExe = $miseUv.Trim()
+      }
+      else {
+        $uvCommand = Get-Command -CommandType Application -Name 'uv' -ErrorAction SilentlyContinue |
+          Select-Object -First 1
+        if ($uvCommand) {
+          $uvExe = $uvCommand.Source
+        }
+      }
+      if ($uvExe) {
+        Write-Host 'Removing legacy uv-managed ty (migrated to mise)...'
+        & $uvExe tool uninstall ty
+        if ($LASTEXITCODE -ne 0) {
+          Write-Warning 'failed to uninstall legacy uv-managed ty; run `uv tool uninstall ty` manually.'
+        }
       }
     }
     Sync-MiseWindowsUserPath -MiseExecutable $miseExe

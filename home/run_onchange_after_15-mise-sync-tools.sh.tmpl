@@ -76,10 +76,19 @@ if [ "${install_exit}" -ne 0 ] || [ "${reshim_exit}" -ne 0 ]; then
 else
   # ty は uv tool 管理から mise 管理へ移行した。旧 uv 管理版が残っていると
   # ~/.local/bin/ty が優先されて mise shim へ切り替わらないため除去する。
+  # ~/.local/bin に古い uv が残っている環境でも誤用しないよう mise 管理の実体を優先する。
   uv_tool_dir="${UV_TOOL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/uv/tools}"
-  if [ -d "${uv_tool_dir}/ty" ] && command -v uv >/dev/null 2>&1; then
-    echo 'Removing legacy uv-managed ty (migrated to mise)...'
-    uv tool uninstall ty || echo 'WARN: failed to uninstall legacy uv-managed ty; run "uv tool uninstall ty" manually.' >&2
+  if [ -d "${uv_tool_dir}/ty" ]; then
+    uv_bin=""
+    if uv_candidate="$(mise which uv 2>/dev/null)" && [ -x "${uv_candidate}" ]; then
+      uv_bin="${uv_candidate}"
+    elif uv_candidate="$(command -v uv 2>/dev/null)"; then
+      uv_bin="${uv_candidate}"
+    fi
+    if [ -n "${uv_bin}" ]; then
+      echo 'Removing legacy uv-managed ty (migrated to mise)...'
+      "${uv_bin}" tool uninstall ty || echo 'WARN: failed to uninstall legacy uv-managed ty; run "uv tool uninstall ty" manually.' >&2
+    fi
   fi
   sync_exit=0
 fi
