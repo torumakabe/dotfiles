@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted
+Superseded by ADR-046
+
+`init.templateDir` との併用は [ADR-043](043-retire-init-templatedir-git-hook.md) が廃止した。
 
 ## Context
 
@@ -25,11 +27,11 @@ ADR-018 の `init.templateDir` は、Git 2.54 より前の配布経路として�
 
 `dotfiles` は macOS と Linux で Git 2.54 以降を導入し、macOS では login shell の解決順も管理する。Windows では Git for Windows 2.54 以降を前提とする。
 
-Codespaces の既定の `universal` イメージは、[公開構成表](https://github.com/devcontainers/images/blob/ee2bb7abb3ec6772d0289eca8dcaaa6762a23f8c/src/universal/history/6.1.11.md)で Git 2.56.0 を提供している。Dev Container の Git は利用するイメージによって異なるため、PATH で選ばれる Git 2.54 以降を利用条件とし、イメージ内の Git は自動で張り替えない。独自のイメージを使う Codespaces にも同じ条件を適用する。前提条件は [`README.md`](../../README.md#dev-container-ローカル) を参照する。
+Codespaces の既定の `universal` イメージは、[公開構成表](https://github.com/devcontainers/images/blob/ee2bb7abb3ec6772d0289eca8dcaaa6762a23f8c/src/universal/history/6.1.11.md)によると Git 2.54 以降を提供している。Dev Container の Git は利用するイメージによって異なるため、PATH で選ばれる Git 2.54 以降を利用条件とし、イメージ内の Git は自動で張り替えない。独自のイメージを使う Codespaces にも同じ条件を適用する。前提条件は [`README.md`](../../README.md#dev-container-ローカル) を参照する。
 
 `chezmoi apply` は、実際に解決された Git の hook 一覧を確認する。設定ベースフックが無効なら原因別の警告を出すが、apply は失敗させず、出所を特定できない Git を自動変更しない。
 
-構成と実装の対応は [`architecture.md`](../architecture.md#git-pre-commit-フック)、操作は [`operations.md`](../operations.md#git-pre-commit-フック)、復旧は [`troubleshooting.md`](../troubleshooting.md#設定ベースフックが全リポジトリで動いていない) を参照する。回帰条件は [`test_platform_parity.py`](../../tests/test_platform_parity.py) が固定する。
+構成と実装の対応は [`architecture.md`](../architecture.md#git-pre-commit-フック)、操作は [`operations.md`](../operations.md#git-pre-commit-フック)、復旧は [`troubleshooting.md`](../troubleshooting.md#設定ベースフックが全リポジトリで動いていない) を参照する。
 
 ## Consequences
 

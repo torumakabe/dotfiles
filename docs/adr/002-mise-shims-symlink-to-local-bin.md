@@ -12,11 +12,11 @@ GitHub Desktop に組み込まれた GitHub Copilot CLI SDK は子シェルを `
 
 ## Decision
 
-chezmoi の `run_onchange_after_21-link-mise-shims.sh.tmpl` で、mise shims ディレクトリ内のバイナリを `~/.local/bin` に symlink する。GitHub Desktop の hardcoded PATH に含まれる `~/.local/bin` を "bridge" として利用する。
+chezmoi のスクリプトで、mise shims ディレクトリ内のバイナリを `~/.local/bin` に symlink する。GitHub Desktop の hardcoded PATH に含まれる `~/.local/bin` を "bridge" として利用する。
 
 ## Consequences
 
 - GitHub Desktop GitHub Copilot CLI や類似の制約をもつエージェントからも mise 管理ツールが使える
 - mise のバージョン切替（`mise use` 等）は透過的（symlink 先が shim のため）
-- shim が追加・削除されるたびに再実行が必要だが `run_onchange_after_` により差分検知で自動化されている
+- shim が増減するたびに再実行が必要になるが、chezmoi の `run_onchange_` スクリプトとして差分を検知して自動で再実行する
 - `~/.local/bin` に他ツールのバイナリを置くとき、同名の symlink と衝突する可能性がある（ADR-003 の exclude で一部対策）

@@ -18,6 +18,7 @@ sandbox の設定は GitHub Copilot app と GitHub Copilot CLI で別々に管�
 | 管理元 | 適用範囲と読み込み |
 | --- | --- |
 | [`.github/copilot-instructions.md`](../.github/copilot-instructions.md) | このリポジトリでの作業に適用する。開発環境への配布対象ではない |
+| [`.github/instructions/adr.instructions.md`](../.github/instructions/adr.instructions.md) | このリポジトリの ADR の規則。`applyTo` で `docs/adr/` 配下のファイルを扱うときに読み込まれる。パス別指示を読み込まない環境では、`.github/copilot-instructions.md` からの参照で読む。開発環境への配布対象ではない |
 | [`.github/agents/manage-adr.agent.md`](../.github/agents/manage-adr.agent.md)、[`.github/agents/review-repo.agent.md`](../.github/agents/review-repo.agent.md) | このリポジトリで選択して使うカスタムエージェント。ユーザー共通のエージェントとしては配布しない |
 | [`.copilot/copilot-instructions.md`](../.copilot/copilot-instructions.md) | ユーザーレベルの指示。ローカルでは chezmoi が `~/.copilot/copilot-instructions.md` へ配布し、他のリポジトリでも GitHub Copilot harness が読み込む。クラウドでは dotfiles 同期で読み込まれる（[クラウドセッションへの同期](#クラウドセッションへの同期)） |
 
@@ -108,7 +109,7 @@ Copilot app でスタック PR を管理する場合は `pr-stack` を使う。c
 設計上の前提と限界:
 
 - `sandbox.credentials.envVars` は `AZURE_CLIENT_SECRET`、`ARM_CLIENT_SECRET`、`ARM_ACCESS_KEY`、`AZURE_STORAGE_CONNECTION_STRING` を sandbox 子プロセスへ偽の値で渡し、承認した HTTPS host への request header に限って proxy が実値を注入する。設定する host は予約済みの `mask-only.invalid` であり、実際の宛先ではない。
-- `sandbox.enabled=true` の session では local sandbox が shell command、ローカル MCP server、filesystem policy を対象とする。`sandboxMcpServers=true`、`sandboxLspServers=false` とし、GitHub Copilot CLI 組み込みファイルツールの filesystem policy は software-only safeguard とする。MCP sandbox の判断は [ADR-035](adr/035-copilot-cli-sandbox-mcp-servers.md) を参照する。
+- `sandbox.enabled=true` の session では local sandbox が shell command、ローカル MCP server、filesystem policy を対象とする。`sandboxMcpServers=true`、`sandboxLspServers=false` とし、GitHub Copilot CLI 組み込みファイルツールの filesystem policy は software-only safeguard とする。MCP sandbox の判断は [ADR-045](adr/045-copilot-cli-sandbox-user-settings.md) を参照する。
 - 通常の shell tool が使う mise、uv managed Python の保存先と uv user config file を読み取り専用で追加する。この許可は sandbox 内のすべてのプロセスに適用される。
 - 共通設定の定義元は `home/.chezmoitemplates/copilot-user-settings.json` である。`sandbox.enabled` の初回値、設定保持、組織管理設定との優先関係は [`operations.md`](operations.md#github-copilot-local-sandbox-の既定値) を参照する。
 - `/share gist`（`--share-gist`）はユーザーが直接実行するコマンドである。秘匿情報がエージェントのコンテキストに入った状態で実行すると、secret Gist として外部化され得る。

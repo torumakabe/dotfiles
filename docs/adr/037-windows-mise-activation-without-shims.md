@@ -12,7 +12,7 @@ User PATH に同期されている。
 
 ## Decision
 
-Windows 用 mise 設定に `activate_shims = false` を追加する。mise が追加する導入済みツールの bin directory は PATH に維持する。
+Windows 用 mise 設定に `activate_shims = false` を設定する。mise が追加する導入済みツールの bin directory は PATH に維持する。
 
 ## Consequences
 

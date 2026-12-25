@@ -61,7 +61,7 @@ azure_cli_suite() {
 echo "Installing system packages via apt..."
 # git: ディストロ標準の git は設定ベースフック (git >= 2.54) に届かない
 # （Ubuntu 24.04 = 2.43、26.04 = 2.53 を確認）。
-# ADR-020 の gitleaks フックはこの機能に依存するため、git-core PPA を使う。
+# ADR-046 の gitleaks フックはこの機能に依存するため、git-core PPA を使う。
 # PPA が使えない環境ではディストロ版のまま続行し、設定フックは無効になる
 # （chezmoi apply 時の run_after_40-check-git-hooks が警告する）。
 if ! command -v add-apt-repository >/dev/null 2>&1; then
@@ -221,7 +221,7 @@ brew update --quiet
 # azure-cli / azd: GUI アプリや github: バックエンド都合を避けるため
 # macOS では brew で管理
 # git: Apple Git は 2.50 系で停滞しており、設定ベースフック (git >= 2.54) を
-# 使えない。ADR-020 の gitleaks フックはこの機能に依存するため、brew 版を入れる。
+# 使えない。ADR-046 の gitleaks フックはこの機能に依存するため、brew 版を入れる。
 # PATH で Apple Git より優先させる処理は ~/.zprofile 側にある（後述の理由により
 # /etc/zprofile の path_helper より後で prepend する必要がある）。
 brew install \

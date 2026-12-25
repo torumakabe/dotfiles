@@ -2,9 +2,9 @@
 
 ## Status
 
-Superseded by ADR-035
+Superseded by ADR-045
 
-Windows の uv cache と各環境の uv 設定ファイルの許可に関する以下の判断は、後に [ADR-036](036-windows-uv-default-sandbox-cache.md)、[ADR-038](038-windows-uv-config-readonly-grant.md)、[ADR-039](039-macos-linux-uv-config-readonly-grant.md) で変更した。該当する記述は当時の判断である。
+MCP の判断は [ADR-035](035-copilot-cli-sandbox-mcp-servers.md)、Windows の uv cache と各環境の uv 設定ファイルの許可に関する判断は [ADR-036](036-windows-uv-default-sandbox-cache.md)、[ADR-038](038-windows-uv-config-readonly-grant.md)、[ADR-039](039-macos-linux-uv-config-readonly-grant.md) で変更した。該当する記述は当時の判断である。
 
 ## Context
 

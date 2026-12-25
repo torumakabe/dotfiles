@@ -10,7 +10,7 @@ macOS と Linux で使うシェルは zsh / bash / sh に加え、VS Code 統合
 
 ## Decision
 
-PATH を含む共通 env の唯一の情報源を `~/.profile`（`home/dot_profile.tmpl`）に置き、各シェルの起動ファイルからそれを source する。再入を防ぐため `__DOTFILES_PROFILE_LOADED` ガードを用いる。
+PATH を含む共通 env の唯一の情報源を `~/.profile` に置き、各シェルの起動ファイルからそれを source する。再入を防ぐため `__DOTFILES_PROFILE_LOADED` ガードを用いる。
 
 - `~/.bash_profile` → `~/.profile`
 - `~/.zprofile` → `~/.profile`

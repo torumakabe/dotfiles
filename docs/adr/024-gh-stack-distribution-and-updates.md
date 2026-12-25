@@ -10,7 +10,7 @@ Accepted
 
 ## Decision
 
-chezmoi は拡張が未導入の場合に限り、`gh extension install github/gh-stack` で公式リポジトリから導入する。版は固定せず、導入済みの拡張は利用者が明示的に更新する。Personal の `gh-stack` スキルは管理対象としない。
+chezmoi は拡張が未導入の場合に限り、GitHub CLI の拡張として公式リポジトリ `github/gh-stack` から導入する。版は固定せず、導入済みの拡張は利用者が明示的に更新する。Personal の `gh-stack` スキルは管理対象としない。
 
 ## Consequences
 

@@ -11,12 +11,11 @@ mise 2026.9.7 以降の lockfile revision 2 は、npm ツールの推移依存�
 ## Decision
 
 - `mise.lock` と sidecar を不可分な生成物集合として同じ commit で管理する。
-- chezmoi source は `home/dot_config/mise/private_mise.lock` と再帰的 exact directory を使う。sidecar の source 名は通常 `exact_locks` であり、権限属性が付く環境では `exact_private_locks` になるため、更新処理は `chezmoi source-path` で実体を解決する。これにより、未参照または旧版の sidecar を配布先から削除する。
+- sidecar は chezmoi の再帰的な exact directory として管理し、未参照または旧版の sidecar を配布先から削除する。source の構成は [`architecture.md`](../architecture.md#mise-lockfile-の-npm-sidecar) を参照する。
 - sidecar が 0 件の場合は `.keep` を配置して exact directory を Git の管理対象に残し、他端末の旧 sidecar を適用時に削除する。
 - lockfile と sidecar は生成時の byte 列を保持するため、`.gitattributes` で Git の改行変換を無効にする。
-- PowerShell と zsh の `mise-upgrade` は、lockfile と sidecar を一括退避し、lockfile だけを削除して再生成する。sidecar は事前削除せず、再生成後に未参照分を整理する。コマンドと引数は [`operations.md`](../operations.md#mise-upgrade) に記載する。
-- 再生成後は lockfile が参照する aube path と必須ファイルを検証してから chezmoi source を更新する。生成または source 更新に失敗した場合は、target と source を更新前の状態へ復元する。
-- `run_onchange` の発火条件は `private_mise.lock` の hash のままとする。sidecar の path と digest が lockfile に含まれるため、sidecar 専用の発火条件は追加しない。
+- PowerShell と zsh の `mise-upgrade` は、lockfile と sidecar を一括して退避、再生成、検証し、未参照の sidecar を整理してから chezmoi source を更新する。生成または source 更新に失敗した場合は、target と source を更新前の状態へ復元する。手順は [`operations.md`](../operations.md#mise-upgrade) を参照する。
+- 同期処理は lockfile の hash だけで発火させる。sidecar の path と digest が lockfile に含まれるため、sidecar 専用の発火条件は設けない。
 
 ## Consequences
 

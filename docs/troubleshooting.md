@@ -333,7 +333,7 @@ Windows では、state file に記録した実体ディレクトリが User PATH
 
 ## 設定ベースフックが全リポジトリで動いていない
 
-Git 2.54 以降なら、`.git/hooks/pre-commit` の有無に関わらず設定ベースフックが走る（ADR-020）。有効かどうかは `chezmoi apply` のたびに確認され、無効なら原因ごとに案内を変えた警告が出る。
+Git 2.54 以降なら、`.git/hooks/pre-commit` の有無に関わらず設定ベースフックが走る（ADR-046）。有効かどうかは `chezmoi apply` のたびに確認され、無効なら原因ごとに案内を変えた警告が出る。
 
 ```bash
 git hook list --show-scope pre-commit   # 期待値: global<TAB>dotfiles-gitleaks
@@ -370,7 +370,7 @@ git --version
 
 ## commit が gitleaks-pre-commit not found で拒否される
 
-設定ベースフックには `$GIT_DIR/hooks` のような存在確認が無く、`command` が実行できないと commit が失敗する（ADR-020）。`chezmoi apply` の中断などで `~/.local/bin/gitleaks-pre-commit` が未配置になった場合に起きる。
+設定ベースフックには `$GIT_DIR/hooks` のような存在確認が無く、`command` が実行できないと commit が失敗する（ADR-046）。`chezmoi apply` の中断などで `~/.local/bin/gitleaks-pre-commit` が未配置になった場合に起きる。
 
 ```bash
 chezmoi apply ~/.local/bin/gitleaks-pre-commit

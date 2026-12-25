@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-sandbox 内で `uv run` が uv 管理 Python を使うには、interpreter と標準ライブラリを読み取る必要がある。macOS の GitHub Copilot CLI 1.0.106-8 では、root の読み取り許可がないと `uv run --managed-python` が失敗し、許可すると成功した。
+sandbox 内で `uv run` が uv 管理 Python を使うには、interpreter と標準ライブラリを読み取る必要がある。macOS の GitHub Copilot CLI の local sandbox では、root の読み取り許可がないと uv 管理 Python を使う `uv run` が失敗し、許可すると成功する。
 
 root への書き込み許可を加えれば、sandbox 内で uv が Python を自動導入できる可能性がある。しかし Windows の GitHub Copilot CLI の local sandbox では、書き込みを許可した保存先でも、uv が導入時に作る junction の作成が拒否された。Cloud の sandbox では、`uv run` が必要な Python を自動導入できた。
 

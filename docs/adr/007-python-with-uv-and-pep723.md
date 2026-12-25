@@ -4,7 +4,7 @@
 
 Accepted
 
-command hook の固定 interpreter とフックによる実行時強制は [ADR-041](041-copilot-hooks-retirement.md) で廃止した。通常のスクリプトの方針は引き続き有効とする。
+command hook の固定 interpreter とフックによる実行時強制は [ADR-041](041-copilot-hooks-retirement.md) が廃止する。通常のスクリプトの方針は引き続き有効とする。
 
 ## Context
 
@@ -16,7 +16,7 @@ command hook の固定 interpreter とフックによる実行時強制は [ADR-
 
 通常の Python スクリプトは `uv run <script>` で実行し、依存と `requires-python` は PEP 723 のインラインメタデータで宣言する。`python` / `pip` の直接実行は避ける。
 
-テストは `uv run -m unittest ...` で実行する。
+テストも `uv run` で unittest を実行する。
 
 ## Consequences
 

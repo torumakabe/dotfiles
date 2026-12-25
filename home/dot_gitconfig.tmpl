@@ -13,7 +13,7 @@
 	defaultBranch = main
 # Config-based hook (git >= 2.54): runs for every repository, additively with
 # whatever lives in $GIT_DIR/hooks, so `lefthook install` cannot displace the
-# secret scan. git < 2.54 ignores this section entirely. See ADR-020 / ADR-043.
+# secret scan. git < 2.54 ignores this section entirely. See ADR-046.
 # Opt out per repository: git config --local hook.dotfiles-gitleaks.enabled false
 # Keep the friendly name distinct from the event name; Git rejects an ambiguous
 # [hook "pre-commit"] definition.

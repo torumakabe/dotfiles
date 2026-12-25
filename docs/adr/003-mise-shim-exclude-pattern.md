@@ -12,17 +12,15 @@ ADR-002 で mise shim を `~/.local/bin` に symlink する方針を採用した
 
 ## Decision
 
-allowlist をやめ、`run_onchange_after_21-link-mise-shims.sh.tmpl` 内で自動走査 + 2 段階の exclude を使う:
+allowlist をやめ、shim ディレクトリを自動走査して 2 段階の exclude を使う:
 
-- `EXCLUDE_EXACT`: ランタイム本体など、リンクしない名前の完全一致
-- `EXCLUDE_PATTERN`: 実行可能な補助ファイルを除くワイルドカード
+- 完全一致の除外: ランタイム本体など、リンクしない名前
+- ワイルドカードの除外: 実行可能な補助ファイル
 
-具体的な除外対象は、同スクリプトの `EXCLUDE_EXACT` と `EXCLUDE_PATTERN` を正本とする。
-
-これ以外は全て `~/.local/bin` にリンクする。
+これ以外は全て `~/.local/bin` にリンクする。除外対象の定義箇所は [`architecture.md`](../architecture.md#macos-gui-アプリ経由の-path-注入) を参照する。
 
 ## Consequences
 
 - mise で新ツールを追加しても設定変更不要
-- 誤リンクは EXCLUDE の更新で対処（リストが短く済む）
-- 新種のファイル（例: 新しい拡張子）が shim ディレクトリに出現した場合は EXCLUDE_PATTERN を拡張する運用になる
+- 誤リンクは除外対象の更新で対処（リストが短く済む）
+- 新種のファイル（例: 新しい拡張子）が shim ディレクトリに出現した場合はワイルドカードの除外を拡張する運用になる
