@@ -150,17 +150,6 @@ type -a copilot
 
 `command -v copilot` は VS Code 拡張の shim を返すことがあるため、確認には `type -a` を使う。
 
-### TypeScript language server が TypeScript を見つけられない
-
-Copilot CLI のログに `Could not find a valid TypeScript installation` が出る場合は、LSP 用の TypeScript が導入されていない。mise の Node を導入した後に `chezmoi apply` を実行し、`tsserver.js` があることを確認する。
-
-```bash
-chezmoi apply
-test -f ~/.local/share/chezmoi-dotfiles/typescript-lsp/node_modules/typescript/lib/tsserver.js
-```
-
-Windows では `Test-Path "$HOME\.local\share\chezmoi-dotfiles\typescript-lsp\node_modules\typescript\lib\tsserver.js"` で確認する。その後 Copilot CLI を再起動する。
-
 ## Git
 
 ### 設定ベースフックが全リポジトリで動いていない

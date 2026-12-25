@@ -51,7 +51,7 @@ tests/                           単体テスト
 | Windows | WinGet（DSC） | WinGet | 1Password SSH | ProcessContainer | 有効 |
 | Codespaces、Dev Container | イメージと Feature、一部は apt | 公式リリースを `~/.local/bin` へ | 無効 | bubblewrap | 無効 |
 
-全環境で、開発ツールは mise、Rust toolchain は rustup、`ty` と `specify-cli` は `uv tool`、`gh-stack` は `gh extension` で管理する。各ツールの更新方法は [`operations.md`](operations.md#更新コマンドの一覧) にまとめている。
+全環境で、開発ツールは mise、Rust toolchain は rustup、`specify-cli` は `uv tool`、`gh-stack` は `gh extension` で管理する。各ツールの更新方法は [`operations.md`](operations.md#更新コマンドの一覧) にまとめている。
 
 ## 環境の判定
 
@@ -78,11 +78,9 @@ chezmoi は `run_*_before_*`、通常ファイル、`run_*_after_*` の順に処
 | `run_once_before_15-install-copilot-cli` | macOS、Linux | Copilot CLI を `~/.local/bin` へ導入 |
 | `run_once_before_20-install-mise` | 全環境 | mise 本体を `~/.local/bin` へ導入 |
 | `run_once_after_10-setup-shell` | macOS、Linux | Oh My Zsh と zsh-completions を導入 |
-| `run_onchange_after_15-mise-sync-tools` | 全環境 | lockfile の変更時に `mise install` を実行。Windows では User PATH も同期 |
+| `run_onchange_after_15-mise-sync-tools` | 全環境 | 初回導入と設定や lockfile の変更時に `mise install` を実行（ローカルの未認証 Dev Container ではスキップ）。Windows では User PATH も同期 |
 | `run_onchange_after_20-resolve-msvc-linker` | Windows | Rust 用の MSVC リンカーを設定 |
-| `run_once_after_20-mise-install` | macOS、Linux。ローカルの Dev Container を除く | mise のツールを初回導入 |
 | `run_onchange_after_21-link-mise-shims` | macOS | mise shim を `~/.local/bin` へリンク |
-| `run_after_22-install-typescript-lsp` | 全環境 | LSP 用 TypeScript を導入 |
 | `run_once_after_30-install-tools` | Codespaces と Dev Container 以外 | `uv tool` などの追加ツールを導入 |
 | `run_after_31-install-gh-stack` | 全環境 | `gh-stack` が未導入なら導入 |
 | `run_after_35-configure-copilot-sandbox` | 全環境 | Copilot CLI の `settings.json` へ設定をマージ |
@@ -132,7 +130,7 @@ mise は npm ツールの依存関係を `~/.config/mise/locks/` に保存し、
 
 ## TypeScript language server
 
-Copilot CLI の TypeScript language server は、`run_after_22-install-typescript-lsp` が `~/.local/share/chezmoi-dotfiles/typescript-lsp` に導入した TypeScript 6.x の `tsserver.js` を使う。mise の `npm:typescript`（7.x）はコンパイラー用である。LSP 用の版は `home/.chezmoidata.toml` で指定する。
+Copilot CLI の TypeScript language server には、mise で管理する TypeScript 7（`npm:typescript`）のネイティブ LSP サーバー（`tsc --lsp --stdio`）を使う。
 
 ## MSVC リンカー解決 (Windows)
 
@@ -146,7 +144,6 @@ Windows では、Coreutils の `link.exe` が MSVC の `link.exe` より PATH �
 
 - **`e`（Microsoft Edit）**：Windows だけで WinGet から導入する。PowerShell の `EDITOR` は `edit`
 - **Terraform の補完**：公式の PowerShell 補完がないため zsh だけ
-- **`rad`（Radicle）の補完**：Windows 向けの公式配布がないため zsh だけ
 - **bubblewrap**：Linux と WSL の sandbox backend。macOS と Windows は別の backend を使うため導入しない
 
 `ghcd` のプレビューは、zsh では `ls -la`、Windows では `dir /a` を使い、どちらも隠しファイルを含む一覧を表示する。

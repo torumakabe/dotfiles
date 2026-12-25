@@ -6,7 +6,7 @@ set -euo pipefail
 # Order dependency:
 # - Keep this after run_once_before_10-install-packages so package-manager prerequisites
 #   such as git/zsh/curl are already installed where needed.
-# - Keep this before run_once_after_20-mise-install so `mise install` has a bootstrapper.
+# - Keep this before run_onchange_after_15-mise-sync-tools so `mise install` has a bootstrapper.
 MISE_VERSION="v2026.12.14"
 MISE_BIN_DIR="${HOME}/.local/bin"
 

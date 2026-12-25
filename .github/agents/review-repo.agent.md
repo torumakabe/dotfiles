@@ -56,7 +56,7 @@ description: リポジトリの指示、文書、ADR、chezmoi・mise の設定�
 ## テストと CI
 
 - 配布 Python スクリプトの PEP 723 メタデータ、`tests/` の `uv run -m unittest` 経由の実行を確認する
-- `home/private_dot_copilot/` の `lsp-config.json.tmpl` と `mcp-config.json` のコマンドが、mise 管理下または導入手順に存在するか確認する
+- `home/private_dot_copilot/` の `lsp-config.json` と `mcp-config.json` のコマンドが、mise 管理下または導入手順に存在するか確認する
 - `.github/workflows/` の `paths` と実行対象に検査漏れがないか、smoke テストと unittest が独立した重複を持たないか、`permissions` と action の固定方法が方針に合うか確認する
 - テストは実装と設定の契約を検査する。説明文の特定語句を固定するテストは、識別子や参照先の実在検査へ置き換える
 

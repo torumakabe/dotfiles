@@ -11,7 +11,7 @@ dotfiles を使う端末での更新と変更の手順をまとめる。chezmoi 
 | dotfiles | `chezmoi update` | リポジトリを取得して適用する |
 | mise で管理するツール | `mise-upgrade` | 全ツールを更新し、lockfile をコミットして push する |
 | mise 本体 | `mise-self-update` | |
-| `ty`、`specify-cli` | `uv-tools-upgrade` | |
+| `specify-cli` | `uv-tools-upgrade` | |
 | Rust toolchain | `rustup update stable` | rustup 自体は `rustup self update` |
 | GitHub Copilot CLI | 自動更新、または `copilot update` | |
 | Copilot のプラグイン | 自動更新 | |
@@ -19,7 +19,7 @@ dotfiles を使う端末での更新と変更の手順をまとめる。chezmoi 
 | `gh-stack` | `gh extension upgrade gh-stack` | [gh-stack の更新](#gh-stack-の更新) |
 | Windows の WinGet パッケージ | `winget upgrade --all` | 一部は対象外になる（[WinGet の pin](#windows-の-winget-パッケージ)） |
 
-`chezmoi apply` は、mise のツールを lockfile の版にそろえ、LSP 用 TypeScript を指定の版にそろえる。それ以外の導入済みのツール（mise 本体、Copilot CLI、rustup、azd、`gh-stack` など）は更新しない。導入スクリプトの固定版を変更しても、既存の端末には反映されない。
+`chezmoi apply` は、mise のツールを lockfile の版にそろえる。それ以外の導入済みのツール（mise 本体、Copilot CLI、rustup、azd、`gh-stack` など）は更新しない。導入スクリプトの固定版を変更しても、既存の端末には反映されない。
 
 ## 設定ファイルを編集する
 
@@ -103,7 +103,7 @@ macOS で Homebrew の mise を使っている場合は、`command -v mise` で�
 
 ## uv tool のツール
 
-`ty` と `specify-cli` は `uv tool` で管理する。`uv-tools-upgrade` はこの 2 つだけを更新し、他の `uv tool` には触れない。Spec Kit の integration や extension を更新する場合は、対象プロジェクトで `specify integration upgrade <key>` と `specify extension update` を実行する。
+`specify-cli` は `uv tool` で管理する。`uv-tools-upgrade` は `specify-cli` だけを更新し、他の `uv tool` には触れない。Spec Kit の integration や extension を更新する場合は、対象プロジェクトで `specify integration upgrade <key>` と `specify extension update` を実行する。
 
 ## Rust toolchain の更新
 
