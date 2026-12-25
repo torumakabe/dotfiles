@@ -1,5 +1,7 @@
 """Verify mise backend configuration and bootstrap behavior stay aligned."""
 
+import importlib.util
+import io
 import json
 import pathlib
 import re
@@ -8,6 +10,7 @@ import subprocess
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -15,6 +18,9 @@ GIT_ATTRIBUTES_PATH = REPO_ROOT / ".gitattributes"
 CONFIG_PATH = REPO_ROOT / "home/dot_config/mise/config.toml.tmpl"
 LOCK_PATH = REPO_ROOT / "home/dot_config/mise/private_mise.lock"
 MISE_SOURCE_PATH = REPO_ROOT / "home/dot_config/mise"
+MISE_UPGRADE_SCRIPT_PATH = (
+    REPO_ROOT / "home/dot_local/share/chezmoi-dotfiles/mise_upgrade.py"
+)
 SYNC_PS1_PATH = REPO_ROOT / "home/run_onchange_after_15-mise-sync-tools.ps1.tmpl"
 SYNC_WINDOWS_PATH_TEMPLATE = (
     REPO_ROOT / "home/.chezmoitemplates/mise-sync-windows-user-path.ps1"
@@ -110,11 +116,14 @@ def _lockfile_platforms(config: str) -> list[str]:
     return settings["lockfile_platforms"]
 
 
-def _mise_warning_helpers() -> str:
-    zshrc = ZSHRC_PATH.read_text(encoding="utf-8")
-    start = zshrc.index("_mise_normalize_log_line() {")
-    end = zshrc.index("mise-upgrade() {")
-    return zshrc[start:end]
+def _load_mise_upgrade_module():
+    spec = importlib.util.spec_from_file_location(
+        "mise_upgrade", MISE_UPGRADE_SCRIPT_PATH
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class MiseConfigTests(unittest.TestCase):
@@ -346,129 +355,141 @@ class MiseConfigTests(unittest.TestCase):
             profile_script,
         )
 
-    def _check_mise_warnings(
-        self, log: str, phase: str = "mise upgrade"
-    ) -> subprocess.CompletedProcess[str]:
-        if shutil.which("zsh") is None:
-            self.skipTest("zsh is required for mise warning tests")
-
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as log_file:
-            log_file.write(log)
-            log_file.flush()
-            script = (
-                _mise_warning_helpers()
-                + '\n_mise_check_warnings "$1" "$2"\n'
-            )
-            return subprocess.run(
-                [
-                    "zsh",
-                    "-c",
-                    script,
-                    "mise-warning-test",
-                    log_file.name,
-                    phase,
-                ],
-                check=False,
-                capture_output=True,
-                text=True,
-            )
-
-    def test_zsh_mise_warning_cases(self) -> None:
-        for name, log, allowed in WARNING_CASES:
+    def test_mise_warning_cases(self) -> None:
+        mise_upgrade = _load_mise_upgrade_module()
+        unsupported = (
+            "mise WARN  cargo-make@0.37.24 is not available for linux-arm64; "
+            "it will not install there"
+        )
+        cases = (
+            *WARNING_CASES,
+            ("allowed-unsupported-platform", f"{unsupported}\n", True),
+            (
+                "allowed-unsupported-multi-platform",
+                unsupported.replace("cargo-make@0.37.24", "apko@0.30.0").replace(
+                    "linux-arm64", "windows-arm64, windows-x64"
+                )
+                + "\n",
+                True,
+            ),
+            (
+                "extended-unsupported-platform",
+                f"{unsupported}; checksum verification failed\n",
+                False,
+            ),
+        )
+        for name, log, allowed in cases:
             with self.subTest(name=name):
-                result = self._check_mise_warnings(log)
+                stderr = io.StringIO()
+                ok = mise_upgrade.check_warnings(
+                    log.splitlines(keepends=True), "mise upgrade", err=stderr
+                )
+                output = stderr.getvalue()
+                self.assertEqual(ok, allowed)
                 if allowed:
-                    self.assertEqual(result.returncode, 0)
-                    self.assertIn("処理を継続します", result.stderr)
+                    self.assertIn("処理を継続します", output)
                     if "recovered-fallback" in name:
-                        self.assertIn("回復済み", result.stderr)
+                        self.assertIn("回復済み", output)
+                    elif "unsupported" in name:
+                        self.assertIn("未対応プラットフォーム", output)
                     else:
-                        self.assertIn("リリース待機期間", result.stderr)
+                        self.assertIn("リリース待機期間", output)
                 else:
-                    self.assertNotEqual(result.returncode, 0)
-                    self.assertIn("処理を中止する警告", result.stderr)
+                    self.assertIn("処理を中止する警告", output)
                 if name == "allowed-minimum-release-age-with-ansi":
-                    self.assertNotIn("\x1b", result.stderr)
+                    self.assertNotIn("\x1b", output)
 
-    def test_zsh_pending_missing_warning_is_deferred_until_install(self) -> None:
-        warning = "mise WARN missing: uv@0.11.30\n"
-        for phase, allowed in (
-            ("mise upgrade", True),
-            ("mise lock", True),
-            ("mise install", False),
+    def test_pending_missing_warning_is_deferred_until_install(self) -> None:
+        mise_upgrade = _load_mise_upgrade_module()
+        for warning in (
+            "mise WARN missing: uv@0.11.30\n",
+            "mise WARN  missing: yq@4.55.1, npm:@scope/tool@1.2.3\n",
         ):
-            with self.subTest(phase=phase):
-                result = self._check_mise_warnings(warning, phase)
-                self.assertEqual(result.returncode == 0, allowed)
-                if allowed:
-                    self.assertIn("次の mise install で同期します", result.stderr)
-                else:
-                    self.assertIn("処理を中止する警告", result.stderr)
+            for phase, allowed in (
+                ("mise upgrade", True),
+                ("mise lock", True),
+                ("mise install", False),
+            ):
+                with self.subTest(warning=warning.strip(), phase=phase):
+                    stderr = io.StringIO()
+                    ok = mise_upgrade.check_warnings(
+                        [warning], phase, err=stderr
+                    )
+                    output = stderr.getvalue()
+                    self.assertEqual(ok, allowed)
+                    if allowed:
+                        self.assertIn("次の mise install で同期します", output)
+                    else:
+                        self.assertIn("処理を中止する警告", output)
 
-    def _run_zsh_sidecar_validation(
-        self,
-        lockfile: pathlib.Path,
-        config_dir: pathlib.Path,
-    ) -> subprocess.CompletedProcess[str]:
-        if shutil.which("zsh") is None:
-            self.skipTest("zsh is required for mise sidecar validation tests")
-
-        script = (
-            _mise_warning_helpers()
-            + '\n_mise_validate_lock_sidecars "$1" "$2"\n'
-        )
-        return subprocess.run(
-            [
-                "zsh",
-                "-c",
-                script,
-                "mise-sidecar-validation-test",
-                str(lockfile),
-                str(config_dir),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
+        stderr = io.StringIO()
+        self.assertFalse(
+            mise_upgrade.check_warnings(
+                ["mise WARN  missing: yq@4.55.1; checksum verification failed\n"],
+                "mise upgrade",
+                err=stderr,
+            )
         )
 
-    def test_zsh_rejects_unsafe_sidecar_paths(self) -> None:
-        for aube_path in (r"locks/example\evil/1", "locks/../evil"):
+    def test_rejects_unsafe_sidecar_paths(self) -> None:
+        mise_upgrade = _load_mise_upgrade_module()
+        for aube_path in (
+            r"locks/example\evil/1",
+            "locks/../evil",
+            "locks/example/",
+            "other/example/1",
+        ):
             with self.subTest(aube_path=aube_path):
                 with tempfile.TemporaryDirectory() as temp_dir:
                     config_dir = pathlib.Path(temp_dir)
-                    lockfile = config_dir / "mise.lock"
-                    lockfile.write_text(
-                        f'aube = {{ path = "{aube_path}", '
-                        'digest = "sha256:test" }\n',
-                        encoding="utf-8",
-                    )
-
-                    result = self._run_zsh_sidecar_validation(
-                        lockfile, config_dir
-                    )
-
-                    self.assertNotEqual(result.returncode, 0)
+                    lock_data = {
+                        "lockfile_version": 5,
+                        "tools": {
+                            "npm:example": [
+                                {"aube": {"path": aube_path, "digest": "sha256:test"}}
+                            ]
+                        },
+                    }
+                    with self.assertRaises(mise_upgrade.UpgradeError) as ctx:
+                        mise_upgrade.extract_and_validate_sidecar_paths(
+                            lock_data, config_dir
+                        )
                     self.assertIn(
                         "dependency sidecar path が不正です",
-                        result.stderr,
+                        str(ctx.exception),
                     )
+
+    def test_prune_unreferenced_sidecars_and_keep_file(self) -> None:
+        mise_upgrade = _load_mise_upgrade_module()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            locks_dir = pathlib.Path(temp_dir) / "locks"
+            kept = locks_dir / "npm-typescript" / "7.1.2"
+            stale = locks_dir / "npm-old" / "1.0.0"
+            for directory in (kept, stale):
+                directory.mkdir(parents=True)
+                (directory / "package.json").write_text("{}", encoding="utf-8")
+                (directory / "aube-lock.yaml").write_text("", encoding="utf-8")
+            (locks_dir / ".keep").write_text("", encoding="utf-8")
+
+            mise_upgrade.prune_unreferenced_sidecars(
+                locks_dir, ["locks/npm-typescript/7.1.2"]
+            )
+            self.assertTrue(kept.is_dir())
+            self.assertFalse(stale.exists())
+            self.assertFalse((locks_dir / "npm-old").exists())
+            self.assertFalse((locks_dir / ".keep").exists())
+
+            mise_upgrade.prune_unreferenced_sidecars(locks_dir, [])
+            self.assertFalse(kept.exists())
+            self.assertTrue((locks_dir / ".keep").is_file())
 
     def test_mise_lock_platform_contract_stays_aligned(self) -> None:
         config = CONFIG_PATH.read_text(encoding="utf-8")
-        zshrc = ZSHRC_PATH.read_text(encoding="utf-8")
-        profile = POWERSHELL_PROFILE_PATH.read_text(encoding="utf-8")
+        mise_upgrade = _load_mise_upgrade_module()
 
         platforms = _lockfile_platforms(config)
-        platform_csv = ",".join(platforms)
         self.assertEqual(platforms, list(MISE_LOCK_PLATFORMS))
-        self.assertIn(
-            f"mise lock --global --platform {platform_csv} --bump",
-            zshrc,
-        )
-        self.assertIn(
-            f'-Arguments @("lock", "--global", "--platform", "{platform_csv}", "--bump")',
-            profile,
-        )
+        self.assertEqual(list(mise_upgrade.LOCKFILE_PLATFORMS), platforms)
 
     def test_mise_shims_are_disabled_only_in_windows_config(self) -> None:
         chezmoi = shutil.which("chezmoi")
@@ -504,33 +525,69 @@ class MiseConfigTests(unittest.TestCase):
     def test_mise_upgrade_syncs_local_tools_after_lock(self) -> None:
         zshrc = ZSHRC_PATH.read_text(encoding="utf-8")
         profile = POWERSHELL_PROFILE_PATH.read_text(encoding="utf-8")
+        script = MISE_UPGRADE_SCRIPT_PATH.read_text(encoding="utf-8")
 
-        zsh_upgrade = zshrc[zshrc.index("mise-upgrade() {") :]
-        zsh_lock_idx = zsh_upgrade.index("mise lock --global --platform ")
-        zsh_install_idx = zsh_upgrade.index("mise install 2>&1 | tee")
-        zsh_reshim_idx = zsh_upgrade.index("mise reshim || {")
-        zsh_readd_idx = zsh_upgrade.index('chezmoi re-add "$lockfile"')
-        self.assertLess(zsh_lock_idx, zsh_install_idx)
-        self.assertLess(zsh_install_idx, zsh_reshim_idx)
-        self.assertLess(zsh_reshim_idx, zsh_readd_idx)
-        self.assertIn(
-            '_mise_check_warnings "$mise_log" "mise install"',
-            zsh_upgrade,
-        )
+        self.assertIn("mise_upgrade.py", zshrc)
+        self.assertIn("uv run --no-project --script", zshrc)
+        self.assertIn("mise_upgrade.py", profile)
+        self.assertIn("uv run --no-project --script", profile)
 
-        ps_upgrade = profile[profile.index("function Invoke-MiseUpgrade {") :]
-        ps_lock_idx = ps_upgrade.index('-Phase "mise lock"')
-        ps_install_idx = ps_upgrade.index('-Phase "mise install"')
-        ps_reshim_idx = ps_upgrade.index("mise reshim")
-        ps_sync_path_idx = ps_upgrade.index(
-            "Sync-MiseWindowsUserPath -MiseExecutable $miseExe"
-        )
-        ps_readd_idx = ps_upgrade.index("chezmoi re-add $lockfile")
-        self.assertLess(ps_lock_idx, ps_install_idx)
-        self.assertLess(ps_install_idx, ps_reshim_idx)
-        self.assertLess(ps_reshim_idx, ps_sync_path_idx)
-        self.assertLess(ps_sync_path_idx, ps_readd_idx)
-        self.assertIn('-Arguments @("install")', ps_upgrade)
+        lock_idx = script.index('phase="mise lock"')
+        install_idx = script.index('phase="mise install"')
+        reshim_idx = script.index('["mise", "reshim"]')
+        marker_idx = script.index("MISE_UPGRADE_SYNCED_MARKER")
+        readd_idx = script.index('["chezmoi", "re-add", str(lockfile)]')
+        self.assertLess(lock_idx, install_idx)
+        self.assertLess(install_idx, reshim_idx)
+        self.assertLess(reshim_idx, marker_idx)
+        self.assertLess(marker_idx, readd_idx)
+        self.assertIn("MISE_UPGRADE_SYNCED_MARKER", profile)
+
+    def test_run_upgrade_rolls_back_on_unexpected_error_and_interrupt(self) -> None:
+        mise_upgrade = _load_mise_upgrade_module()
+
+        for exc, expected_code in (
+            (OSError("simulated disk error"), 1),
+            (KeyboardInterrupt(), 130),
+        ):
+            with self.subTest(exc=type(exc).__name__):
+                with tempfile.TemporaryDirectory() as temp_dir:
+                    fake_home = pathlib.Path(temp_dir)
+                    config_dir = fake_home / ".config" / "mise"
+                    locks_dir = config_dir / "locks" / "npm-example" / "1.0.0"
+                    locks_dir.mkdir(parents=True)
+                    lockfile = config_dir / "mise.lock"
+                    lockfile.write_text('lockfile_version = 5\n', encoding="utf-8")
+                    (locks_dir / "package.json").write_text("{}", encoding="utf-8")
+                    (locks_dir / "aube-lock.yaml").write_text("ok", encoding="utf-8")
+
+                    def fake_run_mise_checked(args, **_kwargs):
+                        if args == ["upgrade"]:
+                            lockfile.write_text("corrupted", encoding="utf-8")
+                            (locks_dir / "package.json").unlink()
+                            raise exc
+
+                    token_ok = subprocess.CompletedProcess(
+                        ["gh", "auth", "token"], 0, stdout="dummy-token\n", stderr=""
+                    )
+                    stderr = io.StringIO()
+                    with (
+                        mock.patch.object(mise_upgrade.shutil, "which", return_value="/bin/true"),
+                        mock.patch.object(mise_upgrade, "_run_capture", return_value=token_ok),
+                        mock.patch.object(mise_upgrade, "_run_mise_checked", side_effect=fake_run_mise_checked),
+                        mock.patch.object(mise_upgrade.pathlib.Path, "home", return_value=fake_home),
+                        mock.patch.object(mise_upgrade.sys, "stderr", stderr),
+                        mock.patch.object(mise_upgrade.sys, "stdout", io.StringIO()),
+                    ):
+                        code = mise_upgrade.run_upgrade()
+
+                    self.assertEqual(code, expected_code)
+                    self.assertEqual(
+                        lockfile.read_text(encoding="utf-8"),
+                        'lockfile_version = 5\n',
+                    )
+                    self.assertTrue((locks_dir / "package.json").is_file())
+                    self.assertIn("復元しました", stderr.getvalue())
 
     def test_cargo_make_linux_arm64_constraint_stays_aligned(self) -> None:
         config = CONFIG_PATH.read_text(encoding="utf-8")

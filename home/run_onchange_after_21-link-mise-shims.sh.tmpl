@@ -6,6 +6,7 @@
 # 関連: docs/architecture.md「PATH の設定」
 #
 # mise config hash: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+# mise lockfile hash: {{ include "dot_config/mise/private_mise.lock" | sha256sum }}
 
 set -euo pipefail
 

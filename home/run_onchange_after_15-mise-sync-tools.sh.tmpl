@@ -39,7 +39,9 @@ fi
 {{ if and .devcontainer (not .codespaces) -}}
 if [ -z "${MISE_GITHUB_TOKEN:-}" ] && [ -z "${GITHUB_API_TOKEN:-}" ] && [ -z "${GITHUB_TOKEN:-}" ]; then
   echo 'Dev Container: GitHub token is not available; skipping mise install to avoid GitHub API rate limits.'
-  echo 'Run after authentication: gh auth login && GITHUB_TOKEN=$(gh auth token) mise install --yes'
+  echo 'This run_onchange hook will not re-run on "chezmoi apply" until config/lockfile changes.'
+  # shellcheck disable=SC2016
+  echo 'Run after authentication: gh auth login && GITHUB_TOKEN=$(gh auth token) mise install --yes && mise reshim'
   exit 0
 fi
 {{ end -}}
@@ -66,12 +68,19 @@ reshim_exit=$?
 
 if [ "${install_exit}" -ne 0 ] || [ "${reshim_exit}" -ne 0 ]; then
   echo "ERROR: mise sync failed (install=${install_exit}, reshim=${reshim_exit})." >&2
-  echo '       原因を解消してから `chezmoi apply` を実行してください。' >&2
+  echo '       原因を解消してから "chezmoi apply" を実行してください。' >&2
   sync_exit="${install_exit}"
   if [ "${sync_exit}" -eq 0 ]; then
     sync_exit="${reshim_exit}"
   fi
 else
+  # ty は uv tool 管理から mise 管理へ移行した。旧 uv 管理版が残っていると
+  # ~/.local/bin/ty が優先されて mise shim へ切り替わらないため除去する。
+  uv_tool_dir="${UV_TOOL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/uv/tools}"
+  if [ -d "${uv_tool_dir}/ty" ] && command -v uv >/dev/null 2>&1; then
+    echo 'Removing legacy uv-managed ty (migrated to mise)...'
+    uv tool uninstall ty || echo 'WARN: failed to uninstall legacy uv-managed ty; run "uv tool uninstall ty" manually.' >&2
+  fi
   sync_exit=0
 fi
 
