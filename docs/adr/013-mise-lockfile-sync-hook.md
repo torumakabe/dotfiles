@@ -6,25 +6,15 @@ Accepted
 
 ## Context
 
-`~/.config/mise/mise.lock` が更新されても、ローカルの install、shim、実行パスは
-自動では更新されない。Windows の非対話プロセスで mise shim を User PATH に置くと、
-shim の解決や auto-install に依存し、lockfile と実体の不整合が起きやすい。
+mise の lockfile が更新されても、ローカルの install、shim、実行パスは自動では更新されない。Windows の非対話プロセスで mise shim を User PATH に置くと、shim の解決や auto-install に依存し、lockfile と実体の不整合が起きやすい。
 
-`private_mise.lock` は chezmoi が管理するため、lockfile を適用した直後に install と
-実行パスを同期すれば、非対話プロセスも導入済みの実体を直接実行できる。
+lockfile は chezmoi が配布するため、lockfile を適用した直後に install と実行パスを同期すれば、非対話プロセスも導入済みの実体を直接実行できる。
 
 ## Decision
 
-`run_onchange_after_15-mise-sync-tools` は lockfile の hash 変更時に `mise install` と
-`mise reshim` を実行する。Windows では、版が同じでも設定によって mise の導入先が変わるため、
-生成した mise 設定の hash が変わった場合も同期する。両方のコマンドが成功した後に
-`mise bin-paths` が返す実体ディレクトリを User PATH の先頭へ同期し、
-mise shim ディレクトリは永続 PATH に置かない。
+chezmoi の同期スクリプトは、lockfile の hash 変更時にツールの導入と shim の再生成を行う。Windows では、版が同じでも設定によって mise の導入先が変わるため、生成した mise 設定の hash が変わった場合も同期する。両方が成功した後に、mise が返すツールの実体ディレクトリを User PATH の先頭へ同期し、mise shim ディレクトリは永続 PATH に置かない。
 
-同期処理は前回管理した実体 directory を state file に記録する。次回は、その記録と
-旧 mise shim directory だけを除去してから現在の実体 directory を追加し、利用者が
-管理する他の PATH entry は保持する。install、reshim、bin path の検証に失敗した場合は
-PATH と state file を更新せず、`chezmoi apply` を失敗させる。
+PATH の同期では、前回管理した実体ディレクトリと旧 mise shim ディレクトリだけを置き換え、利用者が管理する他の PATH entry は保持する。導入、shim の再生成、実体ディレクトリの検証に失敗した場合は PATH を更新せず、`chezmoi apply` を失敗させる。管理対象の追跡方法は [`architecture.md`](../architecture.md#mise-shims-の制約) を参照する。
 
 ## Consequences
 

@@ -27,7 +27,7 @@ reference/windows/configuration.dsc.yaml  ← WinGet DSC（参照専用）
 - 設定配布 `chezmoi` / ツール版管理 `mise` / Python 実行 `uv`
 - Git の環境差分は `includeIf`、コミット署名は 1Password SSH エージェント（コンテナ系は自動無効化）
 - GitHub Copilot CLI local sandbox は環境別の初期値を user-level settings へ設定し、OS 別 backend で shell と filesystem policy を適用
-- `gitleaks` 付き pre-commit を設定ベースフック（ADR-020、ADR-043）で配布
+- `gitleaks` 付き pre-commit を設定ベースフック（ADR-046）で配布
 
 ## GitHub Copilot CLI local sandbox
 
@@ -37,7 +37,11 @@ backend は macOS の Seatbelt、Linux、WSL、Codespaces、Dev Container の bu
 
 ## git pre-commit フック
 
-gitleaks の pre-commit は、global gitconfig の設定ベースフック `dotfiles-gitleaks` が `~/.local/bin/gitleaks-pre-commit` を起動する。Git 2.54 以降は、リポジトリの作成時期や `$GIT_DIR/hooks` の内容にかかわらず、すべてのリポジトリでこのフックを実行する。判断と保証範囲は [ADR-020](adr/020-git-hooks-via-config.md) と [ADR-043](adr/043-retire-init-templatedir-git-hook.md) を参照する。
+gitleaks の pre-commit は、global gitconfig の設定ベースフック `dotfiles-gitleaks` が `~/.local/bin/gitleaks-pre-commit` を起動する。Git 2.54 以降は、リポジトリの作成時期や `$GIT_DIR/hooks` の内容にかかわらず、すべてのリポジトリでこのフックを実行する。判断と保証範囲は [ADR-046](adr/046-gitleaks-pre-commit-via-config-hook.md) を参照する。
+
+Git 2.54 以降は、macOS では Homebrew 版、Linux と WSL では git-core PPA 版を `run_once_before_10-install-packages` が導入し、Windows では WinGet Configuration の `Git.Git` で導入する。macOS では `~/.zprofile` が Homebrew 版を Apple Git より優先させる（[各シェルの読み込み経路](#各シェルの読み込み経路)）。Codespaces と Dev Container ではイメージ内の Git を使い、置き換えない（[README](../README.md#dev-container-ローカル)）。
+
+`run_after_40-check-git-hooks` は `chezmoi apply` のたびに、実際に解決された Git の `git hook list` で `dotfiles-gitleaks` が有効かを確認する。無効なら、Git の版が古いのか設定が届いていないのかを区別して警告する。apply は失敗させず、Git も変更しない。
 
 更新と確認は [`operations.md`](operations.md#git-pre-commit-フック)、症状別の復旧は [`troubleshooting.md`](troubleshooting.md#設定ベースフックが全リポジトリで動いていない) を参照する。
 
@@ -59,7 +63,7 @@ gitleaks の pre-commit は、global gitconfig の設定ベースフック `dotf
 
 理由付き例外は次のとおりである。
 
-- Windows の `e` は、Microsoft Edit を winget/DSC で管理する Windows 固有機能である（ADR-011）
+- Windows の `e` は、Microsoft Edit を winget/DSC で管理する Windows 固有機能である（ADR-011）。PowerShell の `EDITOR` は `edit` とし、winget が PATH に配置した実体を使う
 - Terraform は公式の PowerShell completion を提供していないため、補完はzshだけで提供する
 - RadicleはWindows向け公式配布を確認できないため、`rad` の補完はzshだけで提供する
 - bubblewrap は Linux と WSL の sandbox backend に必要である。macOS は Seatbelt、Windows は ProcessContainer を使うため導入しない
@@ -74,7 +78,7 @@ helm、gh、azd、trivy、kubectl、Azure CLIの補完はzshとPowerShellの両�
 
 ## コミット署名
 
-1Password SSH エージェントで SSH 署名する。`gpg.ssh.program` は環境別: macOS `/Applications/1Password.app/.../op-ssh-sign`、Linux `/opt/1Password/op-ssh-sign`、WSL `~/.local/bin/op-ssh-sign-wrapper.sh`（ADR-012: `op-ssh-sign-wsl.exe` の CRLF 出力を補正）、Windows `C:/Users/<windowsUser>/.../op-ssh-sign.exe`。Dev Container / Codespaces では `commit.gpgsign = false`。
+1Password SSH エージェントで SSH 署名する。`gpg.ssh.program` は環境別: macOS `/Applications/1Password.app/.../op-ssh-sign`、Linux `/opt/1Password/op-ssh-sign`、WSL `~/.local/bin/op-ssh-sign-wrapper.sh`（ADR-012: `op-ssh-sign-wsl.exe` の CRLF 出力を補正。bash の `set -o pipefail` と process substitution を使うため、`/usr/bin/env bash` で bash を解決できる必要がある）、Windows `C:/Users/<windowsUser>/.../op-ssh-sign.exe`。Dev Container / Codespaces では `commit.gpgsign = false`。
 
 ## PATH 管理（非対話シェル対応）
 
@@ -93,7 +97,7 @@ helm、gh、azd、trivy、kubectl、Azure CLIの補完はzshとPowerShellの両�
 
 ただし macOS の login zsh では、並び順までは揃わない。`~/.zshenv` が `~/.profile` を読んだ後に `/etc/zprofile` が `path_helper` を実行し、`/etc/paths` に載るシステムディレクトリを先頭へ、それ以外を末尾へ移す。`~/.profile` は `__DOTFILES_PROFILE_LOADED` により再実行されないため、`~/.local/bin` や mise shims は `/usr/bin` より後ろに置かれたままになる。
 
-`~/.zprofile` はこのうち `/opt/homebrew/opt/git/bin` だけを先頭へ戻す。gitleaks の設定ベースフックが git 2.54 以降を必要とするためである（ADR-020）。他のディレクトリを戻さないのは、システムツール全般を shadow したときの影響範囲を限定するためである。
+`~/.zprofile` はこのうち `/opt/homebrew/opt/git/bin` だけを先頭へ戻す。gitleaks の設定ベースフックが git 2.54 以降を必要とするためである（ADR-046）。他のディレクトリを戻さないのは、システムツール全般を shadow したときの影響範囲を限定するためである。
 
 ### macOS GUI アプリ経由の PATH 注入
 
@@ -129,14 +133,15 @@ mise は npm ツールの推移依存関係を `~/.config/mise/locks/` の `aube
 
 Windows で cargo が `windows-msvc` ターゲットをビルドするには MSVC の `link.exe` が必要（[ADR-017](adr/017-msvc-linker-env-var-override-windows.md)）。winget で導入する Coreutils for Windows の `link.exe`（ハードリンク作成コマンド）と名前が衝突し、Machine PATH 側が優先されるため PATH の並び替えでは解決できない。
 
-- `reference/windows/configuration.dsc.yaml` で Visual Studio 2022 Build Tools + C++ ワークロード (`Microsoft.VisualStudio.Workload.VCTools`) を導入
+- `reference/windows/configuration.dsc.yaml` で Visual Studio 2022 Build Tools + C++ ワークロード (`Microsoft.VisualStudio.Workload.VCTools`) を導入する。Build Tools 本体は通常権限の `WinGetPackage` で管理する。C++ ワークロードは `PSDscResources/Script` で管理し、`vswhere.exe` で MSVC の `link.exe` を検査して、不足するときだけ Visual Studio Installer を UAC 昇格して実行する
 - `run_onchange_after_20-resolve-msvc-linker.ps1` が `vswhere.exe` で現在の `link.exe` を解決し、ユーザー環境変数 `CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER` に設定する。PATH に依存しないため $PROFILE を読まないシェル（GitHub Copilot のエージェント等）でも有効
-- `{{ now }}` を script hash に埋め込み `chezmoi apply` の度に再評価するため、VS Build Tools の更新でツールセットのバージョンフォルダが変わっても追従する
+- `{{ now }}` を script hash に埋め込み `chezmoi apply` の度に再評価するため、VS Build Tools の更新でツールセットのバージョンフォルダが変わっても追従する。解決結果が現在値と同じ場合は書き込まない
+- `vswhere.exe` または MSVC の `link.exe` が見つからない場合は、メッセージを表示して正常終了し、`chezmoi apply` を止めない
 
 ## セットアップスクリプトの実行順
 
 chezmoi は `run_*_before_*`、通常ファイル、`run_*_after_*` の順に適用し、同じフェーズではファイル名の番号順に実行する。全件一覧は変化しやすいため、gh-stack の導入と Git hook の確認を含む全実装は `home/run_*` を正本とする。
 
-mise 関連では、本体を導入する `run_once_before_20-install-mise`、lockfile 変更を同期する `run_onchange_after_15-mise-sync-tools`、通常適用時にツールを導入する `run_once_after_20-mise-install`、macOS の shim symlink を更新する `run_onchange_after_21-link-mise-shims`、LSP 用 TypeScript を確認する `run_after_22-install-typescript-lsp` の依存関係を保つ。通常ファイルの適用時に lockfile と `locks/` sidecar が揃ってから同期フックが動く。変更時は、mise 本体と設定の配置前に `mise install` を実行しないこと、LSP 用 TypeScript の導入前に Node が利用可能であること、Codespaces と Dev Container の分岐を壊さないことを確認する。
+macOS と Linux では、`run_once_before_10-install-packages` が mise の導入より前に rustup を導入する（ADR-016）。mise 関連では、本体を導入する `run_once_before_20-install-mise`、lockfile 変更を同期する `run_onchange_after_15-mise-sync-tools`、通常適用時にツールを導入する `run_once_after_20-mise-install`、macOS の shim symlink を更新する `run_onchange_after_21-link-mise-shims`、LSP 用 TypeScript を確認する `run_after_22-install-typescript-lsp` の依存関係を保つ。通常ファイルの適用時に lockfile と `locks/` sidecar が揃ってから同期フックが動く。変更時は、mise 本体と設定の配置前に `mise install` を実行しないこと、LSP 用 TypeScript の導入前に Node が利用可能であること、Codespaces と Dev Container の分岐を壊さないことを確認する。
 
 `.ps1` スクリプトの実行系は `.chezmoi.toml.tmpl` の `[interpreters.ps1]` で `pwsh -NoLogo -NoProfile -File` に固定している（ADR-023）。プロファイルを読まないため、スクリプトは Machine+User の PATH に載るものだけに依存できる。プロファイル経由でしか PATH に入らないツールは使えない。

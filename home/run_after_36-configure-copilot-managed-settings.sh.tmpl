@@ -26,7 +26,7 @@ JSON
 command -v jq >/dev/null 2>&1 || fail "jq not found on PATH."
 {{- if or .codespaces .devcontainer }}
 # File-based managed sandbox.enabled stays on even where no sandbox backend
-# works, so every shell command would fail. Keep ADR-026's container default.
+# works, so every shell command would fail. Keep ADR-045's container default.
 managed="$(jq -c 'del(.sandbox)' <<<"${managed}")" ||
   fail "cannot parse managed settings."
 {{- end }}

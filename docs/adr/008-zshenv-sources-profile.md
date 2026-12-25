@@ -12,7 +12,7 @@ VS Code 統合ターミナルで `terminal.integrated.profiles.osx` の args を
 
 ## Decision
 
-`~/.zshenv`（`home/dot_zshenv.tmpl`）で `~/.profile` を source する。`~/.profile` 側の `__DOTFILES_PROFILE_LOADED` ガードが二重実行を抑止するため、login zsh で `~/.zprofile` 経由でも読まれるケースや nested zsh でもコストは 1 回だけ。
+`~/.zshenv` で `~/.profile` を source する。`~/.profile` 側の `__DOTFILES_PROFILE_LOADED` ガードが二重実行を抑止するため、login zsh で `~/.zprofile` 経由でも読まれるケースや nested zsh でもコストは 1 回だけ。
 
 ## Consequences
 

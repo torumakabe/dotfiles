@@ -10,9 +10,11 @@ Accepted
 
 現在の管理対象端末は、macOS の Homebrew 版、Linux と WSL の git-core PPA、Windows の Git for Windows により、すべて Git 2.54 以降を使う。Dev Container も README で Git 2.54 以降を利用条件としている。テンプレートが追加で保護するのはこの条件を満たさない環境だけであり、そのために二つの起動スクリプト、同期テスト、既存リポジトリの監査関数を維持していた。
 
+本 ADR は ADR-018 を置き換え、ADR-020 のうち `init.templateDir` との併用を廃止する。
+
 ## Decision
 
-ADR-018 を置き換え、`init.templateDir`、テンプレート用の pre-commit、`git-hooks-audit` / `Invoke-GitHooksAudit`、二つの起動スクリプトの同期テストを廃止する。gitleaks の pre-commit は ADR-020 の設定ベースフックだけで配布する。
+`init.templateDir`、テンプレート用の pre-commit、`git-hooks-audit` / `Invoke-GitHooksAudit`、二つの起動スクリプトの同期テストを廃止する。gitleaks の pre-commit は ADR-020 の設定ベースフックだけで配布する。
 
 ## Consequences
 

@@ -7,11 +7,11 @@ Accepted
 ## Context
 
 ADR-031 で導入した専用 cache、環境変数、PowerShell command rewrite は不要になったため、
-Windows も GitHub Copilot CLI が管理する uv の既定 cache を使う。
+Windows も GitHub Copilot CLI が管理する uv の既定 cache を使う。本 ADR で ADR-031 を置き換える。
 
 ## Decision
 
-Windows も GitHub Copilot CLI が管理する uv 既定 cache を使う。旧専用 cache からの移行は完了し、設定同期に移行用の削除処理を残さない。旧専用 cache に関する既存の data、環境変数、filesystem grant は保持する。
+Windows も GitHub Copilot CLI が管理する uv 既定 cache を使う。旧専用 cache に関する既存の data、環境変数、filesystem grant は保持する。
 
 ## Consequences
 

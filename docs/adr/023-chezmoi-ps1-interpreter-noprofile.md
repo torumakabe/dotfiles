@@ -12,10 +12,10 @@ chezmoi の既定の `.ps1` 実行はユーザープロファイルを読み込�
 
 ## Decision
 
-`home/.chezmoi.toml.tmpl` の `[interpreters.ps1]` を `pwsh -NoLogo -NoProfile -File` に固定する。プロファイル由来の副作用を排除し、スクリプトは Machine+User の PATH を使う。
+chezmoi 設定の `[interpreters.ps1]` を `pwsh -NoLogo -NoProfile -File` に固定する。プロファイル由来の副作用を排除し、スクリプトは Machine+User の PATH を使う。
 
 ## Consequences
 
 - chezmoi のスクリプトは、プロファイルの関数や PATH 追加に依存できなくなる。Windows の mise 管理ツールの実行パスは ADR-013 と ADR-037 で扱う。
-- 設定変更であるため、反映には `chezmoi init` の再実行が必要になる。
+- chezmoi 設定の変更であるため、各端末で設定を再生成するまで反映されない。手順は [`troubleshooting.md`](../troubleshooting.md#warning-config-file-template-has-changed) を参照する。
 - chezmoi 以外がプロファイルを読み込んで起動する PowerShell には、この設定は適用されない。

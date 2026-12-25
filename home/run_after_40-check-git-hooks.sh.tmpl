@@ -3,7 +3,7 @@
 # gitleaks の pre-commit フックが実際に届いているかを apply のたびに報告する。
 #
 # 制約:
-#   ADR-020 の設定ベースフックは git >= 2.54 でしか解釈されない。それより古い
+#   ADR-046 の設定ベースフックは git >= 2.54 でしか解釈されない。それより古い
 #   git は [hook] セクションを警告なく無視するため、設定を配っただけでは保護が
 #   効いているか分からない。
 #
@@ -14,7 +14,7 @@
 #   を区別できないので使わない。
 #
 # 関連:
-#   - docs/adr/020-git-hooks-via-config.md
+#   - docs/adr/046-gitleaks-pre-commit-via-config-hook.md
 #
 # このスクリプトは apply を失敗させない。保護の有無を伝えるだけである。
 
@@ -78,7 +78,7 @@ cat >&2 <<EOF
 Warning: the gitleaks config-based hook is not active (${git_version}).
   Commits are not scanned for secrets.
 ${remediation}
-  See docs/adr/020-git-hooks-via-config.md
+  See docs/adr/046-gitleaks-pre-commit-via-config-hook.md
 
 EOF
 {{- end -}}

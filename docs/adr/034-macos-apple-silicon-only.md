@@ -12,9 +12,9 @@ Intel 向け分岐を維持すると、macOS 用の成果物と SHA-256 pin、Ho
 
 ## Decision
 
-macOS のサポート対象を Apple Silicon (arm64) 限定とし、Intel Mac 向けの分岐を実装に持たない。具体的には chezmoi bootstrap の `darwin-amd64` 取得、rustup の `x86_64-apple-darwin` 系分岐、Homebrew 検出における Intel prefix (`/usr/local`) フォールバックを置かない。
+macOS のサポート対象を Apple Silicon (arm64) 限定とし、Intel Mac 向けの分岐を実装に持たない。chezmoi の bootstrap、rustup の導入、Homebrew の検出のいずれにも Intel 向けの分岐を置かない。
 
-Intel Mac では install.sh が `unsupported platform: darwin-amd64` で停止する。暗黙に中途半端な導入が進むことを避け、非対応であることを早い段階で示す。
+Intel Mac ではインストールスクリプトが非対応のプラットフォームとして停止する。暗黙に中途半端な導入が進むことを避け、非対応であることを早い段階で示す。
 
 例外として、pnpm 等が全プラットフォーム向けの任意依存を記録した生成物（mise lockfile の sidecar など）に含まれる `x64` エントリは手動編集しない。内容はツールの解決結果であり、手で書き換えても次の生成で失われるため。
 

@@ -38,7 +38,7 @@ gh extension upgrade gh-stack --dry-run
 
 POSIX の同期処理は JSONC コメントを解析できないため、設定はコメントなしの JSON で保存する。両 OS の同期処理は JSON 全体を再シリアライズし、インデントとキー順は変わる場合がある。
 
-利用者は `/sandbox enable` と `/sandbox disable` で値を変更でき、変更後の boolean 値も次回の適用で維持される。ただし管理設定の `sandbox.enabled: true` を配置する環境では、`/sandbox disable` はそのセッションだけに効く（[管理設定の sandbox](#エンタープライズ管理設定の-sandbox)）。コンテナでの手動有効化は互換性調査の対象であり、このリポジトリは動作を保証しない。GitHub Copilot CLI が sandbox 外での再実行方法を常に提示するとは限らない。WinGet Configuration は GitHub Copilot CLI パッケージの導入だけを担い、設定ファイルは配布しない。環境別の初期値を採用した判断は [ADR-026](adr/026-copilot-cli-sandbox-environment-defaults-and-explicit-setting-preservation.md) を参照する。
+利用者は `/sandbox enable` と `/sandbox disable` で値を変更でき、変更後の boolean 値も次回の適用で維持される。ただし管理設定の `sandbox.enabled: true` を配置する環境では、`/sandbox disable` はそのセッションだけに効く（[管理設定の sandbox](#エンタープライズ管理設定の-sandbox)）。コンテナでの手動有効化は互換性調査の対象であり、このリポジトリは動作を保証しない。GitHub Copilot CLI が sandbox 外での再実行方法を常に提示するとは限らない。WinGet Configuration は GitHub Copilot CLI パッケージの導入だけを担い、設定ファイルは配布しない。環境別の初期値を採用した判断は [ADR-045](adr/045-copilot-cli-sandbox-user-settings.md) を参照する。
 
 更新後は GitHub Copilot CLI を再起動し、`/sandbox` の General、Auth、Filesystem、Network の各タブを確認する。Linux 系では `sandbox.enabled` が `true` または未設定の場合だけ bubblewrap 診断が実行され、`false` の場合は probe が省略される。
 
@@ -51,6 +51,8 @@ Linux、WSL2、macOS、Windows、Codespaces、Dev Container でリモートブ�
 `allowBypass: true` により、セッション内では許可プロンプトから個々のコマンドを sandbox 外で実行でき、`/sandbox disable`（CLI）や `/sandbox off`（app）でそのセッションの残りだけ無効にできる。この無効化は保存されず、新しいセッションは再び sandbox を有効にして開始する。managed の `allowBypass` を省略すると、app はセッションの無効化操作をロック表示するため、`true` を明示する。
 
 ファイル配置方式の `sandbox.enabled: true` は sandbox を利用できないホストでも有効のままになり、shell command が失敗する。このため Codespaces と Dev Container では `sandbox` キーを配置しない。組織が別の managed settings で sandbox を制限している場合は、より厳しい値が優先される。
+
+既定の sandbox を恒久的に無効にするには、配布元の `copilot-managed-settings.json` から `sandbox` キーを削除して `chezmoi apply` を実行する。managed-settings.json の書き込み権限がない場合、同期処理は POSIX では sudo を、Windows では管理者権限への昇格を求める。
 
 ### uv cache の sandbox grant
 
@@ -352,7 +354,7 @@ chezmoi apply
 PYTHONDONTWRITEBYTECODE=1 uv run -m unittest discover -s tests
 ```
 
-## プラットフォーム契約の運用確認
+## プラットフォーム機能契約の運用確認
 
 開発者は公開関数、alias、補完、ツール導入を変更した後、契約とmise設定の回帰検査を実行する。
 
@@ -366,7 +368,7 @@ GitHub Copilot の管理設定は、各対象環境で配置、既存設定の�
 
 ## git pre-commit フック
 
-gitleaks の pre-commit は設定ベースフックだけで配布する。配布方式と保証範囲は [ADR-020](adr/020-git-hooks-via-config.md) と [ADR-043](adr/043-retire-init-templatedir-git-hook.md) を参照する。
+gitleaks の pre-commit は設定ベースフックだけで配布する。配布方式と保証範囲は [ADR-046](adr/046-gitleaks-pre-commit-via-config-hook.md) を参照する。
 
 ```bash
 chezmoi edit ~/.local/bin/gitleaks-pre-commit && chezmoi apply

@@ -10,11 +10,11 @@ Accepted
 
 ## Decision
 
-`home/dot_config/mise/config.toml.tmpl` の `lockfile_platforms` を対象環境の定義元とする。環境変数を独自に配布せず、mise 2026.4.8 以降の[標準設定](https://github.com/jdx/mise/pull/8966)を使う。
+mise のグローバル設定 `lockfile_platforms` を対象環境の定義元とする。環境変数を独自に配布せず、mise 2026.4.8 以降の[標準設定](https://github.com/jdx/mise/pull/8966)を使う。
 
 musl 系は対象外、macOS は Apple Silicon 限定（ADR-034）とし、Windows ARM64 も対象に含める。具体的な集合と操作方法は [`operations.md`](../operations.md#対象プラットフォームの定義元) に記載する。
 
-`mise-upgrade` の明示的な `--global --platform ...` は維持する。lockfile を削除して再生成する際、設定が欠落していても意図した集合を指定するためである。両シェルと文書の集合は、config から導出した値で一致を検査する。
+`mise-upgrade` は lockfile の再生成時にも対象プラットフォームを明示的に指定する。lockfile を削除して再生成する際、設定が欠落していても意図した集合を指定するためである。両シェルと文書の集合は、config から導出した値で一致を検査する。
 
 ## Consequences
 

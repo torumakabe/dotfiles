@@ -53,7 +53,7 @@ GitHub の既定の `universal` イメージは、設定ベースの gitleaks �
 
 ### Dev Container (ローカル)
 
-利用するイメージは、PATH で選ばれる `git` が 2.54 以上であることを前提とする（[ADR-020](docs/adr/020-git-hooks-via-config.md)）。`git --version` で確認し、古い場合はイメージまたは Git feature を更新する。dotfiles はイメージ内の Git を張り替えない。
+利用するイメージは、PATH で選ばれる `git` が 2.54 以上であることを前提とする（[ADR-046](docs/adr/046-gitleaks-pre-commit-via-config-hook.md)）。`git --version` で確認し、古い場合はイメージまたは Git feature を更新する。dotfiles はイメージ内の Git を張り替えない。
 
 VS Code の **Dotfiles** 設定で次を指定する。
 

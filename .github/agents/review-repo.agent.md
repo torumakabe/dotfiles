@@ -16,7 +16,8 @@ description: リポジトリの指示、文書、ADR、chezmoi・mise の設定�
 
 ## instructions、agents、skills と記述の配置
 
-- `.github/copilot-instructions.md` と `.github/agents/` はこのリポジトリ用、`.copilot/copilot-instructions.md` は配布用として、スコープ、重複、競合を確認する
+- `.github/copilot-instructions.md`、`.github/instructions/`、`.github/agents/` はこのリポジトリ用、`.copilot/copilot-instructions.md` は配布用として、スコープ、重複、競合を確認する
+- `.github/instructions/*.instructions.md` の `applyTo` が実在するパスに一致するか確認する
 - 指示、エージェント、コードコメント、文書を[記述の置き場所](../../.copilot/copilot-instructions.md#記述の置き場所)と[リポジトリの割り当て](../copilot-instructions.md#記述の置き場所)に照合する。モデルの一般知識や重複は削除を優先し、必要な情報は正本を参照する。単に別ファイルへ移すだけにしない
 - `.github/agents/*.agent.md` の `name` がファイル名から `.agent.md` を除いた名前と一致し、`description` で依頼に合うエージェントを選べるか確認する
 - 配布用 agent と skill の有無は git 管理中のファイルと [GitHub Copilot の管理対象](../../docs/copilot.md#管理対象) に照合する。プラグインや `gh skill` で管理する外部 skill にローカルの `SKILL.md` を要求しない
@@ -46,7 +47,7 @@ description: リポジトリの指示、文書、ADR、chezmoi・mise の設定�
 - `home/.chezmoiignore` の OS 条件と実在する配布物、`home/.chezmoi.toml.tmpl` の変数の意味が一致するか確認する
 - `home/run_once*` の bootstrap と migration を区別する。migration が存在する場合は追加時の commit や ADR で旧状態と削除条件を確認し、条件を満たすものだけ関連テストと文書を含めて削除を提案する。再実行が不要なら scriptState を変更しない
 
-## mise とプラットフォーム契約
+## mise とプラットフォーム機能契約
 
 - `home/dot_config/mise/config.toml.tmpl`、`home/run_once_before_10-install-packages.sh.tmpl`、`home/run_once_before_15-install-copilot-cli.sh.tmpl` の重複と欠落、ADR-033 の `azd` と GitHub Copilot CLI の管理範囲を確認する
 - lockfile と backend の操作は[リポジトリの mise 操作規則](../copilot-instructions.md#mise-操作のトラップ)に照合する。実機を確認できる場合は、`mise ls` の Source が空の孤児ツールと余剰版も調べる
@@ -61,7 +62,7 @@ description: リポジトリの指示、文書、ADR、chezmoi・mise の設定�
 
 ## ADR と stored memories
 
-- `docs/adr/INDEX.md` と実ファイルの番号、Status、置換関係を照合する。決定と実装の詳しいレビューは `manage-adr` を使う
+- `docs/adr/INDEX.md` と実ファイルの番号、Status、置換関係を照合する。照合の基準は [ADR の規則](../instructions/adr.instructions.md)、決定と実装の詳しいレビューは `manage-adr` を使う
 - memory は利用可能な取得機能または提供資料の範囲で citations と ADR との重複を確認する。ADR 化と元 memory の参照化は `manage-adr` の「stored memories からの作成」に従う
 
 ## 報告

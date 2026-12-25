@@ -2,11 +2,11 @@
 
 このリポジトリは **chezmoi** と **mise** でクロスプラットフォームの dotfiles を管理している。
 
-このファイルと `.github/agents/` はリポジトリ自身用、`home/` 配下は開発環境への配布用である。配布する GitHub Copilot 設定の対象と適用範囲は `docs/copilot.md` を参照する。
+このファイル、`.github/instructions/`、`.github/agents/` はリポジトリ自身用、`home/` 配下は開発環境への配布用である。配布する GitHub Copilot 設定の対象と適用範囲は `docs/copilot.md` を参照する。
 
 ## 知識ソース
 
-- **設計判断**: `docs/adr/INDEX.md`（形式と一覧）
+- **設計判断**: `docs/adr/INDEX.md`（一覧）
 - **運用ノート**: `docs/architecture.md` / `docs/operations.md` / `docs/troubleshooting.md` / `docs/copilot.md`
 - **エージェント**: `.github/agents/` の `manage-adr`（ADR ライフサイクル）、`review-repo`（リポジトリ整頓）
 
@@ -17,6 +17,11 @@
 - 判断の記録は `docs/adr/`
 - 手順と構造の文書は `docs/`
 - 回避策の撤去条件と対象範囲は「ワークアラウンド（定期チェック対象）」へ集約する
+
+## ADR
+
+- ADR を作成、変更、レビューするとき、または ADR にするか判断するときは、[`.github/instructions/adr.instructions.md`](instructions/adr.instructions.md) に従う
+- 実装の変更が Accepted な ADR の決定と矛盾する場合は、実装を決定に合わせるか、ADR の置換を提案する
 
 ## プラットフォーム機能契約
 

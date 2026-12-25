@@ -17,7 +17,7 @@ global の `core.hooksPath` を廃止し、`init.templateDir = ~/.config/git/tem
 ## Consequences
 
 - `init.templateDir` は `git init` / `git clone` 時にコピーされ、既存ファイルを上書きしない。配布後の hook の変更は、そのリポジトリ内に限られる。
-- 既存リポジトリへの配布には backfill が必要になる。操作は [`troubleshooting.md`](../troubleshooting.md#新規リポジトリに-gitleaks-pre-commit-hook-が入らない) に記載する。
+- 既存リポジトリへの配布には backfill が必要になる。操作は廃止時点の [`troubleshooting.md`](https://github.com/torumakabe/dotfiles/blob/2df5d9485bebf84e3e1108c7bc79ca6bde35d92a/docs/troubleshooting.md#新規リポジトリに-gitleaks-pre-commit-hook-が入らない) に記載していた。
 - 他プロジェクトの hook マネージャが特定リポジトリの `.git/hooks/pre-commit` を上書きしても、影響はそのリポジトリ内に閉じる。
 - テンプレートディレクトリは `hooks/pre-commit` のみを持ち、Git 既定の `*.sample` 等は引き継がない（この用途では無害・許容）。
 - Windows: hook 本体の POSIX `sh` 互換要件（Git for Windows が `/usr/bin/env bash` を WSL の bash.exe に解決し `C:/...` パスを開けない問題への対応）は変わらず適用される。

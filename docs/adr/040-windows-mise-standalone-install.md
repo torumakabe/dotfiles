@@ -12,10 +12,10 @@ Accepted
 
 ## Decision
 
-- Windows bootstrap は、release tag と SHA-256 を固定した[公式 standalone installer の install.ps1](https://raw.githubusercontent.com/jdx/mise/v2026.10.23/packaging/standalone/install.ps1) を検証して使用し、`~/.local/bin/mise.exe` と `mise-shim.exe` を配置する。
+- Windows bootstrap は、release tag と SHA-256 を固定した公式 standalone installer を検証して使用し、`~/.local/bin` に mise 本体と shim 実行ファイルを配置する。導入の詳細は [`operations.md`](../operations.md#本体の導入元) を参照する。
 - 有効な既存の直接導入版は版を問わず保持する。既存の直接導入実体が破損している場合は失敗とし、自動置換しない。
-- 日常更新は全 OS で `mise-self-update` から `mise self-update --yes --no-plugins` を実行し、成功後に `mise reshim` を行う。WinGet 管理下の自己更新保護は解除しない。
-- Windows DSC は mise の導入と pin を管理しない。旧 WinGet 版からの移行は完了し、pin 解除、旧版警告、WinGet 実体の探索 fallback は残さない。
+- 日常更新は全 OS で `mise-self-update` から mise の組み込み updater を実行し、成功後に shim を再生成する。WinGet 管理下の自己更新保護は解除しない。
+- Windows DSC は mise の導入と pin を管理しない。WinGet 版の実体を探索する fallback は持たない。
 - mise は直接導入に一本化する。config、lockfile、installs は維持し、bootstrap で自動 force uninstall や自動削除は行わない。
 - CopilotApp、GitHub Copilot、Rustup など他のパッケージの pin 方針と、macOS、Linux、WSL の bootstrap 方針は変更しない。
 

@@ -14,7 +14,7 @@
 # /opt/homebrew/opt/git/bin は git 関連の実行ファイルしか持たないため、
 # 影響範囲が git に閉じる。
 #
-# 目的は ADR-020 の設定ベースフック (git >= 2.54) を login shell 由来の
+# 目的は ADR-046 の設定ベースフック (git >= 2.54) を login shell 由来の
 # git でも有効にすること。Apple Git 2.50 では [hook] が警告なく無視される。
 if [ -d /opt/homebrew/opt/git/bin ]; then
   PATH="/opt/homebrew/opt/git/bin:$(printf '%s' "$PATH" | sed -e 's|/opt/homebrew/opt/git/bin:||g' -e 's|:/opt/homebrew/opt/git/bin||g')"
