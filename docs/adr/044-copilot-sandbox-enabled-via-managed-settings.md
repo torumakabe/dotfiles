@@ -22,7 +22,7 @@ Codespaces と Dev Container では `sandbox` キーを配置せず、ADR-045 �
 
 ## Consequences
 
-- Codespaces と Dev Container 以外では、利用者設定の `sandbox.enabled: false` は効果を持たない。恒久的に無効にするには、このリポジトリの配布元から `sandbox` キーを削除して再適用する必要があり、権限昇格を伴う。手順は [`operations.md`](../operations.md#エンタープライズ管理設定の-sandbox) を参照する。
+- Codespaces と Dev Container 以外では、利用者設定の `sandbox.enabled: false` は効果を持たない。恒久的に無効にするには、このリポジトリの配布元から `sandbox` キーを削除して再適用する必要があり、権限昇格を伴う。手順は [`copilot.md`](../copilot.md#管理設定による既定の有効化) を参照する。
 - 端末の managed-settings.json にこのリポジトリ以外が書いた値は、次回の `chezmoi apply` で失われる。
 - 管理設定は端末全体に適用され、このリポジトリ以外の作業のセッションにも及ぶ。
 - 管理設定がある端末では VS Code の Claude と Codex harness が無効になる。この制約は既存の `model` と `fusionTier` の配布で既に生じている。

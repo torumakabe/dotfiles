@@ -12,7 +12,7 @@ Accepted
 
 ## Decision
 
-- Windows bootstrap は、release tag と SHA-256 を固定した公式 standalone installer を検証して使用し、`~/.local/bin` に mise 本体と shim 実行ファイルを配置する。導入の詳細は [`operations.md`](../operations.md#本体の導入元) を参照する。
+- Windows bootstrap は、release tag と SHA-256 を固定した公式 standalone installer を検証して使用し、`~/.local/bin` に mise 本体と shim 実行ファイルを配置する。導入の詳細は [`operations.md`](../operations.md#mise-本体の更新) を参照する。
 - 有効な既存の直接導入版は版を問わず保持する。既存の直接導入実体が破損している場合は失敗とし、自動置換しない。
 - 日常更新は全 OS で `mise-self-update` から mise の組み込み updater を実行し、成功後に shim を再生成する。WinGet 管理下の自己更新保護は解除しない。
 - Windows DSC は mise の導入と pin を管理しない。WinGet 版の実体を探索する fallback は持たない。

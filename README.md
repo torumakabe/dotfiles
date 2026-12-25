@@ -11,7 +11,7 @@ Linux / macOS / WSL / Windows / Codespaces / Dev Container で、できるだけ
 - **GitHub Copilot の設定**: GitHub Copilot CLI、GitHub Copilot app、VS Code が共通に読むカスタム指示と MCP 設定、GitHub Copilot CLI 固有の sandbox とプラグイン設定を管理する
 - **安全寄りの既定値**: `gitleaks` の pre-commit フックと GitHub Copilot local sandbox を設定する
 
-詳細は [`docs/architecture.md`](docs/architecture.md) と [`docs/copilot.md`](docs/copilot.md) を参照。
+しくみは [`docs/architecture.md`](docs/architecture.md)、GitHub Copilot の設定は [`docs/copilot.md`](docs/copilot.md) を参照。
 
 ## 対応環境
 
@@ -37,8 +37,8 @@ cd ~/dotfiles
 - **Windows username**: WSL のみ。1Password の WSL 連携パスに使う
 - **Corp username**: 任意。企業用 Git 設定に使う
 
-`mise install` がレート制限で失敗した場合は [`docs/operations.md`](docs/operations.md#mise-の保守) を参照。
-GitHub Copilot local sandbox の初回値、設定保持、確認手順は [`docs/operations.md`](docs/operations.md#github-copilot-local-sandbox-の既定値) を参照。
+`mise install` がレート制限で失敗した場合は [`docs/operations.md`](docs/operations.md#github-api-のレート制限) を参照。
+GitHub Copilot local sandbox の既定値は [`docs/copilot.md`](docs/copilot.md#local-sandbox) を参照。`chezmoi apply` は端末の GitHub Copilot 管理設定ファイルを置き換えるため、組織がこのファイルを配布している端末では[事前に確認する](docs/copilot.md#管理設定による既定の有効化)。
 
 ### GitHub Codespaces
 
@@ -53,7 +53,7 @@ GitHub の既定の `universal` イメージは、設定ベースの gitleaks �
 
 ### Dev Container (ローカル)
 
-利用するイメージは、PATH で選ばれる `git` が 2.54 以上であることを前提とする（[ADR-046](docs/adr/046-gitleaks-pre-commit-via-config-hook.md)）。`git --version` で確認し、古い場合はイメージまたは Git feature を更新する。dotfiles はイメージ内の Git を張り替えない。
+利用するイメージは、PATH で選ばれる `git` が 2.54 以上であることを前提とする。gitleaks の pre-commit フックが必要とするためである。`git --version` で確認し、古い場合はイメージまたは Git feature を更新する。dotfiles はイメージ内の Git を張り替えない。
 
 VS Code の **Dotfiles** 設定で次を指定する。
 
@@ -68,9 +68,9 @@ GITHUB_TOKEN=$(gh auth token) mise install --yes
 chezmoi apply
 ```
 
-`mise install` は作成時にはスキップする。最後の `chezmoi apply` は、認証やツール導入を待っていたセットアップ処理を再実行する。追加の注意点は [`docs/troubleshooting.md`](docs/troubleshooting.md#dev-container-で-mise-ツールが入っていない) を参照。
+`mise install` は作成時にはスキップする。最後の `chezmoi apply` は、認証やツール導入を待っていたセットアップ処理を再実行する。うまくいかない場合は [`docs/troubleshooting.md`](docs/troubleshooting.md#dev-container) を参照。
 
-このリポジトリ自体を Dev Container で開発する場合は `.devcontainer/devcontainer.json` を使う。構成の意図と起動後の手順は [`docs/operations.md`](docs/operations.md#このリポジトリを-dev-container-で開発する) を参照。
+このリポジトリ自体を Dev Container で開発する場合は [`docs/maintenance.md`](docs/maintenance.md#開発環境) を参照。
 
 ### Windows
 
@@ -112,11 +112,13 @@ chezmoi apply
 chezmoi update
 ```
 
-`mise` 管理ツールと `uv tool` 管理ツールの更新、lockfile 再生成は [`docs/operations.md`](docs/operations.md) を参照。
+ツールの更新コマンドは [`docs/operations.md`](docs/operations.md#更新コマンドの一覧) を参照。
 
 ## 詳細ドキュメント
 
-- [`docs/operations.md`](docs/operations.md): `mise` と `uv tool` の更新、lockfile 再生成、pre-commit フック管理、`run_once_*` の再実行
-- [`docs/architecture.md`](docs/architecture.md): ディレクトリ構造、設計判断、プラットフォーム分岐
-- [`docs/copilot.md`](docs/copilot.md): GitHub Copilot の管理対象と、GitHub Copilot CLI の sandbox
-- [`docs/troubleshooting.md`](docs/troubleshooting.md): よくある失敗と復旧手順
+- [`docs/architecture.md`](docs/architecture.md)：しくみ。配布の流れ、環境ごとの違い、スクリプトの実行順、PATH
+- [`docs/operations.md`](docs/operations.md)：日常の操作。ツールの更新、設定とツールの変更
+- [`docs/copilot.md`](docs/copilot.md)：GitHub Copilot の管理対象と local sandbox
+- [`docs/troubleshooting.md`](docs/troubleshooting.md)：症状別の原因と対処
+- [`docs/maintenance.md`](docs/maintenance.md)：このリポジトリの保守。テスト、固定版の更新、実機での確認
+- [`docs/adr/INDEX.md`](docs/adr/INDEX.md)：設計判断の記録

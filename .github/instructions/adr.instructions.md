@@ -10,12 +10,7 @@ applyTo: "docs/adr/**"
 
 複数の選択肢から一つを選んだ設計判断のうち、根拠を残さないと半年後の見直しで同じ調査をやり直すことになるものを ADR にする。
 
-次の情報は ADR にせず、括弧内の場所に置く。
-
-- 回避策の撤去条件と対象範囲（`.github/copilot-instructions.md` の「ワークアラウンド（定期チェック対象）」）
-- 現在の構造と実装の対応（`docs/architecture.md`）
-- 操作手順と復旧手順（`docs/operations.md`、`docs/troubleshooting.md`）
-- 判断を伴わない事実の記録。プラットフォーム差分や上流の挙動など
+判断を伴わない事実、構造、手順、回避策の撤去条件は ADR にせず、[`docs.instructions.md`](docs.instructions.md#記述の置き場所) の割り当てに従って置く。
 
 ## 書くことと書かないこと
 

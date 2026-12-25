@@ -1,391 +1,258 @@
-# Troubleshooting
+# トラブルシューティング
 
-README に載せない復旧手順だけをまとめる。一般的な `chezmoi` / `mise` の仕様説明は各公式ドキュメントを参照。
+症状ごとに原因と対処をまとめる。各節の見出しは、表示されるメッセージか症状である。
 
-## WinGet blocking pin を確認・修復する
+- [セットアップと chezmoi](#セットアップと-chezmoi)
+- [mise](#mise)
+- [PATH とコマンド](#path-とコマンド)
+- [Git](#git)
+- [GitHub Copilot sandbox](#github-copilot-sandbox)
+- [Windows](#windows)
+- [Dev Container](#dev-container)
 
-`winget upgrade --all` で GitHub Copilot App、GitHub Copilot CLI、rustup が更新されないこと自体は正常である。これらは独自 updater を更新主体とし、DSC が blocking pin を設定する（[ADR-032](adr/032-protect-self-updated-winget-packages-with-blocking-pins.md)）。mise は直接導入のため pin 対象ではない（[ADR-040](adr/040-windows-mise-standalone-install.md)）。
+## セットアップと chezmoi
 
-現在の pin は次で確認する。
+### `warning: config file template has changed`
 
-```powershell
-winget pin list --source winget
-```
-
-WinGet 1.29.380 では、`pin list --id <ID> --exact` を指定しても一覧がIDで絞られない。表示された表のID列で、次の3件が `Blocking` になっていることを確認する。
-
-- `GitHub.CopilotApp`
-- `GitHub.Copilot`
-- `Rustlang.Rustup`
-
-独自 updater は blocking pin を解除せずに実行する。GitHub Copilot CLI は `copilot update`、rustup 自体は `rustup self update` を使う。
-
-WinGet に更新候補があり、WinGet の管理記録と実体を同期する場合は、`--force` で blocking pin を上書きする。
-
-```powershell
-winget upgrade --id <ID> --exact --source winget --disable-interactivity --force
-```
-
-カタログの最新版と WinGet の登録版が同じ場合、`winget upgrade` は更新候補なし（`0x8A15002B`）で終了し、`--force` を付けても登録を修復できない。この場合は同じ版を再導入して登録を上書きする。
-
-```powershell
-winget install --id <ID> --exact --source winget --disable-interactivity --force
-```
-
-独自 updater が自己更新した実体は WinGet の管理記録の外にあるため、`winget uninstall` を実行しても実体と PATH 上の起動先が残ることがある。アンインストール後は、対象コマンドが解決されないことを `Get-Command <name> -All` で確認し、残っていれば実体を手動で削除する。
-
-pin が欠落または別の種類になっている場合は、通常の対話型 PowerShell で DSC を再適用する。
-
-```powershell
-winget configure -f .\reference\windows\configuration.dsc.yaml
-```
-
-## `warning: config file template has changed`
-
-`.chezmoi.toml.tmpl` の更新後に出る。`chezmoi update` は設定を再生成しないため、`chezmoi init` を実行するまで毎回出続ける。
+`.chezmoi.toml.tmpl` が更新され、chezmoi の設定ファイルが古くなっている。リポジトリ名を付けて `chezmoi init` を実行する。リポジトリ名を省略すると、ソースディレクトリが空になる。
 
 ```bash
 chezmoi init torumakabe
 ```
 
-リポジトリ名を省略すると、ソースディレクトリが空になり `chezmoi update` が動かなくなる。必ず `torumakabe` を指定する。
+`windowsUser` と `corpUser` を変更する場合は、対話シェルで実行する。
 
-`windowsUser` / `corpUser` の入力を求めるのは stdin が TTY のときだけだが、非対話で実行しても既存の設定値は引き継ぐ。値を変更したいときは対話シェルで実行する。
+### `run_once_*` スクリプトが警告やエラーを出す
 
-## `mise install` が部分失敗する
+任意のツールの導入失敗は警告として表示され、適用は続く。表示されたコマンドを手動で再実行する。Oh My Zsh の取得や Docker の導入など、後続の処理に必要なものが失敗すると適用は止まる。原因を取り除いてから [`run_once_*` を再実行](operations.md#run_once_-の再実行)する。
 
-まず [`docs/operations.md`](operations.md#github-api-と-github_token) の手順で `GITHUB_TOKEN` を付けて再実行する。
+Codespaces 以外の Linux と macOS では、パッケージの導入で sudo のパスワードを求める。
 
-### `dependency sidecar ... path not found` で停止する
+### GitHub API や `gh extension install` が SAML 403 で失敗する
 
-mise lockfile の `aube.path` が指す `~/.config/mise/locks/` を、lockfile と同時に配布できていない状態である。TypeScript の版や npm の接続障害ではない。
+```text
+Resource protected by organization SAML enforcement.
+```
 
-リポジトリに対応する sidecar が含まれている場合は、設定と sidecar を先に適用してから全体を再適用する。
+GitHub CLI のトークンに、対象 organization の SAML SSO 承認がない。ブラウザーで `https://github.com/orgs/<organization>/sso` を開いて SSO を完了し、GitHub CLI を再認証してから再適用する。Windows と WSL は認証情報を別々に持つため、それぞれで実行する。
+
+```bash
+gh auth refresh --hostname github.com
+chezmoi apply
+```
+
+## mise
+
+### `mise install` が失敗する
+
+多くは GitHub API のレート制限である。[トークンを渡して再実行](operations.md#github-api-のレート制限)する。
+
+### `dependency sidecar ... path not found`
+
+lockfile が参照する `~/.config/mise/locks/` の sidecar が配置されていない。lockfile と sidecar を先に適用してから、全体を適用する。
 
 ```bash
 chezmoi apply ~/.config/mise/mise.lock ~/.config/mise/locks
 chezmoi apply
 ```
 
-lockfile を作成する側では、lockfile だけを手動で `chezmoi re-add` せず、`mise-upgrade` で lockfile と exact sidecar tree を一括更新する。管理方法は [ADR-029](adr/029-mise-lockfile-v2-sidecars.md) を参照する。
+lockfile や sidecar が壊れている場合は、`mise-upgrade` で作り直す。
 
-### lockfile を再生成する
+### `mise.lock has changed since chezmoi last wrote it?` と聞かれる
 
-lockfile または sidecar が破損している場合は、`mise-upgrade` で両方を再生成する。
+配置済みの `~/.config/mise/mise.lock` が、ソースと異なる。多くは、`lockfile_platforms` にない環境で `mise install` を実行し、エントリが増えたことが原因である。TTY のない環境では `could not open a new TTY` で止まる。
 
-```bash
-mise ls --missing
-mise-upgrade
-mise install
-```
-
-## GitHub Copilot sandbox が Linux で起動しない
-
-`sandbox.enabled` が `true` または未設定で、shell command の実行に失敗する場合は、bubblewrap と user namespace を確認する。`false` の場合、`chezmoi apply` の診断はこの probe を省略する。
+差分を確認し、残す必要のない変更であれば、lockfile をソースの内容に戻す。
 
 ```bash
-bwrap --version
-cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null
-cat /proc/sys/user/max_user_namespaces 2>/dev/null
-bwrap --unshare-user --uid 0 --gid 0 --ro-bind / / true
-```
-
-`bwrap` は 0.5.0 以上が必要である。sysctl が無効、または最小起動が失敗する場合は OS、WSL、container runtime の user namespace 設定を確認する。probe の失敗は bubblewrap を利用できないことを示すが、Codespaces と Dev Container の dotfiles 契約は初期値 `false` であるため、probe の成功を適用完了の条件にはしない。GitHub Copilot CLI が sandbox 外での再実行方法を提示するとは限らない。
-
-## GitHub Copilot sandbox 内で uv がキャッシュを書き込めない
-
-GitHub Copilot CLI は uv の既定 cache に書き込み許可を追加する。dotfiles は `UV_CACHE_DIR` を設定せず、専用 cache grant を追加しない。
-
-```bash
-unset UV_CACHE_DIR
-chezmoi apply
-uv --offline --directory / --project / cache dir
-```
-
-既定 cache への書き込みが失敗したら、GitHub Copilot CLI の版、`/sandbox policy`、sandbox 内の `uv cache dir` と実行結果を確認する。`/sandbox policy` の表示だけでは書き込み成功を確認できない。Windows の mise shim 起動失敗は cache 許可とは別の問題として調べる。絶対 uv path、PATH 変更、mise の data/state 許可で回避しない。
-
-Windows の対話 PowerShell または sandbox 内のローカル MCP server が `uv is not a valid shim` / `npx is not a valid shim` を報告する場合は、mise shim が shell の継承 PATH に残っている可能性がある。`Get-Command uv,npx,node -All` で選択元を確認し、`home/dot_config/mise/config.toml.tmpl` から生成された mise 設定に `activate_shims = false` があることを確認する。設定を `chezmoi apply` で配布してから、新しい PowerShell と GitHub Copilot CLI を起動する。mise の activation はこの設定で既存 shim も PATH から除き、導入済みツールの実体ディレクトリを維持する。User PATH の実体同期が欠けている場合に限り、`~\.local\state\chezmoi-dotfiles\mise-windows-user-paths.txt` と User PATH を確認する。mise の config、state、downloads を sandbox へ追加して shim 解決を回避しない。
-
-`uv was not found` の警告が出た場合は、uv を導入してから `chezmoi apply` を再実行する。`uv python dir failed` で適用が停止した場合は、通常シェルで `uv --version` と `uv python dir` を確認する。Windows では `Get-Command uv.exe -All` と `mise which uv` も確認する。`UV_PYTHON_INSTALL_DIR` を指定する場合は絶対パスにし、同じ環境で `chezmoi apply` を再実行する。
-
-sandbox 内で必要な managed Python が使えない場合は、通常シェルの `uv python dir` と必要な版の導入状況を確認し、[事前準備](operations.md#sandbox-内の-uv-managed-python)を行う。sandbox 内では `uv run --managed-python` を使うと、システム Python へのフォールバックを避けて確認できる。
-
-## GitHub Copilot sandbox.enabled が意図した値にならない
-
-初回値と設定保持の規則は [`operations.md`](operations.md#github-copilot-local-sandbox-の既定値) を参照し、user-level `~/.copilot/settings.json` の `sandbox.enabled` を確認する。
-
-```bash
-jq .sandbox.enabled ~/.copilot/settings.json
-```
-
-- `true` または `false`: 利用者設定の明示値として次回の `chezmoi apply` でも維持される
-- `chezmoi apply` が `sandbox.enabled` の型に関するエラーで失敗する場合、既存の値が null や文字列など真偽値以外になっている。値を `true`/`false` に修正するか、キー自体を削除してから再実行する
-- `/sandbox` の UI が managed もしくは locked と表示される場合、managed settings が sandbox を強制している。Codespaces と Dev Container 以外では、このリポジトリが `sandbox.enabled: true` を配置する（[管理設定の sandbox](operations.md#エンタープライズ管理設定の-sandbox)）。セッション内の無効化もできない場合は、`allowBypass: false` を指定する別の管理設定がないか組織の IT 部門に確認する
-
-端末の managed-settings.json の配置先は [GitHub の文書](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/deploy-managed-settings#deploying-file-based-settings)を参照する。このファイルはこのリポジトリが専有し、`chezmoi apply` が内容全体を置き換える（[管理設定の sandbox](operations.md#エンタープライズ管理設定の-sandbox)）。
-
-## macOS の GitHub Copilot sandbox 内で `git` や `curl` が `cert already in hash table` で失敗する
-
-macOS の login Keychain に `GitHub Copilot credential proxy` の CA 証明書が登録されていると、sandbox が生成する `copilot-credential-ca-*.pem` に同じ証明書が重複して入り、LibreSSL を使う `git` と `curl` が次のエラーで失敗する（[github/copilot-cli#5794](https://github.com/github/copilot-cli/issues/5794)）。
-
-```text
-TLS connect error: error:0BFFF065:x509 certificate routines:CRYPTO_internal:cert already in hash table
-```
-
-次の手順で login Keychain の登録を解除する。
-
-1. 通常シェルで `copilot sandbox ca remove` を実行し、login Keychain から該当 CA 証明書と信頼設定を削除する。
-2. 起動中の GitHub Copilot app セッションでは `/restart-session` を実行し、sandbox の CA バンドルを再生成する。
-3. Copilot CLI の起動時や設定変更後に CA trust の案内が表示された場合は、承認せず拒否する。`copilot sandbox ca remove` はディスク上の永続 CA を残すため、案内を承認すると同じ証明書が再び login Keychain へ登録される。
-
-環境変数の CA バンドル（`GIT_SSL_CAINFO`、`CURL_CA_BUNDLE`、`SSL_CERT_FILE` など）を参照する `git`、`curl`、Python、Node.js、Go ツールは、login Keychain への登録がなくても sandbox 内の HTTPS 通信を継続できる。
-
-## `mise.lock has changed since chezmoi last wrote it?` と聞かれる
-
-`chezmoi status` が `MM .config/mise/mise.lock` を示し、`chezmoi apply` が上のプロンプトを出す。Codespaces のような TTY の無い環境では `could not open a new TTY` で停止する。
-
-まず `chezmoi diff ~/.config/mise/mise.lock` で変更内容を確認する。意図しないプラットフォームのエントリが増えている場合は、設定と実行環境を確認する（[ADR-021](adr/021-mise-lockfile-platforms.md)）。設定を確認して配り直す。
-
-```bash
-mise settings get lockfile_platforms
-chezmoi apply --force ~/.config/mise/config.toml
-```
-
-実行中のプラットフォームは `lockfile_platforms` に無くても追加される。設定が正しくても、対象外の環境で `mise install` を実行するとエントリが増えるため、[対象プラットフォーム](operations.md#対象プラットフォームの定義元)と照合する。
-
-意図した更新を破棄しないことを確認してから、デプロイ済み lockfile を source の内容へ戻す。`--force` を付けるのは、対象を lockfile 一つに限ってプロンプトを飛ばすためである。他のファイルのローカル変更には影響しない。
-
-```bash
+chezmoi diff ~/.config/mise/mise.lock
 chezmoi apply --force ~/.config/mise/mise.lock
-chezmoi status
 ```
 
-`chezmoi status` から `.config/mise/mise.lock` が消えれば復旧している。
+### `mise install` が `aube install failed: failed to resolve dependencies` で止まる
 
-## `mise install` が `aube install failed: failed to resolve dependencies` で止まる
+mise は npm ツールを [aube](https://aube.jdx.dev/) で導入する。aube は、導入する版より古い版のほうが強い公開証跡を持つ場合に導入を止める。
 
-`npm:` バックエンドは mise 内蔵の [aube](https://aube.jdx.dev/) で install する。aube の `trustPolicy=no-downgrade` は、選んだ版より古い版が 1 つでも強い信頼証跡を持つ場合に install を止める。証跡は `approver`（staged publish） > `_npmUser.trustedPublisher` > `dist.attestations.provenance` の順にランク付けされる。
+エラーの版に `~aube~` が含まれる場合は、lockfile の再生成で `--bump` を付けなかったことが原因である。`mise-upgrade` で作り直す。
 
-エラーの版指定に `7.0.2~aube~<hash>` のような `~aube~` が含まれる場合は、信頼証跡の問題ではない。lockfile を削除した後の `mise lock` が npm backend の内部インストール名を公開版として扱っている。全ツールを再生成するときは `mise lock --global --platform ... --bump` を使い、config の `latest` / `lts` 等から公開版を再解決する。リポジトリ管理の関数では `mise-upgrade` がこの指定を行う。
-
-mise の表示は上記の一行に丸められるため、原因の判別には packument を直接見る。npm CLI は mise の shim 経由だと未導入ツールの自動 install を誘発して出力が汚れるので、node 同梱の実体を使う。
+それ以外の場合は、失敗したパッケージについて、導入できない版と古い版の公開者と証跡を比べる。
 
 ```bash
 npm=$(dirname "$(mise which node)")/npm
-for v in <古い版> <入らない版>; do
-  echo "--- $v ---"
-  "$npm" view "<pkg>@$v" _npmUser dist.attestations dist.integrity --json
-done
+"$npm" view "<package>@<version>" _npmUser dist.attestations dist.integrity --json
 ```
 
-古い版にだけ証跡があれば、利用中のレジストリでは証跡が後退している。npmjs.org とプロキシで同じ版のメタデータを比較し、公開者、ソースタグ、tarball を確認する。npmjs.org にある証跡をプロキシが返さない場合は、プロキシの管理者に報告する。ソースタグの署名だけでは、配布された tarball がそのソースから作られたことは確認できない。
+証跡の後退は、正当な公開方法の違いでも、配布物の差し替えでも起こる。例外を追加する前に、次の両方を確認する。確認できない場合は例外を追加しない。
 
-tarball の内容をソースタグと比較して問題がなければ、対象ツールの `trust_policy_excludes` に失敗したパッケージとバージョンだけを指定する。指定すると mise はオプションのハッシュを sidecar のパスへ付ける。ハッシュは設定変更で変わるため、固定値を手順に使わない。
+- 利用中のレジストリ（プロキシ）と npmjs.org で、同じ版のメタデータが一致する。npmjs.org にある証跡をプロキシが返さない場合は、プロキシの管理者に報告する
+- 配布された tarball の内容が、その版のソースタグと一致する
+
+確認できた場合だけ、そのツールの `trust_policy_excludes` に対象のパッケージと版を指定する。パッケージ名だけを指定すると、そのパッケージの将来の版も検査しなくなる。`npm.shell_out=true` は全パッケージの検査を外すため使わない。
 
 ```toml
-[tools]
 "npm:some-tool" = { version = "latest", trust_policy_excludes = ["some-package@1.2.3"] }
 ```
 
-パッケージ名だけを書くと、そのツールが使う将来版も含め、そのパッケージの no-downgrade 検査がすべて無効になる。将来版の証跡後退や改ざんを aube が自動で止めなくなるため、恒久的な指定にはせず、該当パッケージの公開方式に版ごとのばらつきが確認できる場合に限る。同じツールの他の依存と、他のツールの依存検査は続く。
+`npm:@microsoft/vally-cli` は現在 `qs` を除外している。外す条件は [リポジトリの指示](../.github/copilot-instructions.md#ワークアラウンド定期チェック対象) にある。
 
-現在、`npm:@microsoft/vally-cli` では `qs` 全版を例外にしている。利用中の npm レジストリのメタデータでは、2026-12-10 公開の `qs@6.9.10`、`6.10.8`、`6.11.5` に `_npmUser.approver` があり、同日公開の `6.17.2` には `_npmUser` がない。`qs@6.17.2` の tarball と Git tag `v6.17.2` の `package.json` および `lib/` は一致した。npmjs.org のメタデータとの直接照合は未確認である。Vally CLI を更新するたびに、qs の公開者情報、証跡、tarball とソースを確認する。公開方式がそろったことを確認したら、パッケージ全体の除外を外す。`npm.shell_out=true` は mise の信頼検証を全パッケージで外すため使わない。
+### シェル起動時に `mise WARN missing:` が出る
 
-## shell 起動時に `mise WARN missing:` が出る
-
-`mise upgrade` 等で `~/.config/mise/mise.lock` が更新された後、対応する `mise install` / `mise reshim` が走っていないと shim と install marker が古いまま残り、`mise hook-env` で `WARN missing:` が出る。
-
-通常は `chezmoi apply` で `run_onchange_after_15-mise-sync-tools` フック（[ADR-013](adr/013-mise-lockfile-sync-hook.md)）が自動で同期する。手動で `mise uninstall` した等のケースで残った場合は次を実行する。
+lockfile が更新された後、ツールの導入が済んでいない。通常は `chezmoi apply` が自動で同期する。手動でツールを削除した場合などは、次を実行する。
 
 ```bash
 mise install
 mise reshim
 ```
 
-## TypeScript language server が TypeScript を発見できない
+## PATH とコマンド
 
-GitHub Copilot CLI の起動ログに `Could not find a valid TypeScript installation` が出る場合、安定 prefix に LSP 用 TypeScript が導入されているか確認する。`tsc --version` の成功は、別の mise インストール先にあるコンパイラーを確認するだけであり、language server の依存解決を保証しない。
+### 非対話シェルでコマンドが見つからない
 
-設定と導入スクリプトを配布すると、`run_after_22-install-typescript-lsp` が mise 管理 Node に同梱された npm で LSP 用 TypeScript を確認し、不足または版違いの場合だけ導入する。
+Copilot のエージェント、IDE のタスク、スクリプトから `uv` や `node` などが `command not found` になる場合は、PATH の設定が配置されていないか、起動元が古い PATH を持っている。
+
+1. `chezmoi apply` を実行する
+2. Copilot CLI や IDE など、コマンドを起動するアプリを再起動する
+3. 直らない場合は [`run_once_*` を再実行](operations.md#run_once_-の再実行)する
+
+macOS と Linux では次で確認する。`~/.local/bin` と `~/.local/share/mise/shims` が含まれていればよい。
+
+```bash
+echo "$PATH" | tr ':' '\n'
+command -v uv
+```
+
+Windows では、mise のツールの実体ディレクトリが User PATH に含まれることを確認する。
 
 ```powershell
-chezmoi apply
-$lspTypeScriptRoot = Join-Path $HOME '.local\share\chezmoi-dotfiles\typescript-lsp'
-Test-Path (Join-Path $lspTypeScriptRoot 'node_modules\typescript\lib\tsserver.js')
-tsc --version
-$typescriptPackage = Join-Path $lspTypeScriptRoot 'node_modules\typescript\package.json'
-(Get-Content $typescriptPackage -Raw | ConvertFrom-Json).version
-```
-
-macOS、Linux、WSL では同じ確認を POSIX シェルで実行する。
-
-```bash
-chezmoi apply
-lsp_typescript_root="$HOME/.local/share/chezmoi-dotfiles/typescript-lsp"
-test -f "$lsp_typescript_root/node_modules/typescript/lib/tsserver.js"
-tsc --version
-node -p "require('$lsp_typescript_root/node_modules/typescript/package.json').version"
-```
-
-`tsc` がコンパイラー用 TypeScript 7.x、安定 prefix の `package.json` が LSP 用 TypeScript 6.x を返すことを確認する。その後 GitHub Copilot CLI を通常どおり再起動し、起動ログの `Using Typescript version` が安定 prefix の `tsserver.js` を示すことと、`typescript language server ready` を確認する。最後に実際の `.ts` ファイルで定義参照とシンボル検索を実行する。`/lsp test` は stdio を閉じて終了させる経路があるため、この復旧の完了判定には使用しない。
-
-## `run_once_*` スクリプトの warning / error
-
-実行順と役割は [`docs/architecture.md`](architecture.md#セットアップスクリプトの実行順) を参照。
-
-- **warning で継続**: shell 設定の一部、`mise install` 後の任意ツール、追加ツール導入の失敗
-- **error で停止**: Oh My Zsh の clone、Docker 本体導入など継続に必要な処理
-
-warning は標準エラーに表示される。表示されたコマンドを手動で再実行して復旧する。
-
-## GitHub API または `gh extension install` が SAML 403 で失敗する
-
-次のエラーは、GitHub CLI が使用する OAuth token に対象 organization の SAML SSO 承認がない場合に発生する。
-
-```text
-Resource protected by organization SAML enforcement.
-You must grant your OAuth token access to this organization.
-```
-
-ブラウザーで `https://github.com/orgs/<organization>/sso` を開いて SSO を完了し、同じ環境で GitHub CLI を再認証する。
-
-```bash
-gh auth refresh --hostname github.com
-gh api repos/<organization>/<repository>/releases/latest
-chezmoi apply
-```
-
-Windows と WSL は通常、GitHub CLI の認証情報を別々に保持する。一方で解決しても他方には反映されないため、それぞれで再認証する。WSL からブラウザーを起動できない場合は、表示された URL を Windows のブラウザーで開く。
-
-## `run_once_*` スクリプトが sudo を要求して停止する
-
-Codespaces 以外ではパッケージ導入に sudo が必要である。パスワードを入力するか、sudoers を設定する。
-
-## Dev Container で mise ツールが入っていない
-
-コンテナ作成時は `mise install` を自動実行しない。README の Dev Container セクション、または [`docs/operations.md`](operations.md#github-api-と-github_token) の手順で起動後に実行する。
-
-## Dev Container から npm registry へ接続できない
-
-このリポジトリは、ホストの npm 設定をコンテナへ自動継承しない。公式レジストリへの接続に失敗した場合は、まずコンテナ内で現在の設定を確認する。
-
-```bash
-npm config get registry
-```
-
-組織がレジストリを指定している場合だけ、管理者から提示された URL を設定する。
-
-```bash
-npm config set registry '<管理者指定の registry URL>'
-```
-
-ホストのトークン、認証情報を含む `.npmrc`、その他の資格情報をコンテナへコピーしない。認証が必要な場合は、管理者が定めたコンテナ向けの認証手順を使う。
-
-## 非対話シェルで PATH が通らない
-
-症状: GitHub Copilot のエージェント、IDE タスク、`bash script.sh` から `copilot` / `uv` / `node` / `kubectl` / `azd` が `command not found`。
-
-設計の全体像は [`docs/architecture.md`](architecture.md#path-管理非対話シェル対応) を参照。復旧は以下を試す:
-
-- **Unix**: `chezmoi apply` で `~/.profile` 系が配置されているか確認。新規 login シェル（新しい Terminal タブ）で有効化
-- **macOS GUI アプリ経由**（GitHub Desktop の GitHub Copilot SDK 等）: `chezmoi apply` で `run_onchange_after_21-link-mise-shims.sh` が走り mise shim が `~/.local/bin` に symlink される。GitHub Copilot CLI を再起動すれば反映（除外リストの変更は `home/run_onchange_after_21-link-mise-shims.sh.tmpl` で編集）
-- **Windows**: `chezmoi apply` で `run_onchange_after_15-mise-sync-tools.ps1` を再実行し、`mise bin-paths` の実体ディレクトリを User PATH へ同期
-
-それでも反映されないときは state を消して再実行:
-
-```bash
-chezmoi state delete-bucket --bucket=scriptState
-chezmoi apply
-```
-
-確認コマンド:
-
-```bash
-echo "$PATH" | tr ':' '\n'   # ~/.local/share/mise/shims, ~/.local/bin, ~/go/bin が含まれること
-command -v copilot uv
-```
-
-```powershell
-Get-Command uv.exe -All
 mise which uv
-Get-Content "$HOME\.local\state\chezmoi-dotfiles\mise-windows-user-paths.txt"
 [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
 ```
 
-Windows では、state file に記録した実体ディレクトリが User PATH に含まれることを確認する。反映には GitHub Copilot CLI や IDE を含む起動元の再起動が必要である。
+PATH の仕組みは [`architecture.md`](architecture.md#path-の設定) を参照する。
 
-## Windows で `cargo build` / `cargo check` がリンクエラーになる (`link.exe` が見つからない/引数エラー)
+### Windows で `uv is not a valid shim` が出る
 
-症状: `error: linking with \`link.exe\` failed` や、coreutils の `link` コマンドのヘルプ/エラーメッセージがそのまま出力される。
+mise の shim が PATH に残っている。`Get-Command uv -All` で起動元を確認する。
 
-原因: winget で導入した Coreutils for Windows の `link.exe`（ハードリンク作成コマンド）が Machine PATH に登録されており、MSVC の `link.exe` と名前が衝突する。詳細は [`docs/architecture.md`](architecture.md#msvc-リンカー解決-windows) と [ADR-017](adr/017-msvc-linker-env-var-override-windows.md)。
+- 対話 PowerShell の PATH に shim がある場合は、mise 設定に `activate_shims = false` があることを確認し、新しい PowerShell を起動する
+- User PATH に `%LOCALAPPDATA%\mise\shims` がある場合は、[`run_once_*` を再実行](operations.md#run_once_-の再実行)して User PATH の同期を動かす
 
-復旧:
+その後、Copilot CLI を再起動する。
 
-1. Visual Studio 2022 Build Tools（C++ によるデスクトップ開発ワークロード）が未導入なら、通常の対話型 PowerShell で `winget configure -f reference\windows\configuration.dsc.yaml` を実行する。Visual Studio Installer の UAC が表示された場合は内容を確認して承認する
-2. 再起動を求める警告が表示された場合は Windows を再起動する
-3. `chezmoi apply` を実行する（`run_onchange_after_20-resolve-msvc-linker.ps1` は毎回再評価されるため、追加の手動操作は不要）
-4. 環境変数が設定されているか確認する（新しいシェルで反映される）
+### Codespaces や Dev Container で `copilot` の版が古い
 
-    ```powershell
-    [Environment]::GetEnvironmentVariable('CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER', 'User')
-    ```
-
-## 設定ベースフックが全リポジトリで動いていない
-
-Git 2.54 以降なら、`.git/hooks/pre-commit` の有無に関わらず設定ベースフックが走る（ADR-046）。有効かどうかは `chezmoi apply` のたびに確認され、無効なら原因ごとに案内を変えた警告が出る。
+イメージに含まれる `/usr/local/bin/copilot` が使われている。`type -a copilot` の先頭が `~/.local/bin/copilot` になっているか確認する。`~/.local/bin/copilot` がない場合は、[`run_once_*` を再実行](operations.md#run_once_-の再実行)して導入する。
 
 ```bash
-git hook list --show-scope pre-commit   # 期待値: global<TAB>dotfiles-gitleaks
+exec zsh -l
+type -a copilot
+```
+
+`command -v copilot` は VS Code 拡張の shim を返すことがあるため、確認には `type -a` を使う。
+
+### TypeScript language server が TypeScript を見つけられない
+
+Copilot CLI のログに `Could not find a valid TypeScript installation` が出る場合は、LSP 用の TypeScript が導入されていない。mise の Node を導入した後に `chezmoi apply` を実行し、`tsserver.js` があることを確認する。
+
+```bash
+chezmoi apply
+test -f ~/.local/share/chezmoi-dotfiles/typescript-lsp/node_modules/typescript/lib/tsserver.js
+```
+
+Windows では `Test-Path "$HOME\.local\share\chezmoi-dotfiles\typescript-lsp\node_modules\typescript\lib\tsserver.js"` で確認する。その後 Copilot CLI を再起動する。
+
+## Git
+
+### 設定ベースフックが全リポジトリで動いていない
+
+`git hook list --show-scope pre-commit` に `dotfiles-gitleaks` が表示されない場合は、Git の版か設定を確認する。
+
+```bash
 git --version
+git config --global --get-regexp '^hook\.dotfiles-gitleaks\.'
 ```
 
-git が 2.54 以降なら、原因は git ではなく設定の欠落である。
+Git が 2.54 以上で設定が表示されない場合は、`chezmoi apply ~/.gitconfig` を実行する。Git が古い場合は更新する。
 
-```bash
-git config --global --get-regexp '^hook\.dotfiles-gitleaks\.'   # 何も返さなければ設定が届いていない
-chezmoi apply ~/.gitconfig
-```
+| 環境 | コマンド |
+|---|---|
+| macOS | `brew install git` |
+| Linux、WSL | `sudo add-apt-repository -y ppa:git-core/ppa && sudo apt-get update && sudo apt-get install -y git` |
+| Windows | `winget upgrade --id Git.Git` |
+| Codespaces、Dev Container | イメージか Git の Feature を更新する |
 
-git が 2.54 より前なら更新する。
+更新しても `git --version` が変わらない場合は、`command -v git` で、PATH の前に別の Git がないか確認する。macOS では新しい login シェルで確認する。
 
-```bash
-brew install git                                    # macOS
-sudo add-apt-repository -y ppa:git-core/ppa \
-  && sudo apt-get update && sudo apt-get install -y git   # Linux / WSL
-winget upgrade --id Git.Git                         # Windows
-```
+### commit が `gitleaks-pre-commit not found` で拒否される
 
-macOS では新しい login shell で `git --version` が 2.54 以降になることを確認する。`/etc/zprofile` の `path_helper` が PATH を並べ替えるため、`~/.zprofile` が `/opt/homebrew/opt/git/bin` を先頭へ戻している（[`architecture.md`](architecture.md#各シェルの読み込み経路)）。
-
-Linux で apt を実行しても `git --version` が変わらない場合は、より前の PATH にある別の実体が新しい git を隠している。次のコマンドで実行ファイルと版を確認し、PATH またはその Git を提供するツールを更新する。
-
-```bash
-command -v git
-git --version
-/usr/bin/git --version
-```
-
-コンテナでは、[`README.md` の前提条件](../README.md#dev-container-ローカル)を満たすイメージまたは Git feature を使う。dotfiles の再適用ではイメージ内の Git は更新されない。
-
-## commit が gitleaks-pre-commit not found で拒否される
-
-設定ベースフックには `$GIT_DIR/hooks` のような存在確認が無く、`command` が実行できないと commit が失敗する（ADR-046）。`chezmoi apply` の中断などで `~/.local/bin/gitleaks-pre-commit` が未配置になった場合に起きる。
+フックが起動するスクリプトが配置されていない。
 
 ```bash
 chezmoi apply ~/.local/bin/gitleaks-pre-commit
 ```
 
-## Codespaces / Dev Container で `copilot` のバージョンが古い
+## GitHub Copilot sandbox
 
-`copilot --version` が古い場合は、ベースイメージ同梱の `/usr/local/bin/copilot` が選ばれていないか確認する。dotfiles は `~/.local/bin/copilot` を管理する。この実体が未配置なら、[`run_once_*` の再実行](operations.md#run_once_-の再実行)により固定した公式リリースアーカイブを導入し、次を確認する。
+### `sandbox.enabled` が想定と異なる
+
+`/sandbox` が managed または locked と表示される場合は、管理設定が sandbox を有効にしている。Codespaces と Dev Container 以外では、このリポジトリがそう設定している（[管理設定による既定の有効化](copilot.md#管理設定による既定の有効化)）。セッション内でも無効にできない場合は、組織の別の管理設定が優先されている。
+
+利用者設定は次で確認する。`true` か `false` なら、その値が次回の `chezmoi apply` でも保持される。
 
 ```bash
-exec zsh -l
-type -a copilot                                   # 先頭が ~/.local/bin/copilot であること
-~/.local/bin/copilot --version
+jq .sandbox.enabled ~/.copilot/settings.json
 ```
 
-同梱バイナリは削除せず、PATH で `~/.local/bin` を `/usr/local/bin` より前に置く。`copilot update` が更新するのは実行された側の実体だけである。
+`chezmoi apply` が `sandbox.enabled` の型エラーで止まる場合は、値を `true` か `false` に直すか、キーを削除して再実行する。
 
-VS Code 拡張 (`github.copilot-chat`) が PATH へ注入する `.../globalStorage/github.copilot-chat/copilotCli/copilot` は shim であり、自分のディレクトリを除いた PATH から実体を探して委譲するだけなので、バージョン固定の原因にはならない。ただし `command -v copilot` はこの shim を返すため、確認には `type -a copilot` を使う。
+### Linux で sandbox 内のコマンドが失敗する
+
+bubblewrap と user namespace が使えるか確認する。`bwrap` は 0.5.0 以上が必要である。最後のコマンドが失敗する場合は、OS、WSL、コンテナランタイムの user namespace の設定を見直す。
+
+```bash
+bwrap --version
+bwrap --unshare-user --uid 0 --gid 0 --ro-bind / / true
+```
+
+### sandbox 内で uv や Python が使えない
+
+`uv was not found` の警告が出た場合は、uv を導入してから `chezmoi apply` を再実行する。`uv python dir failed` で止まった場合は、通常のシェルで `uv python dir` が絶対パスを返すか確認する。
+
+必要な Python がない場合は、[sandbox の外で導入](operations.md#sandbox-で使う-python-を準備する)する。キャッシュに書き込めない場合は、`UV_CACHE_DIR` を設定していないか確認し、Copilot CLI を更新する。
+
+### macOS で `git` や `curl` が `cert already in hash table` で失敗する
+
+login Keychain に `GitHub Copilot credential proxy` の CA 証明書が登録されていると、sandbox の CA バンドルで証明書が重複する（[github/copilot-cli#5794](https://github.com/github/copilot-cli/issues/5794)）。
+
+1. 通常のシェルで `copilot sandbox ca remove` を実行する
+2. Copilot app のセッションでは `/restart-session` を実行する
+3. 以後、Copilot CLI が CA の信頼を案内しても承認しない
+
+## Windows
+
+### `cargo build` が `link.exe` のエラーで失敗する
+
+Coreutils の `link.exe` が呼ばれているか、MSVC の Build Tools が導入されていない。
+
+1. Build Tools が未導入なら、対話型 PowerShell で DSC を適用し、UAC を承認する。再起動を求められたら再起動する
+2. `chezmoi apply` を実行する
+3. 新しいシェルで、リンカーの設定を確認する
+
+```powershell
+winget configure -f "$(chezmoi source-path)\..\reference\windows\configuration.dsc.yaml"
+[Environment]::GetEnvironmentVariable('CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER', 'User')
+```
+
+### `winget upgrade --all` で一部のパッケージが更新されない
+
+Copilot app、Copilot CLI、rustup には blocking pin を設定しており、各 updater で更新する（[WinGet の pin](operations.md#windows-の-winget-パッケージ)）。
+
+## Dev Container
+
+### mise のツールが入っていない
+
+コンテナの作成時には `mise install` を実行しない。起動後に [README の手順](../README.md#dev-container-ローカル)を実行する。
+
+### npm registry へ接続できない
+
+ホストの npm 設定はコンテナへ引き継がない。`npm config get registry` で設定を確認し、組織がレジストリを指定している場合だけ、その URL を `npm config set registry` で設定する。ホストのトークンや `.npmrc` はコンテナへコピーしない。

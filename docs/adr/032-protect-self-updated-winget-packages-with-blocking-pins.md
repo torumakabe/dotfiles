@@ -17,7 +17,7 @@ Windows では DSC が導入した WinGet パッケージを `winget upgrade --a
 - `Microsoft.Azd` は `azd update` が WinGet へ委譲するため除外する。PowerToys、draw.io、Azure CLI、chezmoi も独自 updater を正式採用していないため除外する。
 - `winget upgrade --all` は維持するが、リポジトリ管理外パッケージの結果は保証しない。
 - mise の日常更新は全環境で `mise-self-update` に一本化し、mise の組み込み updater を使う。`mise-self-upgrade` は廃止する。
-- pin した対象の修復と、pin の撤回の手順は [`operations.md`](../operations.md#windows-の更新主体と-winget-blocking-pin) に従う。
+- pin した対象の修復は [`operations.md`](../operations.md#windows-の-winget-パッケージ)、pin の撤回は [`maintenance.md`](../maintenance.md#winget-の-pin-対象を外す) の手順に従う。
 - この対策は Windows/WinGet に限る。Linux/WSL では追加の対策をせず、パッケージ管理や配置が重複した場合に管理情報と PATH の選択を再評価する。
 
 ## Consequences
