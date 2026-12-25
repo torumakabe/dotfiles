@@ -20,6 +20,9 @@ plugins=(
   zsh-completions
 )
 
+# FPATH for completions (must be before oh-my-zsh.sh runs compinit)
+[ -f "$HOME/.zfunc/_rustup" ] && FPATH=$HOME/.zfunc:$FPATH
+
 source $ZSH/oh-my-zsh.sh
 
 # User configuration
@@ -40,10 +43,6 @@ command -v mise >/dev/null && source <(mise activate zsh)
 alias k=kubectl
 alias ll='ls -ahl'
 
-# FPATH for completions (must be before compinit)
-[ -f "$HOME/.zfunc/_rustup" ] && FPATH=$HOME/.zfunc:$FPATH
-
-autoload -Uz +X compinit && compinit -ui
 autoload -Uz +X bashcompinit && bashcompinit
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
@@ -90,36 +89,9 @@ alias zi='cdi'
 _cached_source kubectl kubectl "kubectl completion zsh" && complete -o default -F __start_kubectl k
 _cached_source helm helm "helm completion zsh"
 command -v terraform >/dev/null && complete -o nospace -C "$(command -v terraform)" terraform
-_cached_source rad rad "rad completion zsh"
 _cached_source gh gh "gh completion -s zsh"
 _cached_source azd azd "azd completion zsh"
 _cached_source trivy trivy "trivy completion zsh"
-
-# macOS は ~/.ssh/config の IdentityAgent が 1Password の agent を指すため、
-# シェルからは ssh-agent を起動しない。
-if [[ "$OSTYPE" != darwin* ]] && [ -z "$SSH_AUTH_SOCK" ] ; then
-  if agent_output=$(ssh-agent -s 2>/dev/null); then
-    while IFS= read -r line; do
-      assignment=${line%%;*}
-      case "$assignment" in
-        SSH_AUTH_SOCK=/*)
-          export "$assignment"
-          ;;
-        SSH_AGENT_PID=*)
-          agent_pid=${assignment#SSH_AGENT_PID=}
-          case "$agent_pid" in
-            ''|*[!0-9]*)
-              ;;
-            *)
-              export "$assignment"
-              ;;
-          esac
-          ;;
-      esac
-    done <<< "$agent_output"
-    ssh-add -l >/dev/null || ssh-add ~/.ssh/id_ed25519 >/dev/null 2>&1
-  fi
-fi
 
 # ghq + fzf: fuzzy-search git repositories and cd into selection
 function ghcd() {
@@ -188,12 +160,6 @@ uv-tools-upgrade() {
   fi
 
   local failed=0
-  echo "==> uv tool: ty を更新..."
-  if ! uv tool upgrade ty; then
-    echo "❌ ty の更新に失敗しました" >&2
-    failed=1
-  fi
-
   echo "==> uv tool: specify-cli を更新..."
   if ! uv tool install --force specify-cli; then
     echo "❌ specify-cli の更新に失敗しました" >&2

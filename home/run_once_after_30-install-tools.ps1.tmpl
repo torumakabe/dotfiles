@@ -1,6 +1,6 @@
 {{ if eq .chezmoi.os "windows" -}}
 # Windows 向け追加ツールのインストール
-# 実行順序: run_once_after_20-mise-install の後。mise でインストールされた uv 等が PATH に必要
+# 実行順序: run_onchange_after_15-mise-sync-tools の後。mise でインストールされた uv 等が PATH に必要
 $ErrorActionPreference = 'Stop'
 
 # この初回スクリプト内だけ mise shims を PATH に追加する。永続 User PATH は
@@ -28,16 +28,9 @@ if (Get-Command go -ErrorAction SilentlyContinue) {
 }
 
 # --- uv tools ---
-# ty: Python LSP サーバー (Astral)。mise に ty 用バックエンドがないため uv tool で管理
 # Spec Kit CLI: 公式 PyPI パッケージを uv tool で管理
 if (Get-Command uv -ErrorAction SilentlyContinue) {
     Write-Host "Installing uv tools..."
-    try {
-        uv tool install --quiet ty
-        if ($LASTEXITCODE -ne 0) { throw "uv tool install failed" }
-    } catch {
-        Write-Warning "Failed to install ty. Retry manually with 'uv tool install ty'."
-    }
     try {
         uv tool install --quiet specify-cli
         if ($LASTEXITCODE -ne 0) { throw "uv tool install failed" }

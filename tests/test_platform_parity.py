@@ -96,9 +96,6 @@ PLATFORM_CONTRACT = {
     "completion:terraform": _zsh_only(
         "exception: docs/architecture.md platform exception rationale"
     ),
-    "completion:rad": _zsh_only(
-        "exception: docs/architecture.md platform exception rationale"
-    ),
     "tool:fieldalignment": _implemented_everywhere(),
     "tool:fast": _implemented_everywhere(),
     "tool:gh-stack-extension": _implemented_everywhere(),
@@ -200,13 +197,11 @@ SHELL_ANCHORS = {
         "powershell": "Get-CachedSourcePath -Name trivy",
     },
     "completion:terraform": {"zsh": "complete -o nospace -C"},
-    "completion:rad": {"zsh": "_cached_source rad"},
 }
 
 TOOL_ANCHORS = {
     "tool:fieldalignment": "golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest",
     "tool:fast": "github.com/ddo/fast@latest",
-    "tool:ty": "uv tool install --quiet ty",
     "tool:spec-kit": "uv tool install --quiet specify-cli",
 }
 
@@ -214,7 +209,6 @@ SOURCE_INITIALIZERS = {
     "zoxide": "shell:zoxide",
     "kubectl": "completion:kubectl",
     "helm": "completion:helm",
-    "rad": "completion:rad",
     "gh": "completion:gh",
     "azd": "completion:azd",
     "trivy": "completion:trivy",

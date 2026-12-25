@@ -8,6 +8,7 @@ node = "lts"
 # Node 25 で corepack の同梱が廃止されたため、pnpm は mise で直接管理する
 pnpm = "latest"
 uv = "latest"
+ty = "latest"
 fzf = "latest"
 cue = "latest"
 ghq = "latest"
@@ -28,7 +29,6 @@ bun = "latest"
 # qs の公開証跡の後退を回避する。撤去条件は .github/copilot-instructions.md のワークアラウンド一覧を参照
 "npm:@microsoft/vally-cli" = { version = "latest", trust_policy_excludes = ["qs"] }
 "npm:typescript" = "latest"
-"npm:typescript-language-server" = "latest"
 {{ if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) -}}
 # プリビルドバイナリが linux/arm64 未提供のためスキップ
 cargo-make = "latest"

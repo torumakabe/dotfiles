@@ -10,7 +10,7 @@ dotfiles が配布する GitHub Copilot の設定と、その適用範囲を説�
 |---|---|---|
 | `.copilot/copilot-instructions.md` | `~/.copilot/copilot-instructions.md` | ユーザーレベルの指示 |
 | `home/private_dot_copilot/mcp-config.json` | `~/.copilot/mcp-config.json` | MCP サーバー |
-| `home/private_dot_copilot/lsp-config.json.tmpl` | `~/.copilot/lsp-config.json` | LSP サーバー（CLI のみ） |
+| `home/private_dot_copilot/lsp-config.json` | `~/.copilot/lsp-config.json` | LSP サーバー（CLI のみ） |
 | `home/.chezmoitemplates/copilot-user-settings.json` | `~/.copilot/settings.json` へマージ | 権限モード、プラグイン、sandbox など（CLI のみ） |
 | `home/.chezmoitemplates/copilot-managed-settings.json` | 端末の managed-settings.json | 新規会話の既定モデル、sandbox の既定有効化 |
 
@@ -87,7 +87,7 @@ gh skill install <owner>/<repo> <skill-name> --agent github-copilot --scope user
 
 ## LSP サーバー
 
-`lsp-config.json` は Python 用の `ty` と TypeScript 用の language server を設定する。`ty` は `uv tool` で、TypeScript 用の language server は mise の `npm:` backend で導入する。TypeScript の構成は [`architecture.md`](architecture.md#typescript-language-server) を参照する。
+`lsp-config.json` は Python 用の `ty` と TypeScript 用の `tsc --lsp --stdio` を設定する。どちらも mise で導入し、`ty` は `aqua` backend、TypeScript は `npm:typescript`（7.x）を使う。
 
 ## CLI 本体の導入と更新
 
