@@ -7,16 +7,12 @@
 ## 知識ソース
 
 - **設計判断**: `docs/adr/INDEX.md`（一覧）
-- **運用ノート**: `docs/architecture.md` / `docs/operations.md` / `docs/troubleshooting.md` / `docs/copilot.md`
+- **文書**: `README.md` と `docs/`。各文書の役割は [`.github/instructions/docs.instructions.md`](instructions/docs.instructions.md#記述の置き場所)
 - **エージェント**: `.github/agents/` の `manage-adr`（ADR ライフサイクル）、`review-repo`（リポジトリ整頓）
 
 ## 記述の置き場所
 
-指示や文書の変更時は、配布用指示のソースにある[記述の置き場所](../.copilot/copilot-instructions.md#記述の置き場所)を参照する。このリポジトリでの割り当ては次のとおり。
-
-- 判断の記録は `docs/adr/`
-- 手順と構造の文書は `docs/`
-- 回避策の撤去条件と対象範囲は「ワークアラウンド（定期チェック対象）」へ集約する
+指示や文書を変更するときは、[`.github/instructions/docs.instructions.md`](instructions/docs.instructions.md) の割り当てと書く内容に従う。
 
 ## ADR
 

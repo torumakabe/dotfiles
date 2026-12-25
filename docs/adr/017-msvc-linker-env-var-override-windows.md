@@ -26,6 +26,6 @@ coreutils の `link.exe` は変更しない。Cargo の `CARGO_TARGET_<triple>_L
 ## Consequences
 
 - coreutils の `link` コマンドは PATH 上に残り、Cargo のビルドだけが環境変数経由で MSVC のリンカーを使う
-- 新規マシンでは DSC 構成を手動で適用し、UAC を承認するまで解決が効かない。復旧手順は [`troubleshooting.md`](../troubleshooting.md#windows-で-cargo-build--cargo-check-がリンクエラーになる-linkexe-が見つからない引数エラー) を参照する
+- 新規マシンでは DSC 構成を手動で適用し、UAC を承認するまで解決が効かない。復旧手順は [`troubleshooting.md`](../troubleshooting.md#cargo-build-が-linkexe-のエラーで失敗する) を参照する
 - 他のプロジェクトが `.cargo/config.toml` で `CARGO_TARGET_*_LINKER` を設定している場合、環境変数が優先されて意図せず上書きする可能性がある
 - 環境変数名と vswhere で探すリンカーが x64 に固定されているため、ARM64 Windows は対象外とする。ARM64 に対応するには CPU アーキテクチャ別の分岐が必要になる

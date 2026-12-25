@@ -14,7 +14,7 @@ Ubuntu runner では PowerShell を起動できるが、Windows 固有のパス�
 
 公開関数・alias・補完・ツール導入について、4 環境の対応状況をプラットフォーム機能契約 `PLATFORM_CONTRACT` として記録し、静的検査で実装と照合する。変更時は全プラットフォームの実装を更新するか、実装しない理由と適用範囲を契約と [`architecture.md`](../architecture.md#プラットフォーム機能契約) に記録する。
 
-CI は Ubuntu と Windows の runner で全単体テストを実行する。git pre-commit フックや専用エージェント単独には依存せず、CI の機械検査、`.github/copilot-instructions.md` の規約、`review-repo` の意味判断を組み合わせる。CI の構成は [`operations.md`](../operations.md#プラットフォーム機能契約の運用確認) を参照する。
+CI は Ubuntu と Windows の runner で全単体テストを実行する。git pre-commit フックや専用エージェント単独には依存せず、CI の機械検査、`.github/copilot-instructions.md` の規約、`review-repo` の意味判断を組み合わせる。CI の構成は [`maintenance.md`](../maintenance.md#テスト) を参照する。
 
 高リスク機能には両シェルで同じ期待結果を検証する共有の振る舞いテストを設け、実装差ではなく意味差を検出する。Windows 固有のパスと PowerShell 処理は Windows runner で検査する。macOS、WSL、利用者端末の構成に依存する実行時挙動は、各環境の実機スモークテストで確認する。
 

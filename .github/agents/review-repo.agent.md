@@ -18,7 +18,7 @@ description: リポジトリの指示、文書、ADR、chezmoi・mise の設定�
 
 - `.github/copilot-instructions.md`、`.github/instructions/`、`.github/agents/` はこのリポジトリ用、`.copilot/copilot-instructions.md` は配布用として、スコープ、重複、競合を確認する
 - `.github/instructions/*.instructions.md` の `applyTo` が実在するパスに一致するか確認する
-- 指示、エージェント、コードコメント、文書を[記述の置き場所](../../.copilot/copilot-instructions.md#記述の置き場所)と[リポジトリの割り当て](../copilot-instructions.md#記述の置き場所)に照合する。モデルの一般知識や重複は削除を優先し、必要な情報は正本を参照する。単に別ファイルへ移すだけにしない
+- 指示、エージェント、コードコメント、文書を[記述の置き場所](../../.copilot/copilot-instructions.md#記述の置き場所)と[リポジトリの割り当て](../instructions/docs.instructions.md#記述の置き場所)に照合する。モデルの一般知識や重複は削除を優先し、必要な情報は正本を参照する。単に別ファイルへ移すだけにしない
 - `.github/agents/*.agent.md` の `name` がファイル名から `.agent.md` を除いた名前と一致し、`description` で依頼に合うエージェントを選べるか確認する
 - 配布用 agent と skill の有無は git 管理中のファイルと [GitHub Copilot の管理対象](../../docs/copilot.md#管理対象) に照合する。プラグインや `gh skill` で管理する外部 skill にローカルの `SKILL.md` を要求しない
 - `home/.chezmoitemplates/copilot-user-settings.json` と適用処理のマージ範囲を確認する。`enabledPlugins` の管理項目を排他的な許可リストとみなさず、管理外の既存項目が保持されることと区別する
@@ -26,17 +26,17 @@ description: リポジトリの指示、文書、ADR、chezmoi・mise の設定�
 ## README、docs、install.sh
 
 - `README.md` の対応環境と導入手順を `install.sh` の引数、分岐、実行結果に照合する
-- `docs/architecture.md` は現在の構造を実装と Accepted な ADR に、`docs/operations.md` と `docs/troubleshooting.md` は手順を現行の配置とコマンドに照合する
+- `README.md` と `docs/` の各文書を [`docs.instructions.md`](../instructions/docs.instructions.md) の割り当てと書く内容に照合し、記載された構造と手順を実装、Accepted な ADR、現行のコマンドに照合する
 - 文書一覧、ADR INDEX、相互参照に追加、改名、削除が反映されているか確認する
 - `.devcontainer/`、`.vscode/`、`reference/windows/` が現行の構成、ADR-011、文書と一致するか確認する
-- 同一文書内と文書間で、同じ変更に伴う更新箇所を探し、同期漏れの条件で判定する。役割と無関係な背景や手順、削除済み機能、完了した移行が残っていないか確認する
+- 同一文書内と文書間で、同じ変更に伴う更新箇所を探し、同期漏れの条件で判定する。削除済み機能や完了した移行が残っていないか確認する
 
 ## 外部情報と回避策
 
 運用中の URL、pin、checksum と、`.github/copilot-instructions.md` の「プラットフォーム制約」「ワークアラウンド」を公式情報に照合する。対象指定がある場合は関連する項目を扱う。
 
 - 固定版のリリース、asset、checksum、URL の到達先を確認し、最新安定版までの差分、Security Advisories、根拠となる上流 issue から、セキュリティ、互換性、利用機能、更新方針への影響を調べる
-- Oh My Zsh と zsh-completions の pin は [`operations.md`](../../docs/operations.md#bootstrap--shell-pin-の更新) に従って公式情報と照合する。新版の存在だけなら更新候補として報告し、自動更新しない
+- Oh My Zsh と zsh-completions の pin は [`maintenance.md`](../../docs/maintenance.md#固定版の更新) に従って公式情報と照合する。新版の存在だけなら更新候補として報告し、自動更新しない
 - `gh-stack` の CLI 拡張は [gh-stack の更新](../../docs/operations.md#gh-stack-の更新)に従い、導入済みの版と更新候補を分けて確認する。他の CLI 拡張は対象にしない
 - 回避策の適用範囲と撤去条件を現行環境に照合し、条件が満たされていれば実装、テスト、文書を含めて撤去を提案する
 

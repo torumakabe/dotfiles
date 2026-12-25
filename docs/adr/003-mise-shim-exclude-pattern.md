@@ -17,7 +17,7 @@ allowlist をやめ、shim ディレクトリを自動走査して 2 段階の e
 - 完全一致の除外: ランタイム本体など、リンクしない名前
 - ワイルドカードの除外: 実行可能な補助ファイル
 
-これ以外は全て `~/.local/bin` にリンクする。除外対象の定義箇所は [`architecture.md`](../architecture.md#macos-gui-アプリ経由の-path-注入) を参照する。
+これ以外は全て `~/.local/bin` にリンクする。除外対象の定義箇所は [`architecture.md`](../architecture.md#macos-の-gui-アプリ) を参照する。
 
 ## Consequences
 

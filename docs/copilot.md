@@ -1,142 +1,96 @@
-# GitHub Copilot Guide
+# GitHub Copilot の設定
 
-このリポジトリは、自身の作業用設定と、chezmoi で開発環境へ配布する設定を区別して管理する。GitHub Copilot 製品の一般的な使い方や `/plugin` の詳細は公式ドキュメントを参照。
-
-## GitHub Copilot harness と GitHub Copilot CLI
-
-**GitHub Copilot harness** は、GitHub Copilot CLI、GitHub Copilot app、VS Code が共有する agent runtime である（[Agent harnesses](https://code.visualstudio.com/docs/agents/concepts/agent-harnesses)）。ただし公式文書は、runtime の共有がツール、権限、設定の同一性を意味しないと明記している。このため、このリポジトリは公式文書で製品間の共通読み込みを確認できた項目だけを GitHub Copilot harness 共通の設定として扱う。
-
-- **GitHub Copilot harness 共通**：`~/.copilot/` 配下のカスタム指示（`copilot-instructions.md`、`instructions/`）、`mcp-config.json`、`skills/`、`hooks/`
-- **GitHub Copilot CLI 固有**：CLI 本体の導入と更新、`settings.json`（sandbox、権限モード、プラグイン、実験機能）、`lsp-config.json`、`installed-plugins/`
-
-sandbox の設定は GitHub Copilot app と GitHub Copilot CLI で別々に管理され、一方の変更は他方に反映されない（[Configuring local sandbox settings](https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings)）。このリポジトリが同期する sandbox の詳細設定は GitHub Copilot CLI のものであり、GitHub Copilot app のリポジトリ設定と VS Code の sandbox 設定は扱わない。sandbox を既定で有効にする指定だけは、エンタープライズ管理設定として CLI、app、VS Code の Copilot harness セッションへ共通に反映する（[管理設定の sandbox](operations.md#エンタープライズ管理設定の-sandbox)）。
+dotfiles が配布する GitHub Copilot の設定と、その適用範囲を説明する。製品自体の使い方は [GitHub Copilot CLI のドキュメント](https://docs.github.com/en/copilot/how-tos/copilot-cli)を参照する。
 
 ## 管理対象
 
-### カスタム指示とエージェント
+`~/.copilot/` のうち、カスタム指示、`mcp-config.json`、`skills/` は GitHub Copilot CLI、GitHub Copilot app、VS Code が共通に読み込む（[Agent harnesses](https://code.visualstudio.com/docs/agents/concepts/agent-harnesses)）。`settings.json` と `lsp-config.json` は GitHub Copilot CLI だけが読み込む。
 
-| 管理元 | 適用範囲と読み込み |
-| --- | --- |
-| [`.github/copilot-instructions.md`](../.github/copilot-instructions.md) | このリポジトリでの作業に適用する。開発環境への配布対象ではない |
-| [`.github/instructions/adr.instructions.md`](../.github/instructions/adr.instructions.md) | このリポジトリの ADR の規則。`applyTo` で `docs/adr/` 配下のファイルを扱うときに読み込まれる。パス別指示を読み込まない環境では、`.github/copilot-instructions.md` からの参照で読む。開発環境への配布対象ではない |
-| [`.github/agents/manage-adr.agent.md`](../.github/agents/manage-adr.agent.md)、[`.github/agents/review-repo.agent.md`](../.github/agents/review-repo.agent.md) | このリポジトリで選択して使うカスタムエージェント。ユーザー共通のエージェントとしては配布しない |
-| [`.copilot/copilot-instructions.md`](../.copilot/copilot-instructions.md) | ユーザーレベルの指示。ローカルでは chezmoi が `~/.copilot/copilot-instructions.md` へ配布し、他のリポジトリでも GitHub Copilot harness が読み込む。クラウドでは dotfiles 同期で読み込まれる（[クラウドセッションへの同期](#クラウドセッションへの同期)） |
+| ソース | 配布先 | 内容 |
+|---|---|---|
+| `.copilot/copilot-instructions.md` | `~/.copilot/copilot-instructions.md` | ユーザーレベルの指示 |
+| `home/private_dot_copilot/mcp-config.json` | `~/.copilot/mcp-config.json` | MCP サーバー |
+| `home/private_dot_copilot/lsp-config.json.tmpl` | `~/.copilot/lsp-config.json` | LSP サーバー（CLI のみ） |
+| `home/.chezmoitemplates/copilot-user-settings.json` | `~/.copilot/settings.json` へマージ | 権限モード、プラグイン、sandbox など（CLI のみ） |
+| `home/.chezmoitemplates/copilot-managed-settings.json` | 端末の managed-settings.json | 新規会話の既定モデル、sandbox の既定有効化 |
 
-リポジトリ内にファイルがあるだけではユーザーレベルの指示として読み込まれない。リポジトリ用の指示から共通規範を参照するときは、配布済みであることを前提にせずリポジトリ内のファイルを参照する。
+次のファイルはこのリポジトリでの作業だけに使い、開発環境へは配布しない。
 
-#### クラウドセッションへの同期
+- `.github/copilot-instructions.md`：リポジトリの指示
+- `.github/instructions/`：ADR と文書を扱うときの指示
+- `.github/agents/`：`manage-adr` と `review-repo` のカスタムエージェント
 
-GitHub Copilot のクラウドサンドボックスは、dotfiles リポジトリのルートに `.copilot/` がある場合にリポジトリ全体をホームディレクトリへコピーする。`install.sh` や chezmoi は実行しないため、`home/` 配下のソースは展開されない（[Personalizing your cloud sessions](https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/personalize-cloud-sessions)）。
+`installed-plugins/` と `plugin-data/` は Copilot CLI が管理し、chezmoi では扱わない。
 
-このため、ユーザーレベルの指示の本体はリポジトリルートの `.copilot/copilot-instructions.md` に置く。chezmoi のソースディレクトリは `home/` なので、ルートの `.copilot/` は chezmoi の配布対象外である。ローカルへの配布は [`home/private_dot_copilot/copilot-instructions.md.tmpl`](../home/private_dot_copilot/copilot-instructions.md.tmpl) が `include` で同じファイルを読み込んで行う。`include` は読み込んだ内容をテンプレートとして展開しないため、指示の本文に `{{` を書いても出力は変わらない。
+### クラウドセッションへの同期
 
-同期を有効にするには、[Copilot のクラウド設定](https://github.com/settings/copilot/coding_agent)でこのリポジトリを dotfiles として選び、**Sync your customizations to the cloud** を有効にする。この選択は Codespaces と共有される。変更はクラウドサンドボックスの作成時または再開時に反映される。
+GitHub Copilot のクラウドセッションは、dotfiles リポジトリのルートに `.copilot/` があるとリポジトリをホームディレクトリへコピーする。chezmoi は実行しないため、`home/` 配下は展開されない（[Personalizing your cloud sessions](https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/personalize-cloud-sessions)）。
 
-配布用のカスタムエージェントと skill は管理しない。外部 skill の管理は[プラグインとスキル](#プラグインとスキル)を参照する。
+このため、ユーザーレベルの指示の本体はルートの `.copilot/copilot-instructions.md` に置き、ローカルでは `home/private_dot_copilot/copilot-instructions.md.tmpl` が `include` で同じファイルを配布する。同期を有効にするには、[Copilot のクラウド設定](https://github.com/settings/copilot/coding_agent)でこのリポジトリを dotfiles として選び、**Sync your customizations to the cloud** を有効にする。
 
-### その他の配布設定
+## settings.json の同期
 
-`~/.copilot/` 配下のうち、次の設定も chezmoi で管理する。
+`run_after_35-configure-copilot-sandbox` は、`copilot-user-settings.json` に書いたキーだけを `~/.copilot/settings.json` へ上書きし、他のキーは保持する。保存時に JSON 全体を書き直すため、コメントは残らず、キーの順序が変わることがある。
 
-- `mcp-config.json`：手動 MCP サーバー設定。GitHub Copilot harness 共通（`/mcp add` 後は `chezmoi re-add`）
-- `settings.json` の実験機能、自動更新、プラグイン、sandbox 設定、`defaultPermissionMode`、`assistedApprovalInstructions`：GitHub Copilot CLI 固有。POSIX と Windows の `run_after_35-configure-copilot-sandbox` で既存設定へマージ
+`sandbox.enabled` は例外で、既存の値が `true` または `false` ならその値を保持する。未設定なら、Codespaces と Dev Container では `false`、それ以外では `true` を設定する。真偽値以外の値が入っている場合は `chezmoi apply` を止める。
 
-`installed-plugins/` と `plugin-data/` は GitHub Copilot CLI が管理し、chezmoi の対象外とする。
+この同期で設定する主な値は次のとおり。
 
-GitHub Copilot の新規会話の既定モデルと sandbox の既定有効化は、[`copilot-managed-settings.json`](../home/.chezmoitemplates/copilot-managed-settings.json) を[エンタープライズ管理設定](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings)へ反映して指定する。
+- **権限モード**：`defaultPermissionMode` を `assisted` にし、`assistedApprovalInstructions` に自動承認してよい操作を書く
+- **自動更新**：`autoUpdate: true` で CLI 本体とプラグインを自動更新する
+- **プラグイン**：マーケットプレース `awesome-copilot` と `torumakabe-agent-plugins` を登録し、`enabledPlugins` に書いたプラグインの有効と無効を設定する。書いていないプラグインの設定は変更しない
+- **その他**：`experimental` と `programmaticToolCalling` を有効にする
 
-共通設定で `defaultPermissionMode` を `assisted` に指定し、`assistedApprovalInstructions` に承認判断への追加指示を定義する。
+## local sandbox
 
-設定ファイルの値と構造の検証は GitHub Copilot CLI に任せ、設定値を期待値として固定するテストは追加しない。設定同期スクリプトによる既存値の保持は、各対象環境で[検証手順](copilot-sandbox-verification.md)に従って確認する。
+Copilot CLI の [local sandbox](https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings) は、shell コマンドとローカル MCP サーバーを OS の仕組みで隔離する。backend は環境ごとに異なる（[環境ごとの違い](architecture.md#環境ごとの違い)）。
 
-通常の shell tool が `uv run` を使えるよう、uv managed Python の保存先を読み取り専用で許可する。Python の事前準備と設定同期は [`operations.md`](operations.md#sandbox-内の-uv-managed-python)、実機での確認は[検証手順](copilot-sandbox-verification.md#実-cli-で-uv-と-sandbox-設定を確認する)を参照する。
+### 管理設定による既定の有効化
 
-### Programmatic tool calling
+`run_after_36-configure-copilot-managed-settings` は、端末の managed-settings.json を `copilot-managed-settings.json` の内容で置き換える。このファイルはこのリポジトリが専有し、ソースにないキーは削除される。組織や別の管理者がこのファイルを配布している端末では、適用前に内容を確認する（[GitHub の文書](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/deploy-managed-settings#deploying-file-based-settings)に配置先がある）。書き込みに管理者権限が必要な場合は、POSIX では sudo、Windows では UAC で昇格を求める。内容が一致すれば書き込まない。
 
-`chezmoi apply` は GitHub Copilot CLI の `settings.json` に `programmaticToolCalling: true` を設定する。既存の値も `true` で上書きする。この機能は [GitHub Copilot CLI 1.0.123 以降](https://github.blog/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/)で利用できる。導入済みの CLI が古い場合は `copilot update` で更新し、設定を適用した後に CLI を再起動する。各環境で `copilot config programmaticToolCalling` を実行すると、CLI が読み込む値を確認できる。
+配布する `sandbox.enabled: true` により、CLI、app、VS Code の Copilot セッションは常に sandbox を有効にして始まる。利用者の `settings.json` や `--no-sandbox` では無効にできない。`allowBypass: true` も配布するため、セッション中は許可プロンプトから個々のコマンドを sandbox 外で実行でき、`/sandbox disable`（CLI）や `/sandbox off`（app）でそのセッションだけ無効にできる。
 
-GitHub Copilot app、VS Code、Copilot SDK では、それぞれの設定で有効化する。
+Codespaces と Dev Container では sandbox が動かない場合があるため、`sandbox` キーを配置しない。このリポジトリによる強制をやめるには、`copilot-managed-settings.json` から `sandbox` キーを削除して `chezmoi apply` を実行する。その後は、利用者設定の `sandbox.enabled` と、組織が別に配布する管理設定に従う。
 
-## CLI 本体の導入元
+### sandbox に追加する許可
 
-| 環境 | 導入元 |
-|------|--------|
-| Linux / WSL / Codespaces / Dev Container | 固定した公式リリースアーカイブを SHA-256 検証（[`docs/operations.md`](operations.md#bootstrap--shell-pin-の更新)） |
-| macOS | 固定した公式リリースアーカイブを SHA-256 検証 |
-| Windows | `winget` (`reference/windows/configuration.dsc.yaml`) |
+`settings.json` の `sandbox` に、次の許可を追加する。
 
-スタンドアロン版は `autoUpdate: true` により本体の更新を自動取得し、自動更新が無効化されていなければ次回起動時に適用する。手動更新は全 OS で `copilot update` を使う。
+- **読み取り専用のパス**：mise のデータと導入先、`uv python dir` が返す uv managed Python の保存先、uv の設定ファイル `uv/uv.toml`。sandbox 内のすべてのプロセスが読み取れる
+- **MCP と LSP**：`sandboxMcpServers: true` でローカル MCP サーバーも sandbox 内で動かす。LSP サーバーは対象外にする
+- **資格情報の秘匿**：`AZURE_CLIENT_SECRET`、`ARM_CLIENT_SECRET`、`ARM_ACCESS_KEY`、`AZURE_STORAGE_CONNECTION_STRING` は sandbox 内のプロセスへ偽の値で渡す。注入先には実在しないホスト `mask-only.invalid` を指定し、実際の値をどこにも送らない
 
-Linux と macOS では `home/run_once_before_15-install-copilot-cli.sh.tmpl` が `~/.local/bin/copilot` を配置する。macOS でも Homebrew では管理しない（[ADR-033](adr/033-manage-azd-and-copilot-cli-via-official-os-channels.md)）。
+uv のキャッシュへの書き込み許可は Copilot CLI が自動で追加するため、dotfiles では設定しない。uv managed Python の保存先は書き込みを許可しないため、使う Python は sandbox の外で導入する（[sandbox で使う Python を準備する](operations.md#sandbox-で使う-python-を準備する)）。
 
-Codespaces / Dev Container のベースイメージには `/usr/local/bin/copilot` が同梱されていることがあり、`copilot update` の対象外のまま古くなる。このため導入判定は `command -v copilot` ではなく `~/.local/bin/copilot` の実体で行う（[`docs/troubleshooting.md`](troubleshooting.md#codespaces--dev-container-で-copilot-のバージョンが古い)）。
+### 状態の確認
 
-## MCP サーバー
-
-`~/.copilot/mcp-config.json` に Azure Resource Manager (ARM) MCP サーバー（`https://mcp.management.azure.com`）を登録する。Microsoft が運用するリモートサーバーであり、端末上でサーバープロセスを起動しない。GitHub Copilot CLI は Microsoft Entra ID でサインインし、ツール呼び出しはサインインした利用者の Azure 権限で実行される（[公式文書](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-resource-manager-mcp-overview)）。
-
-ARM MCP サーバーは、Resource Graph によるリソース検索、ARM テンプレートの what-if とデプロイ、リソースの作成と更新、スキーマの確認、コストと価格の確認を扱う。作成、更新、デプロイを行うツールも含むため、承認時に対象のサブスクリプションやリソースグループと入力を確認する。データプレーンの操作やログのクエリには `az` CLI を使う。
-
-ローカルの Azure MCP サーバーと Azure 向けスキルをまとめて導入する `azure` プラグイン（`microsoft/azure-skills`）は管理対象にしない。
-
-## LSP サーバー
-
-GitHub Copilot CLI の LSP サーバーは `~/.copilot/lsp-config.json` (chezmoi 管理) で設定する。Python 向け `ty` (Astral) は mise バックエンドがないため `uv tool install ty`（`run_once` で自動化）、TypeScript 等の npm パッケージは mise の `npm:` バックエンドで管理する。
+Copilot CLI を再起動し、`/sandbox` の General、Auth、Filesystem、Network の各タブを確認する。設定が想定と異なる場合は [`troubleshooting.md`](troubleshooting.md#github-copilot-sandbox) を参照する。
 
 ## プラグインとスキル
 
-chezmoi は、プラグインのマーケットプレース登録と有効・無効の設定を [`home/.chezmoitemplates/copilot-user-settings.json`](../home/.chezmoitemplates/copilot-user-settings.json) から既存の `settings.json` へマージする。このファイルに記載した設定を適用し、記載のない既存プラグインの設定は保持する。GitHub Copilot CLI がプラグイン本体の導入と更新を担当し、スキル本文の管理元は提供元にある。
+プラグイン本体の導入と更新は Copilot CLI が行う。dotfiles が設定するのはマーケットプレースの登録と有効化だけである（[CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)）。
 
-共通の `autoUpdate: true` と `torumakabe-agent-plugins` の `autoUpdate: true` により、GitHub Copilot CLI は両マーケットプレースのプラグインを自動更新する。`chezmoi apply` は既存の共通 `autoUpdate` 値を `true` で上書きする。`awesome-copilot` から導入した他のプラグインも更新対象となる。更新は信頼済みの作業ディレクトリで対話型または `-p` セッションを開始したときに行われ、SDK と server のセッションでは行われない。CI では既定でスキップされ、`COPILOT_AUTO_UPDATE=false` や管理設定によって無効になる場合もある（[公式リファレンス](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)）。
+`personal-skills@torumakabe-agent-plugins` は `agentfinder`、`japanese-technical-writing`、`lsp-setup` を提供する。
 
-外部 skill はプラグインまたは `gh skill` で管理し、このリポジトリへ複製しない。
+プラグインにない外部 skill は `gh skill` で導入し、このリポジトリへは複製しない。
 
 ```bash
-# GitHub Copilot の user scope へ外部 skill を導入する
 gh skill install <owner>/<repo> <skill-name> --agent github-copilot --scope user
 ```
 
-`personal-skills@torumakabe-agent-plugins` は `agentfinder`、`japanese-technical-writing`、`lsp-setup` を提供する。利用時はスキル名を指定する。`agentfinder` が返した候補は、ユーザーが明示的に選ぶまで自動インストールしない。
+## MCP サーバー
 
-Copilot app でスタック PR を管理する場合は `pr-stack` を使う。chezmoi は Personal の `gh-stack` スキルを導入せず、導入済みのスキルも削除しない。`gh stack` コマンドを提供する CLI 拡張の管理方針は [ADR-024](adr/024-gh-stack-distribution-and-updates.md)、更新手順は [operations.md](operations.md#gh-stack-の更新) を参照する。
+`mcp-config.json` には Azure Resource Manager の MCP サーバー（`https://mcp.management.azure.com`）を登録している（[概要](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-resource-manager-mcp-overview)）。ツールはサインインした利用者の Azure 権限で動き、リソースの作成やデプロイも行えるため、承認時に対象と入力を確認する。
 
-## GitHub Copilot フック
+`/mcp add` でサーバーを追加した場合は、`chezmoi re-add ~/.copilot/mcp-config.json` でソースへ反映する。
 
-このリポジトリは GitHub Copilot の command hook を配布しない。廃止の判断は [ADR-041](adr/041-copilot-hooks-retirement.md) を参照する。Git の gitleaks pre-commit フックは配布する。
+## LSP サーバー
 
-## GitHub Copilot CLI local sandbox
+`lsp-config.json` は Python 用の `ty` と TypeScript 用の language server を設定する。`ty` は `uv tool` で、TypeScript 用の language server は mise の `npm:` backend で導入する。TypeScript の構成は [`architecture.md`](architecture.md#typescript-language-server) を参照する。
 
-設計上の前提と限界:
+## CLI 本体の導入と更新
 
-- `sandbox.credentials.envVars` は `AZURE_CLIENT_SECRET`、`ARM_CLIENT_SECRET`、`ARM_ACCESS_KEY`、`AZURE_STORAGE_CONNECTION_STRING` を sandbox 子プロセスへ偽の値で渡し、承認した HTTPS host への request header に限って proxy が実値を注入する。設定する host は予約済みの `mask-only.invalid` であり、実際の宛先ではない。
-- `sandbox.enabled=true` の session では local sandbox が shell command、ローカル MCP server、filesystem policy を対象とする。`sandboxMcpServers=true`、`sandboxLspServers=false` とし、GitHub Copilot CLI 組み込みファイルツールの filesystem policy は software-only safeguard とする。MCP sandbox の判断は [ADR-045](adr/045-copilot-cli-sandbox-user-settings.md) を参照する。
-- 通常の shell tool が使う mise、uv managed Python の保存先と uv user config file を読み取り専用で追加する。この許可は sandbox 内のすべてのプロセスに適用される。
-- 共通設定の定義元は `home/.chezmoitemplates/copilot-user-settings.json` である。`sandbox.enabled` の初回値、設定保持、組織管理設定との優先関係は [`operations.md`](operations.md#github-copilot-local-sandbox-の既定値) を参照する。
-- `/share gist`（`--share-gist`）はユーザーが直接実行するコマンドである。秘匿情報がエージェントのコンテキストに入った状態で実行すると、secret Gist として外部化され得る。
+Windows では WinGet（DSC）、それ以外では `run_once_before_15-install-copilot-cli` が固定版の公式リリースを `~/.local/bin/copilot` へ導入する。導入後は CLI の自動更新か `copilot update` で更新する。
 
-### filesystem の glob 例
-
-glob 対応版の GitHub Copilot CLI では、利用者の `settings.json` の `sandbox.userPolicy.filesystem` に次のようなパターンを指定できる。これは記述例であり、このリポジトリは拒否パスを追加しない。
-
-```json
-{
-  "deniedPaths": ["/path/to/project/**/*.pem"]
-}
-```
-
-実際の絶対パスへ置き換え、既存の `deniedPaths` に追加する。glob は policy 構築時に存在する一致パスへ展開されるため、その後に作成したファイルは構築済み policy に自動追加されない。
-
-### sandbox の確認
-
-GitHub Copilot CLI を再起動し、`/sandbox` の General、Auth、Filesystem、Network の各タブで状態を確認する。環境別の実行確認は[実機検証手順](copilot-sandbox-verification.md)、設定が意図した値にならない場合は [`troubleshooting.md`](troubleshooting.md#github-copilot-sandboxenabled-が意図した値にならない) を参照する。
-
-## 参考
-
-- [VS Code — Agent harnesses](https://code.visualstudio.com/docs/agents/concepts/agent-harnesses)
-- [VS Code — Agent hooks](https://code.visualstudio.com/docs/copilot/customization/hooks)
-- [VS Code — MCP servers](https://code.visualstudio.com/docs/copilot/customization/mcp-servers)
-- [VS Code — Agent skills](https://code.visualstudio.com/docs/copilot/customization/agent-skills)
-- [GitHub Copilot — Custom instructions support](https://docs.github.com/en/copilot/reference/custom-instructions-support)
-- [GitHub Copilot — Configuring local sandbox settings](https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings)
-- [GitHub Copilot CLI — Allowing and denying tool use](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools)
-- [GitHub Copilot CLI — Using hooks](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/use-hooks)
+Codespaces や Dev Container のイメージには `/usr/local/bin/copilot` が含まれていることがある。dotfiles は `~/.local/bin/copilot` を PATH の前に置いて使う。
