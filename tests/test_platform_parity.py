@@ -119,8 +119,6 @@ PLATFORM_CONTRACT = {
     "completion:terraform": _zsh_only(
         "exception: docs/architecture.md platform exception rationale"
     ),
-    "tool:fieldalignment": _implemented_everywhere(),
-    "tool:fast": _implemented_everywhere(),
     "tool:gh-stack-extension": _implemented_everywhere(),
     "tool:lefthook": _implemented_everywhere(),
     "tool:bubblewrap": _linux_only(
@@ -217,8 +215,6 @@ SHELL_ANCHORS = {
 }
 
 TOOL_ANCHORS = {
-    "tool:fieldalignment": "golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest",
-    "tool:fast": "github.com/ddo/fast@latest",
     "tool:spec-kit": "uv tool install --quiet specify-cli",
 }
 
@@ -488,6 +484,45 @@ if ($errors.Count -gt 0) {
             if coverage["windows-powershell"] == "implemented":
                 with self.subTest(feature=feature, shell="powershell"):
                     self.assertIn(anchors["powershell"], self.powershell)
+
+    @unittest.skipUnless(shutil.which("chezmoi"), "chezmoi is required")
+    def test_azure_cli_completion_renders_per_os(self) -> None:
+        cases = (
+            (
+                "darwin",
+                'source "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/bash_completion.d/az"',
+                "/etc/bash_completion.d/azure-cli",
+            ),
+            (
+                "linux",
+                "source /etc/bash_completion.d/azure-cli",
+                "HOMEBREW_PREFIX",
+            ),
+        )
+        zsh = shutil.which("zsh") if os.name != "nt" else None
+        for os_name, expected, unexpected in cases:
+            with self.subTest(os=os_name):
+                result = _run_chezmoi(
+                    [
+                        "execute-template",
+                        "--override-data",
+                        json.dumps({"chezmoi": {"os": os_name}}),
+                        "--file",
+                        str(ZSHRC_PATH),
+                    ]
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(expected, result.stdout)
+                self.assertNotIn(unexpected, result.stdout)
+                if zsh is not None:
+                    syntax = subprocess.run(
+                        [zsh, "-n"],
+                        input=result.stdout,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(syntax.returncode, 0, syntax.stderr)
 
     def test_cached_source_initializers_are_fully_classified(self) -> None:
         expected_zsh_names = {

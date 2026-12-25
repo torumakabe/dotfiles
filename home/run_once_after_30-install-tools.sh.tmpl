@@ -5,11 +5,11 @@ set -euo pipefail
 # Additional tools — skipped in Codespaces/Dev Containers
 # Order dependency:
 # - Keep this after run_onchange_after_15-mise-sync-tools because it expects mise-installed
-#   runtimes/shims (for example `go`) to already be on PATH.
+#   runtimes/shims (for example `uv`) to already be on PATH.
 # - When changing the skip conditions, confirm Dev Containers / Codespaces still rely on
 #   their base image or Features instead of this script.
 export DEBIAN_FRONTEND=noninteractive
-export PATH="${HOME}/.local/share/mise/shims:${HOME}/.local/bin:${GOPATH:-${HOME}/go}/bin:${PATH}"
+export PATH="${HOME}/.local/share/mise/shims:${HOME}/.local/bin:${PATH}"
 
 # --- Docker (Linux only, skip in WSL where Docker Desktop is used) ---
 {{ if and (eq .chezmoi.os "linux") (not .isWSL) -}}
@@ -33,17 +33,6 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 {{ end -}}
 
-# --- Go tools ---
-if command -v go >/dev/null 2>&1; then
-  echo "Installing Go tools..."
-  if ! go install golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest; then
-    echo "Warning: failed to install fieldalignment. Retry manually with 'go install golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest'." >&2
-  fi
-  if ! go install github.com/ddo/fast@latest; then
-    echo "Warning: failed to install fast. Retry manually with 'go install github.com/ddo/fast@latest'." >&2
-  fi
-fi
-
 # --- uv tools ---
 # Spec Kit CLI: 公式 PyPI パッケージを uv tool で管理
 if command -v uv >/dev/null 2>&1; then
@@ -55,8 +44,10 @@ fi
 
 {{ if eq .chezmoi.os "darwin" -}}
 # --- macOS-specific brew cask packages ---
-if ! brew install --cask --force devtoys; then
-  echo "Warning: failed to install DevToys via Homebrew. Retry manually with 'brew install --cask --force devtoys'." >&2
+if ! brew list --cask devtoys >/dev/null 2>&1; then
+  if ! brew install --cask --force devtoys; then
+    echo "Warning: failed to install DevToys via Homebrew. Retry manually with 'brew install --cask --force devtoys'." >&2
+  fi
 fi
 {{ end -}}
 
