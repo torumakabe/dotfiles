@@ -229,39 +229,39 @@ backend = "core:dotnet"
 specifiers = ["latest"]
 
 [[tools.fzf]]
-version = "0.76.0"
+version = "0.77.0"
 backend = "aqua:junegunn/fzf"
 specifiers = ["latest"]
 
 [tools.fzf."platforms.linux-arm64"]
-checksum = "sha256:1c392676742a34bbadbfd8d8b5223836016a6da9afdc35e6785e32d57d5e85b4"
+checksum = "sha256:9411e9793b2f01e355b01ff20e9ebf31eed485b8ff85c9fd9ce0e8ef22f52c3e"
 checksum_source = "mise-versions"
-url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879720977"
+url = "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/947283182"
 
 [tools.fzf."platforms.linux-x64"]
-checksum = "sha256:7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5"
+checksum = "sha256:20d43040c0e5f188a0c7b24590dd77b7a8ad511dadd37407312ecbdeb7a28831"
 checksum_source = "mise-versions"
-url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721166"
+url = "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/947283448"
 
 [tools.fzf."platforms.macos-arm64"]
-checksum = "sha256:f081dc20c9f255b9ad1d4258f4b0cbb62a394783047202c0782f9c1497de1b0a"
+checksum = "sha256:f43e590fdba241a84b4414fce7d81dba0dce74fd03a4e58ce27f9598940d9483"
 checksum_source = "mise-versions"
-url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721172"
+url = "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/947282813"
 
 [tools.fzf."platforms.windows-arm64"]
-checksum = "sha256:5d72b6b1678d49466dc694ac4f6937bdbf92abbcb6dbc7671c2c93d9ec912ca6"
+checksum = "sha256:6afae18cd58f6fb152864a0aa9aa0b65d4f09541f0adc3479d16db97c8b5ec3b"
 checksum_source = "mise-versions"
-url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-windows_arm64.zip"
-url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721064"
+url = "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-windows_arm64.zip"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/947282941"
 
 [tools.fzf."platforms.windows-x64"]
-checksum = "sha256:5d6a8aa923a912ca29e06e954387f7fae12db33e65d8b3600e370c2657763c42"
+checksum = "sha256:1b2336e0bc52dad38772a1139f6fdd902cf8bd660f2fd0a955e4c504029b4dfc"
 checksum_source = "mise-versions"
-url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-windows_amd64.zip"
-url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879720970"
+url = "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-windows_amd64.zip"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/947283047"
 
 [[tools.ghq]]
 version = "1.12.0"
@@ -610,7 +610,7 @@ url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 
 [[tools."npm:@microsoft/vally-cli"]]
 version = "0.23.0"
-aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:1ee98fc8ff62a1728fc435329b13c058b401743e6d2f18b7bbc825c1dfb0a764" }
+aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:47dca32adce8ea18035f9638b9f55cf2dd27974e7775ce05fb7674ef39f4153c" }
 backend = "npm:@microsoft/vally-cli"
 specifiers = ["latest"]
 
@@ -624,38 +624,38 @@ backend = "npm:typescript"
 specifiers = ["latest"]
 
 [[tools.pnpm]]
-version = "12.30.1"
+version = "12.31.0"
 backend = "aqua:pnpm/pnpm"
 specifiers = ["latest"]
 
 [tools.pnpm."platforms.linux-arm64"]
-checksum = "sha256:678a1e17b3c7e2c47222b6b0c64e461bac9aa5a392c093fe86842591a9c48322"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790867"
+checksum = "sha256:5bc2b54b4840527a9490445953c73c15613042f90a17a046aa80d01ea7677327"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693180"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.linux-x64"]
-checksum = "sha256:49bb526fbc273538be733746d044ac016f20b12c74bf57dd35f5296c433ca2c2"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790856"
+checksum = "sha256:d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693412"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.macos-arm64"]
-checksum = "sha256:b122680cd2a0c6278567d03318348d4bc7236f59d51b4e875ee433386a6df747"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790862"
+checksum = "sha256:c8163d4856716a7bd40c0048901d6203e139da62bc113339182fdfdeed9270f9"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693178"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.windows-arm64"]
-checksum = "sha256:5f1a06936ed0afc555126fbb553d59f371b21ebe5056ff6d42f9035f69dbc17d"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-win32-arm64.zip"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790861"
+checksum = "sha256:b21915725ef8df5018dc24d4ae4bac1763a170a18c8913d18805509a618cac85"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-win32-arm64.zip"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693419"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.windows-x64"]
-checksum = "sha256:90e7697be80a6ccc0d34cdd5cf69594060979a920553e4e0f8459edb44cd05ac"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-win32-x64.zip"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790860"
+checksum = "sha256:2ea653d3624705a915eb0e3b142909c54fd0fd49ab0398e3e5fff78f464bff31"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-win32-x64.zip"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693541"
 provenance = "github-attestations"
 
 [[tools.ripgrep]]
