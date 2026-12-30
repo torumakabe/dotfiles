@@ -128,30 +128,34 @@ url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-x
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900962348"
 
 [[tools.cargo-make]]
-version = "0.37.24"
+version = "0.38.0"
 backend = "aqua:sagiegurari/cargo-make"
 specifiers = ["latest"]
 unsupported_platforms = ["linux-arm64"]
 
 [tools.cargo-make."platforms.linux-x64"]
-checksum = "sha256:92a663fe3eeae741c17788202937f2e2f3f7effa2669f733f4d6a1659954288b"
-url = "https://github.com/sagiegurari/cargo-make/releases/download/0.37.24/cargo-make-v0.37.24-x86_64-unknown-linux-gnu.zip"
-url_api = "https://api.github.com/repos/sagiegurari/cargo-make/releases/assets/221410425"
+checksum = "sha256:f170954c31200bac9ad0efb06f999372688d22d5acb54814b404b5b9f14bc832"
+checksum_source = "mise-versions"
+url = "https://github.com/sagiegurari/cargo-make/releases/download/0.38.0/cargo-make-v0.38.0-x86_64-unknown-linux-gnu.zip"
+url_api = "https://api.github.com/repos/sagiegurari/cargo-make/releases/assets/964195252"
 
 [tools.cargo-make."platforms.macos-arm64"]
-checksum = "sha256:823fe51d2baa5679a5dfd33c703d0176374f8f023a2ee950f2e03dc4f31ee523"
-url = "https://github.com/sagiegurari/cargo-make/releases/download/0.37.24/cargo-make-v0.37.24-aarch64-apple-darwin.zip"
-url_api = "https://api.github.com/repos/sagiegurari/cargo-make/releases/assets/221410210"
+checksum = "sha256:2a216f619ab8b7b7ca33b5b548ddff16c85f7dad2736aa672c7997088d919e77"
+checksum_source = "mise-versions"
+url = "https://github.com/sagiegurari/cargo-make/releases/download/0.38.0/cargo-make-v0.38.0-aarch64-apple-darwin.zip"
+url_api = "https://api.github.com/repos/sagiegurari/cargo-make/releases/assets/964448302"
 
 [tools.cargo-make."platforms.windows-arm64"]
-checksum = "sha256:f7c757c7e147023ac86d80b134e5a59e0ed8ff032e39be3464cc4aad1e5e0f33"
-url = "https://github.com/sagiegurari/cargo-make/releases/download/0.37.24/cargo-make-v0.37.24-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/sagiegurari/cargo-make/releases/assets/221410756"
+checksum = "sha256:f8824fe20009353aada23ccaf7b0fc4bd1658edcff19f5a08ce71a3cc578034c"
+checksum_source = "mise-versions"
+url = "https://github.com/sagiegurari/cargo-make/releases/download/0.38.0/cargo-make-v0.38.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/sagiegurari/cargo-make/releases/assets/964205253"
 
 [tools.cargo-make."platforms.windows-x64"]
-checksum = "sha256:f7c757c7e147023ac86d80b134e5a59e0ed8ff032e39be3464cc4aad1e5e0f33"
-url = "https://github.com/sagiegurari/cargo-make/releases/download/0.37.24/cargo-make-v0.37.24-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/sagiegurari/cargo-make/releases/assets/221410756"
+checksum = "sha256:f8824fe20009353aada23ccaf7b0fc4bd1658edcff19f5a08ce71a3cc578034c"
+checksum_source = "mise-versions"
+url = "https://github.com/sagiegurari/cargo-make/releases/download/0.38.0/cargo-make-v0.38.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/sagiegurari/cargo-make/releases/assets/964205253"
 
 [[tools.cosign]]
 version = "3.1.7"
@@ -610,7 +614,7 @@ url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 
 [[tools."npm:@microsoft/vally-cli"]]
 version = "0.23.0"
-aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:45df2c0b8f0a13cb6694ae15db6a9e6c0e709df10be07baf3cc005f69ec1cf5f" }
+aube = { path = "locks/npm-microsoft-vally-cli/0.23.0~6812ad1d", digest = "sha256:f9f10e678fa9dee4c4a71f636c02bd6f8f961a2f81d7f189813581e9bfeb37a1" }
 backend = "npm:@microsoft/vally-cli"
 specifiers = ["latest"]
 
